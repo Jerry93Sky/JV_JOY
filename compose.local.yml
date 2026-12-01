@@ -1,0 +1,21 @@
+name: jv-joy-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jvlocal
+      POSTGRES_DB: jvjoy_local
+      POSTGRES_PASSWORD: ${JV_LOCAL_DB_PASSWORD:?Run setup.bat to create the local configuration}
+    ports:
+      - "127.0.0.1:${JV_LOCAL_DB_PORT:-55433}:5432"
+    volumes:
+      - postgres-local:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jvlocal -d jvjoy_local"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-local:
