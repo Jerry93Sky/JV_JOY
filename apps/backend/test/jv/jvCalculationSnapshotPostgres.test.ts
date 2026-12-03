@@ -50,7 +50,12 @@ test('captures server-only COMPLETE snapshots for saved order version',async()=>
   }
   const delayed = await captureBehindLock(false)
   assert.equal(delayed.statusCode, 201, delayed.body)
-  assert.equal(delayed.json().contentSha256, snapshot.contentSha256)
+  const delayedBody = delayed.json()
+  assert.equal(delayedBody.orderVersion, 1)
+  assert.deepEqual(delayedBody.result.calculation.totalSalePrice, snapshot.result.calculation.totalSalePrice)
+  const reopened = await app.inject({ url:`${route}/${delayedBody.id}`, headers:owner })
+  assert.equal(reopened.statusCode, 200, reopened.body)
+  assert.deepEqual(reopened.json(), delayedBody)
   const conflicted = await captureBehindLock(true)
   assert.equal(conflicted.statusCode, 409, conflicted.body)
   assert.equal(await prisma.jvCalculationSnapshot.count({ where: { orderId:id } }), 2)

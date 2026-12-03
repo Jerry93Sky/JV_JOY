@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import Fastify from 'fastify'
-import { Prisma } from '@prisma/client'
 import { evaluateFormula, inspectFormula } from '../../src/lib/formulaEngine'
 import { hardenUploadResponse, registerOperations } from '../../src/lib/operations'
 import { registerPlugins } from '../../src/plugins'
@@ -92,7 +91,7 @@ test('operational endpoints isolate DB readiness and avoid exposing internal fai
   })
   app.get('/fail', async () => { throw Object.assign(new Error('test internal detail'), { code: 'P1017' }) })
   app.get('/initial-connect-failure', async () => {
-    throw new Prisma.PrismaClientInitializationError('test internal detail', Prisma.prismaVersion.client, 'P1001')
+    throw Object.assign(new Error('test internal detail'), { name: 'PrismaClientInitializationError' })
   })
   app.get('/upload', async (_request, reply) => {
     reply.type('text/html')

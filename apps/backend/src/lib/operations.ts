@@ -1,6 +1,5 @@
 import { STATUS_CODES } from 'node:http'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { Prisma } from '@prisma/client'
 
 const unavailable = new Set(['P1001', 'P1002', 'P1017', 'P2024'])
 
@@ -20,8 +19,11 @@ export function registerOperations(app: FastifyInstance, probeDatabase: () => Pr
     if (error instanceof Error && typeof status === 'number' && status >= 400 && status < 500) {
       return reply.code(status).send({ statusCode: status, error: STATUS_CODES[status], message: error.message, ...(code ? { code } : {}) })
     }
-    const databaseCode = error instanceof Prisma.PrismaClientInitializationError ? error.errorCode : code
-    const databaseUnavailable = !!databaseCode && unavailable.has(databaseCode)
+    // Prisma can wrap initialization failures without preserving their prototype.
+    const initializationFailed = error instanceof Error && error.name === 'PrismaClientInitializationError'
+    const databaseCode = initializationFailed && 'errorCode' in error && typeof error.errorCode === 'string'
+      ? error.errorCode : code
+    const databaseUnavailable = initializationFailed || (!!databaseCode && unavailable.has(databaseCode))
     const errorCode = databaseUnavailable ? 'DATABASE_UNAVAILABLE' : 'INTERNAL_ERROR'
     request.log.error({
       errorCode, route: request.routeOptions.url, errorType: error instanceof Error ? error.name : 'unknown',
