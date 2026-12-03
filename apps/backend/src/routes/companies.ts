@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
 import { requireAuth } from '../lib/auth'
 import { CompanyType } from '@bms/shared'
+import { dealScope, managesDealScope } from '../lib/dealAccess'
 
 export async function companyRoutes(app: FastifyInstance) {
   app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireAuth }, async (req) => {
@@ -22,10 +23,11 @@ export async function companyRoutes(app: FastifyInstance) {
       include: {
         bankAccounts: true,
         contacts: { include: { contact: true } },
-        files: true,
+        files: managesDealScope(req.user!),
         relatedFrom: { include: { to: { select: { id: true, name: true } } } },
         relatedTo: { include: { from: { select: { id: true, name: true } } } },
         deals: {
+          where: dealScope(req.user!),
           select: { id: true, number: true, stage: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
         },

@@ -24,16 +24,25 @@ export function canAccessDeal(identity: Identity, deal: { assigneeId: string; cr
 export async function requireDealAccess(request: FastifyRequest, reply: FastifyReply) {
   await requireAuth(request, reply)
   if (reply.sent || !request.user) return
-  const { id } = (request.params ?? {}) as { id?: string }
+  const { id, itemId, dsId, serviceId } = (request.params ?? {}) as {
+    id?: string; itemId?: string; dsId?: string; serviceId?: string
+  }
   if (!id) {
     if (request.user.role === 'GUEST' && request.method !== 'GET' && request.method !== 'HEAD') {
       return reply.code(403).send({ error: 'Недостаточно прав' })
     }
     return
   }
-  if (managesDealScope(request.user)) return
-  const deal = await prisma.deal.findUnique({ where: { id }, select: { assigneeId: true, creatorId: true } })
-  if (!deal || !canAccessDeal(request.user, deal)) return reply.code(404).send({ error: 'Не найдена' })
+  if (!managesDealScope(request.user)) {
+    const deal = await prisma.deal.findUnique({ where: { id }, select: { assigneeId: true, creatorId: true } })
+    if (!deal || !canAccessDeal(request.user, deal)) return reply.code(404).send({ error: 'Не найдена' })
+  }
+  const selected = { select: { id: true } } as const
+  if ((itemId && !await prisma.dealItem.findUnique({ where: { id: itemId, dealId: id }, ...selected }))
+    || (dsId && !await prisma.dealSystem.findUnique({ where: { id: dsId, dealId: id }, ...selected }))
+    || (serviceId && !await prisma.dealService.findUnique({ where: { id: serviceId, dealId: id }, ...selected }))) {
+    return reply.code(404).send({ error: 'Позиция не найдена' })
+  }
 }
 
 export function isScalarPatch(value: unknown, fields: readonly string[]) {

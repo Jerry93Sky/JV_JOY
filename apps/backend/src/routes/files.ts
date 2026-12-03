@@ -9,6 +9,7 @@ import { requireAuth } from '../lib/auth'
 import { prisma } from '../lib/prisma'
 import type { Identity } from '../lib/session'
 import { canAccessDeal, managesDealScope } from '../lib/dealAccess'
+import { positiveConfig } from '../lib/rateLimits'
 
 const uploadRoot = () => path.resolve(process.env.BMS_UPLOAD_DIR || 'uploads')
 const objectId = /^[a-zA-Z0-9_-]{1,100}$/
@@ -65,13 +66,14 @@ function previewMime(name: string, bytes: Buffer) {
 }
 
 export async function fileDownloadRoutes(app: FastifyInstance) {
+  const downloadLimit = positiveConfig('BMS_DOWNLOAD_IN_FLIGHT', 16, 128)
   app.get<{ Params: { '*': string }; Querystring: { download?: string } }>('/*', { onRequest: requireAuth }, async (request, reply) => {
     const raw = request.params['*']
     const key = parseUploadKey(raw)
     if (!key || !request.user) return unavailable(reply)
     const display = await resolveAttachment(request.user, key, '/uploads/' + raw)
     if (!display) return unavailable(reply)
-    if (openDownloads >= 16) return reply.code(503).header('Retry-After', '2').send({ error: 'Слишком много скачиваний' })
+    if (openDownloads >= downloadLimit) return reply.code(503).header('Retry-After', '2').send({ error: 'Слишком много скачиваний' })
     openDownloads++
 
     let file: Awaited<ReturnType<typeof open>> | undefined
@@ -116,6 +118,7 @@ export async function fileDownloadRoutes(app: FastifyInstance) {
 
 type WriteKind = 'deals' | 'companies' | 'receipts'
 export async function fileRoutes(app: FastifyInstance) {
+  const uploadLimit = positiveConfig('BMS_UPLOAD_IN_FLIGHT', 4, 32)
   let uploading = 0
   for (const kind of ['deals', 'companies', 'receipts'] as const satisfies readonly WriteKind[]) {
     app.post<{ Params: { id: string }; Querystring: { type?: string } }>(
@@ -140,7 +143,7 @@ export async function fileRoutes(app: FastifyInstance) {
         if (kind === 'companies' && requestedType !== undefined && requestedType !== companyType) {
           return reply.code(400).send({ error: 'Неподдерживаемый тип файла компании' })
         }
-        if (uploading >= 4) return reply.code(503).header('Retry-After', '2').send({ error: 'Слишком много загрузок' })
+        if (uploading >= uploadLimit) return reply.code(503).header('Retry-After', '2').send({ error: 'Слишком много загрузок' })
         uploading++
         let partial: string | undefined
         let stored: string | undefined

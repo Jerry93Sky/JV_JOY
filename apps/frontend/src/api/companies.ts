@@ -13,6 +13,7 @@ export interface Company {
   ogrn?: string
   manualDiscountPct?: number | null
   bankAccounts: BankAccount[]
+  files?: { id: string; url: string; name: string }[]
   contacts?: { contact: { id: string; firstName: string; lastName: string; phone: string } }[]
   turnoverLastYear?: number
   currentDiscount?: number

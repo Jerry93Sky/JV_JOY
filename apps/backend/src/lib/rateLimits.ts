@@ -19,15 +19,17 @@ export function quota(scope: Scope, request: FastifyRequest, reply: FastifyReply
     .send({ error: { code: 'RATE_LIMITED', message: 'Слишком много запросов. Повторите позже.' } })
 }
 
+export function positiveConfig(name: string, fallback: number, max = 9999) {
+  const value = process.env[name]
+  if (value === undefined) return fallback
+  if (!/^[1-9]\d{0,3}$/.test(value) || Number(value) > max) throw new Error('Недопустимый лимит ' + name)
+  return Number(value)
+}
+
 export function registerLimits(app: FastifyInstance) {
   const limits = { ...defaults }
   for (const scope of Object.keys(defaults) as Scope[]) {
-    const key = 'BMS_RATE_' + scope.toUpperCase()
-    const value = process.env[key]
-    if (value !== undefined) {
-      if (!/^[1-9]\d{0,3}$/.test(value)) throw new Error('Недопустимый лимит ' + key)
-      limits[scope] = Number(value)
-    }
+    limits[scope] = positiveConfig('BMS_RATE_' + scope.toUpperCase(), defaults[scope])
   }
 
   const entries = new Map<string, Entry>()

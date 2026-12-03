@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
 import { requireAuth } from '../lib/auth'
+import { dealScope } from '../lib/dealAccess'
 
 export async function contactRoutes(app: FastifyInstance) {
   app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireAuth }, async (req) => {
@@ -27,7 +28,7 @@ export async function contactRoutes(app: FastifyInstance) {
       where: { id: req.params.id },
       include: {
         companies: { include: { company: true } },
-        deals: { select: { id: true, number: true, stage: true, createdAt: true } },
+        deals: { where: dealScope(req.user!), select: { id: true, number: true, stage: true, createdAt: true } },
       },
     })
     if (!contact) return reply.status(404).send({ error: 'Не найден' })

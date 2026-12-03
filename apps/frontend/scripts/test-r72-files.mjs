@@ -156,6 +156,14 @@ if (action === 'restore') {
     const received = await downloading
     assert.equal(received.suggestedFilename(), pdfName)
     assert.equal(sha(await readFile(await received.path())), a.sha256)
+    await page.goto(base + '/clients?open=company:' + companies[0].id)
+    await page.getByRole('heading', { name: 'Файлы компании', exact: true }).waitFor()
+    const companyImage = page.waitForEvent('popup')
+    await page.getByRole('button', { name: pngName, exact: true }).click()
+    const companyViewer = await companyImage
+    await companyViewer.waitForURL(url => url.protocol === 'blob:')
+    assert.equal(await companyViewer.locator('img').evaluate(img => img.naturalWidth), 1)
+    await companyViewer.close()
     assert.deepEqual(errors, [])
     const orders = await get('/jv/orders')
     for (const issued of (await get('/jv/proposal-issuance')).items) {
@@ -181,6 +189,6 @@ if (action === 'restore') {
     assert.ok(evidence.revisions >= 2 && evidence.invoiceId && evidence.proposalId, 'Run the isolated Chrome commerce flow before this drill.')
     await writeFile(report, JSON.stringify(evidence, null, 2))
     console.log(JSON.stringify({ operation: 'source-http', files: evidence.files.length, concurrentDownloads: 8, maxTestFileMiB: 20,
-      rejectedFileMiB: 51, googleChrome: browser.version(), png: true, pdf: true, exactDownload: true, oldTokenRevoked: true }))
+      rejectedFileMiB: 51, googleChrome: browser.version(), png: true, pdf: true, companyCard: true, exactDownload: true, oldTokenRevoked: true }))
   } finally { await browser.close() }
 }
