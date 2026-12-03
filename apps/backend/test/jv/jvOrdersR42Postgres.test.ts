@@ -7,7 +7,7 @@ import { getJvUiFormConfig } from '../../src/domain/jv/jvCalculationService'
 import { prisma } from '../../src/lib/prisma'
 
 test('R4.2 idempotency, revision restoration, templates, isolation and access',async()=>{
- process.env.JWT_SECRET='r42-isolated-only';const app=Fastify();await registerPlugins(app);await app.register(jvOrderPersistenceRoutes,{prefix:'/api/jv'});await app.ready()
+ process.env.JWT_SECRET='r42-isolated-only';const app=Fastify();await registerPlugins(app, async identity => identity);await app.register(jvOrderPersistenceRoutes,{prefix:'/api/jv'});await app.ready()
  const owner={authorization:`Bearer ${app.jwt.sign({id:'r42-owner',role:'OWNER'})}`},limited={authorization:`Bearer ${app.jwt.sign({id:'r42-user',role:'USER'})}`};const c=getJvUiFormConfig('RETAIL');const draft={profile:'RETAIL',uiSchemaVersion:c.schemaVersion,rulesVersion:c.rulesVersion,positions:[{id:'one',family:'LINE',slot:1,quantity:'1',inputs:c.families.LINE}]};let id='';const templates:string[]=[]
  try {
   assert.equal((await app.inject({method:'GET',url:'/api/jv/templates',headers:limited})).statusCode,403)

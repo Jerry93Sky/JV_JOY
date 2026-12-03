@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Upload, X, FileText, Image, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import api from '@/api/client'
+import { PrivateFileButton } from './PrivateFileButton'
 
 interface UploadedFile {
   name: string
@@ -62,10 +63,7 @@ export default function FileUpload({ endpoint, accept, label, existingUrl, exist
         <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-muted/30 text-sm">
           <CheckCircle2 size={14} className="text-green-500 shrink-0" />
           {getFileIcon(uploaded.name)}
-          <a href={`http://localhost:3001${uploaded.url}`} target="_blank" rel="noreferrer"
-            className="flex-1 text-primary hover:underline truncate">
-            {uploaded.name}
-          </a>
+          <PrivateFileButton url={uploaded.url} name={uploaded.name} className="flex-1 min-w-0 text-primary" />
           <button type="button" onClick={() => setUploaded(null)} className="text-muted-foreground hover:text-foreground shrink-0">
             <X size={14} />
           </button>

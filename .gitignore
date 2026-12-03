@@ -4,6 +4,7 @@ dist/
 .env.*
 !.env.example
 *.local
+r72-restore-stage.local-*/
 .DS_Store
 coverage/
 apps/backend/uploads/

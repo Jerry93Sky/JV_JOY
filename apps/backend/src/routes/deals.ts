@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth } from '../lib/auth'
+import { dealScope, managesDealScope, requireDealAccess, isScalarPatch } from '../lib/dealAccess'
 import { createNumberedDeal } from '../lib/dealNumber'
 import { DealStage, Direction, DeliveryType, GlassSupply, PaymentType, PaymentStatus, FailReason, Prisma } from '@prisma/client'
 import { calculateDealExtras } from '../lib/dealExtras'
@@ -28,11 +28,12 @@ async function logDealEvent(dealId: string, type: string, content: string, userI
 export async function dealRoutes(app: FastifyInstance) {
   // Список сделок
   app.get<{ Querystring: { assigneeId?: string; showCompleted?: string; stage?: string } }>(
-    '/', { preHandler: requireAuth }, async (req) => {
+    '/', { preHandler: requireDealAccess }, async (req) => {
       const { assigneeId, showCompleted, stage } = req.query
       const showDone = showCompleted === 'true'
       return prisma.deal.findMany({
         where: {
+          AND: [dealScope(req.user!)],
           isLead: false,
           ...(assigneeId ? { assigneeId } : {}),
           ...(stage ? { stage: stage as DealStage } : {}),
@@ -54,7 +55,7 @@ export async function dealRoutes(app: FastifyInstance) {
   )
 
   // Одна сделка
-  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({ where: { id: req.params.id }, include: DEAL_INCLUDE })
     if (!deal) return reply.status(404).send({ error: 'Не найдена' })
     return deal
@@ -67,7 +68,7 @@ export async function dealRoutes(app: FastifyInstance) {
     isAgentOrder?: boolean; agentPercent?: number
     glassSupply?: GlassSupply; needPainting?: boolean
     includeInstall?: boolean; includeTransport?: boolean; deliveryType?: DeliveryType
-  } }>('/', { preHandler: requireAuth }, async (req, reply) => {
+  } }>('/', { preHandler: requireDealAccess }, async (req, reply) => {
     const { contactId, direction, assigneeId, comment, address, isAgentOrder, agentPercent, glassSupply, needPainting, companyId, includeInstall, includeTransport, deliveryType } = req.body
     if (!contactId || !direction || !assigneeId) return reply.status(400).send({ error: 'Заполните обязательные поля' })
     const caller = req.user as { id: string }
@@ -99,7 +100,12 @@ export async function dealRoutes(app: FastifyInstance) {
     isAgentOrder?: boolean; agentPercent?: number
     paintingCompany?: string; manualDiscountPct?: number | null
     includeInstall?: boolean; includeTransport?: boolean; deliveryType?: DeliveryType
-  } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  } }>('/:id', { preHandler: requireDealAccess }, async (req, reply) => {
+    if (!isScalarPatch(req.body, [
+      'assigneeId', 'comment', 'stage', 'contactId', 'companyId', 'address', 'glassSupply',
+      'needPainting', 'paintAllOneColor', 'isAgentOrder', 'agentPercent', 'paintingCompany',
+      'manualDiscountPct', 'includeInstall', 'includeTransport', 'deliveryType',
+    ])) return reply.status(400).send({ error: 'Недопустимые поля сделки' })
     const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
     if (!deal) return reply.status(404).send({ error: 'Не найдена' })
     const caller = req.user as { id: string }
@@ -110,6 +116,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
     // Логируем смену ответственного
     if (req.body.assigneeId && req.body.assigneeId !== deal.assigneeId) {
+      if (!managesDealScope(req.user!)) return reply.status(403).send({ error: 'Недостаточно прав для назначения ответственного' })
       const newAssignee = await prisma.user.findUnique({ where: { id: req.body.assigneeId }, select: { firstName: true, lastName: true } })
       await logDealEvent(deal.id, 'ASSIGNEE_CHANGED', `Ответственный изменён на ${newAssignee?.lastName} ${newAssignee?.firstName}`, caller.id)
     }
@@ -120,7 +127,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Возврат на предыдущий этап
   app.post<{ Params: { id: string } }>(
-    '/:id/go-back', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/go-back', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({
         where: { id: req.params.id },
         include: { items: { include: { product: { select: { bundleLength: true } } } } },
@@ -156,7 +163,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Добавить систему в сделку
   app.post<{ Params: { id: string }; Body: { systemId: string; systemName: string; inputParams: Record<string, unknown>; calcParams?: Record<string, unknown>; items?: { productId: string; quantity: number; unitPrice: number }[] } }>(
-    '/:id/systems', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/systems', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const { systemId, systemName, inputParams, calcParams, items } = req.body
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
@@ -184,7 +191,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Обновить параметры системы в сделке (пересчёт)
   app.patch<{ Params: { id: string; dsId: string }; Body: { inputParams: Record<string, unknown>; calcParams?: Record<string, unknown>; items?: { productId: string; quantity: number; unitPrice: number }[] } }>(
-    '/:id/systems/:dsId', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/systems/:dsId', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const { inputParams, calcParams, items } = req.body
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
@@ -215,7 +222,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Удалить систему из сделки
   app.delete<{ Params: { id: string; dsId: string } }>(
-    '/:id/systems/:dsId', { preHandler: requireAuth }, async (req) => {
+    '/:id/systems/:dsId', { preHandler: requireDealAccess }, async (req) => {
       const caller = req.user as { id: string }
       const ds = await prisma.dealSystem.findUnique({ where: { id: req.params.dsId } })
       await prisma.$transaction(async (tx) => {
@@ -229,7 +236,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Добавить комментарий в таймлайн сделки
   app.post<{ Params: { id: string }; Body: { content: string } }>(
-    '/:id/comment', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/comment', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
@@ -242,7 +249,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Позиции сделки
   app.post<{ Params: { id: string }; Body: { productId: string; quantity: number; unitPrice: number; paintColor?: string; systemId?: string } }>(
-    '/:id/items', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const { productId, quantity, unitPrice, paintColor, systemId } = req.body
       const item = await prisma.dealItem.create({
@@ -255,7 +262,7 @@ export async function dealRoutes(app: FastifyInstance) {
   )
 
   app.delete<{ Params: { id: string; itemId: string } }>(
-    '/:id/items/:itemId', { preHandler: requireAuth }, async (req) => {
+    '/:id/items/:itemId', { preHandler: requireDealAccess }, async (req) => {
       const caller = req.user as { id: string }
       await prisma.dealItem.delete({ where: { id: req.params.itemId } })
       await logDealEvent(req.params.id, 'ITEMS_UPDATED', 'Состав заказа изменён', caller.id)
@@ -265,7 +272,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Обновить цену позиции
   app.patch<{ Params: { id: string; itemId: string }; Body: { unitPrice: number } }>(
-    '/:id/items/:itemId/price', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items/:itemId/price', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       const prePayment = ['APPLICATION', 'IN_PROGRESS', 'INVOICE_SENT'].includes(deal.stage)
@@ -282,7 +289,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Единый роут обновления позиции (цена и/или кол-во) с флагами override
   app.patch<{ Params: { id: string; itemId: string }; Body: { unitPrice?: number; quantity?: number } }>(
-    '/:id/items/:itemId', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items/:itemId', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const { unitPrice, quantity } = req.body
       const data: Record<string, unknown> = {}
@@ -296,7 +303,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Обновить количество позиции
   app.patch<{ Params: { id: string; itemId: string }; Body: { quantity: number } }>(
-    '/:id/items/:itemId/quantity', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items/:itemId/quantity', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       const prePayment = ['APPLICATION', 'IN_PROGRESS', 'INVOICE_SENT'].includes(deal.stage)
@@ -313,7 +320,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Обновить цвет/покрытие позиции (или всех окрашиваемых если paintAllOneColor)
   app.patch<{ Params: { id: string; itemId: string }; Body: { paintColor?: string; paintFinish?: string; applyToAll?: boolean } }>(
-    '/:id/items/:itemId/paint', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items/:itemId/paint', { preHandler: requireDealAccess }, async (req, reply) => {
       const { paintColor, paintFinish, applyToAll } = req.body
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id }, include: { items: { include: { product: true } } } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
@@ -340,7 +347,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Услуги сделки
   app.post<{ Params: { id: string }; Body: { serviceId: string; quantity?: number; unitPrice?: number } }>(
-    '/:id/services', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/services', { preHandler: requireDealAccess }, async (req, reply) => {
       const { serviceId, quantity } = req.body
       let { unitPrice } = req.body
       console.log('POST /services body:', JSON.stringify(req.body))
@@ -389,7 +396,7 @@ export async function dealRoutes(app: FastifyInstance) {
   )
 
   app.delete<{ Params: { id: string; serviceId: string } }>(
-    '/:id/services/:serviceId', { preHandler: requireAuth }, async (req) => {
+    '/:id/services/:serviceId', { preHandler: requireDealAccess }, async (req) => {
       await prisma.dealService.delete({ where: { id: req.params.serviceId } })
       return { ok: true }
     }
@@ -398,7 +405,7 @@ export async function dealRoutes(app: FastifyInstance) {
   // ── Переходы по этапам ────────────────────────────────────────────────────
 
   // 1.3 → Сформировать КП (заглушка, PDF будет позже)
-  app.post<{ Params: { id: string } }>('/:id/proposal', { preHandler: requireAuth }, async (req, reply) => {
+  app.post<{ Params: { id: string } }>('/:id/proposal', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({ where: { id: req.params.id }, include: { proposals: true } })
     if (!deal) return reply.status(404).send({ error: 'Не найдена' })
     const result = await createProposalVersion({
@@ -414,7 +421,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // 1.4 → Выставить счёт
   app.post<{ Params: { id: string }; Body: { paymentType: PaymentType } }>(
-    '/:id/invoice', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/invoice', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({
         where: { id: req.params.id },
         include: { items: { include: { product: { select: { bundleLength: true } } } }, proposals: { select: { id: true } } },
@@ -445,7 +452,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // 2.1 → Оплата
   app.post<{ Params: { id: string }; Body: { paymentStatus: PaymentStatus; paidAmount?: number; isOfficialPayment?: boolean } }>(
-    '/:id/payment', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/payment', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       const decision = decidePaymentWorkflow(deal.stage, deal.paymentStatus, req.body.paymentStatus)
@@ -467,7 +474,7 @@ export async function dealRoutes(app: FastifyInstance) {
   )
 
   // 2.2 → Сборка (списание со склада + генерация разблюдовки)
-  app.post<{ Params: { id: string } }>('/:id/assemble', { preHandler: requireAuth }, async (req, reply) => {
+  app.post<{ Params: { id: string } }>('/:id/assemble', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({
       where: { id: req.params.id },
       include: {
@@ -498,7 +505,7 @@ export async function dealRoutes(app: FastifyInstance) {
   })
 
   // Генерация разблюдовки (HTML)
-  app.get<{ Params: { id: string } }>('/:id/assembly-sheet', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id/assembly-sheet', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({
       where: { id: req.params.id },
       include: {
@@ -635,7 +642,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // 2.3 → Покраска (стоимость убрана — будет при получении)
   app.post<{ Params: { id: string }; Body: { paintingCompany: string; paintingCost?: number; profileRows?: { name: string; length: string; qty: string }[] } }>(
-    '/:id/painting', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/painting', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       if (deal.stage !== DealStage.ASSEMBLY) return reply.status(400).send({ error: 'Недопустимый этап' })
@@ -660,7 +667,7 @@ export async function dealRoutes(app: FastifyInstance) {
   )
 
   // Генерация накладной на покраску (HTML)
-  app.get<{ Params: { id: string } }>('/:id/painting-note', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id/painting-note', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({
       where: { id: req.params.id },
       include: {
@@ -750,7 +757,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // 2.4 → Пришёл с покраски
   app.post<{ Params: { id: string }; Body: { paintingCost?: number } }>(
-    '/:id/painting-done', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/painting-done', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       if (deal.stage !== DealStage.PAINTING && deal.stage !== DealStage.ASSEMBLY) return reply.status(400).send({ error: 'Недопустимый этап' })
@@ -768,7 +775,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Скомплектовать на монтаж — отмечаем отгруженные позиции
   app.post<{ Params: { id: string }; Body: { items: { itemId: string; qty: number }[] } }>(
-    '/:id/install-kit', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/install-kit', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       await prisma.$transaction(
         req.body.items.map(({ itemId, qty }) =>
@@ -784,7 +791,7 @@ export async function dealRoutes(app: FastifyInstance) {
   )
 
   // 2.5 → Монтаж 1
-  app.post<{ Params: { id: string } }>('/:id/install-1', { preHandler: requireAuth }, async (req, reply) => {
+  app.post<{ Params: { id: string } }>('/:id/install-1', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
     if (!deal) return reply.status(404).send({ error: 'Не найдена' })
     if (!['ASSEMBLY', 'PAINTING'].includes(deal.stage)) return reply.status(400).send({ error: 'Недопустимый этап' })
@@ -794,7 +801,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Заказ стекла (параллельный процесс)
   app.post<{ Params: { id: string }; Body: { glassCostPrice: number; glassSupplier?: string; glassExpectedDate?: string; glassComment?: string } }>(
-    '/:id/glass-order', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/glass-order', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       if (deal.glassSupply !== 'OURS') return reply.status(400).send({ error: 'Стекло заказчика — заказ не требуется' })
@@ -817,7 +824,7 @@ export async function dealRoutes(app: FastifyInstance) {
     }
   )
 
-  app.post<{ Params: { id: string } }>('/:id/glass-done', { preHandler: requireAuth }, async (req, reply) => {
+  app.post<{ Params: { id: string } }>('/:id/glass-done', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
     if (!deal) return reply.status(404).send({ error: 'Не найдена' })
     const caller = req.user as { id: string }
@@ -827,7 +834,7 @@ export async function dealRoutes(app: FastifyInstance) {
   })
 
   // 3.3 → Монтаж 2
-  app.post<{ Params: { id: string } }>('/:id/install-2', { preHandler: requireAuth }, async (req, reply) => {
+  app.post<{ Params: { id: string } }>('/:id/install-2', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
     if (!deal) return reply.status(404).send({ error: 'Не найдена' })
     if (deal.stage !== DealStage.INSTALL_FIRST) return reply.status(400).send({ error: 'Недопустимый этап' })
@@ -837,7 +844,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // → Отгрузка / Подписание документов
   app.post<{ Params: { id: string } }>(
-    '/:id/ship', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/ship', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id }, include: { files: true } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       const validStages = ['ASSEMBLY', 'PAINTING', 'INSTALL_FIRST', 'INSTALL_SECOND']
@@ -856,7 +863,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // → Подписание документов
   app.post<{ Params: { id: string } }>(
-    '/:id/docs', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/docs', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       if (deal.stage !== DealStage.SHIPMENT) return reply.status(400).send({ error: 'Недопустимый этап' })
@@ -868,7 +875,7 @@ export async function dealRoutes(app: FastifyInstance) {
   )
 
   // → Завершить заказ
-  app.post<{ Params: { id: string } }>('/:id/complete', { preHandler: requireAuth }, async (req, reply) => {
+  app.post<{ Params: { id: string } }>('/:id/complete', { preHandler: requireDealAccess }, async (req, reply) => {
     const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
     if (!deal) return reply.status(404).send({ error: 'Не найдена' })
     if (deal.stage !== DealStage.DOCS) return reply.status(400).send({ error: 'Недопустимый этап' })
@@ -879,7 +886,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Пересчитать расчётные цены доп. работ (стекло, монтаж, покраска, транспорт)
   app.post<{ Params: { id: string } }>(
-    '/:id/recalc-extras', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/recalc-extras', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       const extras = await calculateDealExtras(req.params.id)
@@ -894,7 +901,11 @@ export async function dealRoutes(app: FastifyInstance) {
     calcGlassPrice?: number; calcInstallPrice?: number; calcPaintingPrice?: number; calcTransportPrice?: number
     actualInstallPrice?: number
   } }>(
-    '/:id/extras', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/extras', { preHandler: requireDealAccess }, async (req, reply) => {
+      if (!isScalarPatch(req.body, [
+        'includeInstall', 'includeTransport', 'deliveryType', 'calcGlassPrice', 'calcInstallPrice',
+        'calcPaintingPrice', 'calcTransportPrice', 'actualInstallPrice',
+      ])) return reply.status(400).send({ error: 'Недопустимые параметры доп. работ' })
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       return prisma.deal.update({ where: { id: req.params.id }, data: req.body as never, include: { items: true, services: true } })
@@ -903,7 +914,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Пересчитать цены по актуальным ценам склада
   app.post<{ Params: { id: string } }>(
-    '/:id/reprice', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/reprice', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({
         where: { id: req.params.id },
         include: { items: { include: { product: true } } },
@@ -931,7 +942,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Доплата (2.6)
   app.post<{ Params: { id: string }; Body: { amount: number } }>(
-    '/:id/extra-payment', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/extra-payment', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       if (deal.paymentStatus !== 'PARTIAL') return reply.status(400).send({ error: 'Доплата не требуется' })
@@ -953,7 +964,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // 4.3 → Провал
   app.post<{ Params: { id: string }; Body: { failReason: FailReason } }>(
-    '/:id/fail', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/fail', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id }, include: { items: true } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       const prePaymentStages = ['APPLICATION', 'IN_PROGRESS', 'INVOICE_SENT']
@@ -968,7 +979,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Восстановить из провала
   app.post<{ Params: { id: string } }>(
-    '/:id/restore', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/restore', { preHandler: requireDealAccess }, async (req, reply) => {
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
       if (deal.stage !== DealStage.FAILED) return reply.status(400).send({ error: 'Сделка не в статусе провала' })
@@ -983,13 +994,13 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Получить задачи сделки
   app.get<{ Params: { id: string } }>(
-    '/:id/tasks', { preHandler: requireAuth }, async (req) =>
+    '/:id/tasks', { preHandler: requireDealAccess }, async (req) =>
       prisma.leadTask.findMany({ where: { dealId: req.params.id }, orderBy: { scheduledAt: 'asc' } })
   )
 
   // Создать задачу
   app.post<{ Params: { id: string }; Body: { description: string; scheduledAt: string } }>(
-    '/:id/tasks', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/tasks', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const deal = await prisma.deal.findUnique({ where: { id: req.params.id } })
       if (!deal) return reply.status(404).send({ error: 'Не найдена' })
@@ -1003,7 +1014,7 @@ export async function dealRoutes(app: FastifyInstance) {
 
   // Выполнить задачу
   app.post<{ Params: { id: string; taskId: string }; Body: { comment?: string } }>(
-    '/:id/tasks/:taskId/done', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/tasks/:taskId/done', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const task = await prisma.leadTask.findFirst({ where: { id: req.params.taskId, dealId: req.params.id } })
       if (!task) return reply.status(404).send({ error: 'Задача не найдена' })

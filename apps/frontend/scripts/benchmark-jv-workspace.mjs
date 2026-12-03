@@ -8,7 +8,7 @@ import os from 'node:os'
 import {chromium} from 'playwright'
 const roots=process.argv.slice(2);if(roots.length!==2)throw Error('Pass base and current dist paths')
 const req=createRequire(resolve('../backend/package.json')),Fastify=req('fastify'),{registerPlugins}=req('./dist/apps/backend/src/plugins/index.js'),{registerRoutes}=req('./dist/apps/backend/src/routes/index.js')
-process.env.JWT_SECRET=randomBytes(32).toString('hex');const backend=Fastify({logger:false});await registerPlugins(backend);await registerRoutes(backend);await backend.listen({host:'127.0.0.1',port:0});const backendPort=backend.server.address().port
+process.env.JWT_SECRET=randomBytes(32).toString('hex');const backend=Fastify({logger:false});await registerPlugins(backend, async identity => identity);await registerRoutes(backend);await backend.listen({host:'127.0.0.1',port:0});const backendPort=backend.server.address().port
 const browser=await chromium.launch({channel:'chrome',headless:true});const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'}
 const out={method:'Separate production builds, identical Fastify and test JWT, Chrome headless 1440x900, loopback HTTP; 1 warmup and 3 fresh contexts per branch; automation time included, no production DB, not SLO',node:process.version,chrome:browser.version(),cpu:os.cpus()[0].model,platform:process.platform,branches:{}}
 try{for(const [idx,arg] of roots.entries()){

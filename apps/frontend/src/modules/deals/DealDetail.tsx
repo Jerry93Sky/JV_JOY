@@ -17,6 +17,7 @@ import { useUsers } from '@/api/settings'
 import { useCompanies } from '@/api/companies'
 import ContactPicker from '@/components/ContactPicker'
 import EntityLink from '@/components/EntityLink'
+import { PrivateFileButton } from '@/components/PrivateFileButton'
 
 function ChangeAssigneeButton({ dealId }: { dealId: string }) {
   const [open, setOpen] = useState(false)
@@ -258,7 +259,9 @@ export default function DealDetail({ dealId, onBack }: Props) {
           {deal.proposals.length > 0 && (
             <div className="border rounded-lg p-4 space-y-2">
               <h3 className="font-medium text-sm">Коммерческие предложения</h3>
-              {deal.proposals.map(p => (
+              {deal.proposals.map(p => p.url.startsWith('/uploads/') ? (
+                <PrivateFileButton key={p.id} url={p.url} name={`КП v${p.version}.pdf`} />
+              ) : (
                 <a key={p.id} href={p.url} target="_blank" rel="noreferrer"
                   className="flex items-center gap-2 text-sm text-primary hover:underline">
                   КП v{p.version} · {format(new Date(p.createdAt), 'dd.MM.yyyy', { locale: ru })}

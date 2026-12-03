@@ -53,7 +53,7 @@ jobs:
       - name: JV backend API integration tests
         run: pnpm --filter backend test:jv-api
       - name: User role escalation protection
-        run: pnpm --filter backend exec tsx --test test/jv/userRoleSecurity.test.ts test/jv/r71Security.test.ts
+        run: pnpm --filter backend exec tsx --test test/jv/userRoleSecurity.test.ts test/jv/r71Security.test.ts test/jv/r72Hardening.test.ts
       - name: Deal system data preservation
         run: pnpm --filter backend exec tsx --test test/jv/dealSystemSafety.test.ts
       - name: JV order UI and HTTP integration

@@ -1,6 +1,7 @@
 import { FileText, Image, Download } from 'lucide-react'
 import { type Deal, DealStage } from '@/api/deals'
 import FileUpload from '@/components/FileUpload'
+import { PrivateFileButton } from '@/components/PrivateFileButton'
 import { useQueryClient } from '@tanstack/react-query'
 
 const FILE_TYPE_LABELS: Record<string, string> = {
@@ -38,11 +39,10 @@ export default function DealFilesPanel({ deal }: Props) {
             <div key={f.id} className="flex items-center gap-2 text-sm py-1 border-b last:border-0">
               <FileText size={13} className="text-muted-foreground shrink-0" />
               <span className="text-xs text-muted-foreground">{FILE_TYPE_LABELS[f.type] || f.type}</span>
-              <a href={`http://localhost:3001${f.url}`} target="_blank" rel="noreferrer"
-                className="flex-1 text-primary hover:underline truncate">{f.name}</a>
-              <a href={`http://localhost:3001${f.url}`} download className="text-muted-foreground hover:text-foreground">
+              <PrivateFileButton url={f.url} name={f.name} className="flex-1 min-w-0 text-primary" />
+              <PrivateFileButton url={f.url} name={f.name} download className="text-muted-foreground hover:text-foreground">
                 <Download size={13} />
-              </a>
+              </PrivateFileButton>
             </div>
           ))}
         </div>

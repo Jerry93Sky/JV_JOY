@@ -12,7 +12,7 @@ import { supplierRoutes } from './suppliers'
 import { systemRoutes } from './systems'
 import { financeRoutes } from './finance'
 import { settingsRoutes } from './settings'
-import { fileRoutes } from './files'
+import { fileDownloadRoutes, fileRoutes } from './files'
 import { glassRoutes } from './glass'
 import { vendorRoutes } from './vendors'
 import { jvRoutes } from './jv'
@@ -35,6 +35,8 @@ export async function registerRoutes(app: FastifyInstance) {
   app.register(financeRoutes, { prefix: '/api/finance' })
   app.register(settingsRoutes, { prefix: '/api/settings' })
   app.register(fileRoutes, { prefix: '/api' })
+  app.register(fileDownloadRoutes, { prefix: '/api/uploads' })
+  app.register(fileDownloadRoutes, { prefix: '/uploads' })
   app.register(glassRoutes, { prefix: '/api/glass-types' })
   app.register(vendorRoutes, { prefix: '/api/vendors' })
   app.register(jvRoutes, { prefix: '/api/jv' })

@@ -7,7 +7,7 @@ import { getJvUiFormConfig } from '../../src/domain/jv/jvCalculationService'
 import { prisma } from '../../src/lib/prisma'
 
 test('captures server-only COMPLETE snapshots for saved order version',async()=>{
- process.env.JWT_SECRET='r5-isolated-only';const app=Fastify();await registerPlugins(app);await app.register(jvOrderPersistenceRoutes,{prefix:'/api/jv'});await app.ready()
+ process.env.JWT_SECRET='r5-isolated-only';const app=Fastify();await registerPlugins(app, async identity => identity);await app.register(jvOrderPersistenceRoutes,{prefix:'/api/jv'});await app.ready()
  const owner={authorization:`Bearer ${app.jwt.sign({id:'r5-owner',role:'OWNER'})}`},user={authorization:`Bearer ${app.jwt.sign({id:'r5-user',role:'USER'})}`};const c=getJvUiFormConfig('COMPLETATION');const draft={profile:'COMPLETATION',uiSchemaVersion:c.schemaVersion,rulesVersion:c.rulesVersion,positions:[{id:'one',family:'LINE',slot:1,quantity:'1',inputs:c.families.LINE}]};let id=''
  try{
   const created=await app.inject({method:'POST',url:'/api/jv/orders',headers:owner,payload:draft});assert.equal(created.statusCode,201,created.body);id=created.json().id;const route=`/api/jv/orders/${id}/calculation-snapshots`

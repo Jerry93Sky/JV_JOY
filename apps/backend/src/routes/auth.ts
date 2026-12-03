@@ -1,9 +1,12 @@
 import { FastifyInstance } from 'fastify'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../lib/prisma'
+import { quota } from '../lib/rateLimits'
 
 export async function authRoutes(app: FastifyInstance) {
-  app.post<{ Body: { login: string; password: string } }>('/login', { bodyLimit: 4096 }, async (req, reply) => {
+  app.post<{ Body: { login: string; password: string } }>('/login', {
+    bodyLimit: 4096, onRequest: async (req, reply) => { quota('login', req, reply) },
+  }, async (req, reply) => {
     const { login, password } = req.body ?? {}
     if (typeof login !== 'string' || typeof password !== 'string' || !login || !password) {
       return reply.status(400).send({ error: 'Заполните все поля' })

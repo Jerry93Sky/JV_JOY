@@ -36,7 +36,8 @@ export async function contactRoutes(app: FastifyInstance) {
 
   app.post<{ Body: { lastName: string; firstName: string; middleName?: string; phone: string; email?: string; position?: string; companyIds?: string[] } }>(
     '/', { preHandler: requireAuth }, async (req, reply) => {
-      const { companyIds, ...data } = req.body
+      const { companyIds, lastName, firstName, middleName, phone, email, position } = req.body
+      const data = { lastName, firstName, middleName, phone, email, position }
       if (!data.lastName || !data.firstName || !data.phone) return reply.status(400).send({ error: 'Заполните обязательные поля' })
 
       // Проверка уникальности телефона
@@ -64,7 +65,8 @@ export async function contactRoutes(app: FastifyInstance) {
 
   app.patch<{ Params: { id: string }; Body: { lastName?: string; firstName?: string; middleName?: string; phone?: string; email?: string; position?: string; companyIds?: string[] } }>(
     '/:id', { preHandler: requireAuth }, async (req, reply) => {
-      const { companyIds, ...data } = req.body
+      const { companyIds, lastName, firstName, middleName, phone, email, position } = req.body
+      const data = { lastName, firstName, middleName, phone, email, position }
       const contact = await prisma.contact.findUnique({ where: { id: req.params.id } })
       if (!contact) return reply.status(404).send({ error: 'Не найден' })
 

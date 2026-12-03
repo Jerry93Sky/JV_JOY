@@ -3,15 +3,11 @@ import { registerPlugins } from './plugins'
 import { registerRoutes } from './routes'
 import fastifyStatic from '@fastify/static'
 import * as path from 'path'
-import * as fs from 'fs'
 import { randomUUID } from 'node:crypto'
 import { prisma } from './lib/prisma'
-import { hardenUploadResponse, registerOperations } from './lib/operations'
+import { registerOperations } from './lib/operations'
 
 const app = Fastify({ logger: true, disableRequestLogging: true, requestIdHeader: false, genReqId: () => randomUUID() })
-
-const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads')
-if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true })
 
 async function start() {
   await registerPlugins(app)
@@ -22,15 +18,6 @@ async function start() {
   app.register(fastifyStatic, {
     root: path.resolve(process.cwd(), '../frontend/dist'),
     prefix: '/',
-  })
-
-  // Раздаём загруженные файлы
-  app.register(async uploads => {
-    uploads.addHook('onSend', async (_request, reply, payload) => {
-      hardenUploadResponse(reply)
-      return payload
-    })
-    await uploads.register(fastifyStatic, { root: UPLOAD_DIR, prefix: '/uploads/', decorateReply: false })
   })
 
   await registerRoutes(app)
