@@ -333,6 +333,25 @@ try {
     }
     await settings.close()
     console.log('PASS production UI with saved order: 4 viewports and 3 themes')
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await button('Новый заказ').click()
+    await button('Шаблоны').click()
+    const savedTemplate = page.locator('div').filter({ has: page.getByText(templateName, { exact: true }) })
+      .filter({ has: page.getByRole('button', { name: 'Применить', exact: true }) }).last()
+    await savedTemplate.getByRole('button', { name: 'Применить', exact: true }).click()
+    assert.equal(await widthField(page).inputValue(), '4001')
+    const fromTemplate = await post('Сохранить заказ', '/jv/orders', 201)
+    assert.equal(fromTemplate.version, 1)
+    assert.equal(fromTemplate.draft.positions.length, 1)
+    await page.getByRole('status').filter({ hasText: 'версия 1' }).waitFor()
+    await button('Новый заказ').click()
+    await chooseDeal(originalDeal)
+    await button('Загрузить проверенный заказ без стекла').click()
+    const completeSample = await post('Рассчитать', '/calculate-preview-v1', 200)
+    assert.equal(completeSample.status, 'COMPLETE')
+    await page.getByRole('status').filter({ hasText: 'версия 1' }).waitFor()
+    console.log('PASS applied saved template to a new order and saved a separate COMPLETE sample')
   }
   if (process.env.JV_TEST_RESTART_STATE) {
     await writeFile(process.env.JV_TEST_RESTART_STATE, JSON.stringify({
