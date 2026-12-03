@@ -1,6 +1,8 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+overrides:
+  'fastify@4.29.1>proxy-addr': 2.0.8
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
