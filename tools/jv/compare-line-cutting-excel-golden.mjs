@@ -9,6 +9,7 @@ import { rationalToDecimalExact } from '../../packages/shared/src/jv/rational.ts
 import { calculateLineSashProfileLengths } from '../../packages/shared/src/jv/geometry/sash-cutting.ts'
 import { calculateLineParkingComponents } from '../../packages/shared/src/jv/geometry/parking-components.ts'
 import { compareDecimal, decimalString } from '../../packages/shared/src/jv/decimal.ts'
+import { rationalFromExcelBinary64 } from './excel-binary64.mjs'
 
 const sourcePath = process.argv[2]
 const outputPath = process.argv[3]
@@ -109,7 +110,11 @@ for (const record of run.cases) {
     frameState: String(valueOf(record,'D15')), weatherSealState: String(valueOf(record,'D18')),
     settings: Object.fromEntries(['L4','L5','L6','L7','L8','P21'].map(key => [key,record.values.Settings[key].value])),
   })
-  const adhesiveFactors = Object.fromEntries(['O5','O18'].map(key => [key,record.values.Glue[key].value]))
+  const adhesiveFactors = Object.fromEntries(['O5','O18'].map(key => {
+    const factor = rationalFromExcelBinary64(record.values.Glue[key]?.binary64)
+    if (!factor) throw new Error(`${record.scenarioId}: missing finite Excel cell Клей+акт!${key}`)
+    return [key, factor]
+  }))
   const additionalCost = calculateLineAdditionalMaterialCost({ bom: additionalBom, profile, snapshot: priceSnapshotByProfile.get(profile), adhesiveFactors })
   const q52MaterialSubtotal = aggregateLineQ52MaterialSubtotal({ base: materialCost, additional: additionalCost })
   const workCosts = calculateLineWorkCosts({ workbook: record.workbook, profile, snapshot: priceSnapshotByProfile.get(profile), widthMm: String(valueOf(record,'D3')), heightMm: String(valueOf(record,'D4')), leaves: String(valueOf(record,'D5')), sides: String(valueOf(record,'D6')), profileCount: String(valueOf(record,'D8')), parkedDoorSelected: Boolean(valueOf(record,'C23')), parkingPartCount: String(valueOf(record,'O15')), assemblyEnabled: Boolean(record.values.Settings.D33.value), millingEnabled: Boolean(record.values.Settings.L3.value), installationEnabled: Boolean(record.values.Settings.D34.value) })
