@@ -2,21 +2,12 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { buildLineAdditionalBom } from '../../packages/shared/src/jv/additional-line.ts'
 import { rationalToDecimalExact } from '../../packages/shared/src/jv/rational.ts'
 import { calculateLineAdditionalMaterialCost } from '../../packages/shared/src/jv/pricing-line.ts'
+import { rationalFromExcelBinary64 as binary64 } from './excel-binary64.mjs'
 
 const [fixturePath = 'docs/jv/fixtures/line-price-excel-golden.json', outputPath = 'docs/jv/LINE_ADDITIONAL_BOM_PARITY.json', snapshotsPath = 'docs/jv/fixtures/line-price-snapshots.json'] = process.argv.slice(2)
 const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'))
 const snapshots = JSON.parse(readFileSync(snapshotsPath, 'utf8')).sources
 const snapshotByProfile = new Map(snapshots.map((snapshot) => [snapshot.profile, snapshot]))
-function binary64(hex) {
-  if (!hex) return undefined
-  const bits = BigInt(`0x${hex}`), sign = bits >> 63n ? -1n : 1n
-  const exponent = Number((bits >> 52n) & 0x7ffn), fraction = bits & ((1n << 52n) - 1n)
-  if (exponent === 0x7ff) return undefined
-  if (exponent === 0 && fraction === 0n) return { numerator: '0', denominator: '1' }
-  const mantissa = exponent === 0 ? fraction : (1n << 52n) + fraction
-  const power = exponent === 0 ? -1074 : exponent - 1023 - 52
-  return power >= 0 ? { numerator: String(sign * (mantissa << BigInt(power))), denominator: '1' } : { numerator: String(sign * mantissa), denominator: String(1n << BigInt(-power)) }
-}
 function sameRational(a, b) { return BigInt(a.numerator) * BigInt(b.denominator) === BigInt(b.numerator) * BigInt(a.denominator) }
 function normalize(value) { return String(value ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.') }
 function displayed(value, format) {
