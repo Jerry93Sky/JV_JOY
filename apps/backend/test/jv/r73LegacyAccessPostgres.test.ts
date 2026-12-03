@@ -11,7 +11,9 @@ import { prisma } from '../../src/lib/prisma'
 
 test('legacy BMS enforces staff, management and deal permissions with current PostgreSQL roles', async () => {
   const db = new URL(process.env.DATABASE_URL ?? 'http://invalid')
-  const testDatabase = db.pathname === '/jvtest' || (db.pathname === '/jv_r73' && db.port === '55474' && db.username === 'r73test')
+  const testDatabase = db.pathname === '/jvtest'
+    || (db.pathname === '/jv_r73' && db.port === '55474' && db.username === 'r73test')
+    || (db.pathname === '/jv_r73_lab' && db.port === '55476' && db.username === 'r73lab')
   assert.ok(db.hostname === '127.0.0.1' && testDatabase, 'Use the isolated PostgreSQL R7.3 or CI database.')
   process.env.JWT_SECRET = randomBytes(32).toString('hex')
   const app = Fastify()
@@ -86,6 +88,23 @@ test('legacy BMS enforces staff, management and deal permissions with current Po
     const ownsDeal = await app.inject({ url: '/api/deals/' + deal.id, headers: user.auth })
     assert.equal(ownsDeal.statusCode, 200)
     assert.equal((await app.inject({ url: '/api/deals/' + deal.id, headers: engineer.auth })).statusCode, 404)
+    const code = (method: 'GET' | 'PATCH' | 'POST', route: string, identity: typeof owner, payload?: object) =>
+      app.inject({ method, url: '/api' + route, headers: identity.auth, payload }).then(result => result.statusCode)
+    const dealRoute = '/deals/' + deal.id
+    assert.equal(await code('PATCH', dealRoute, user, { assigneeId: engineer.id }), 403)
+    assert.equal(await code('PATCH', dealRoute, owner, { stage: 'COMPLETED' }), 400)
+    assert.equal(await code('GET', '/leads/' + deal.id, owner), 404)
+    const lead = await prisma.deal.create({ data: { number: run + '-lead', direction: 'PRIVATE',
+      contactId: contact.id, creatorId: user.id, assigneeId: user.id, isLead: true } })
+    assert.equal(await code('GET', '/leads/' + lead.id, user), 200)
+    assert.equal(await code('GET', '/deals/' + lead.id, user), 404)
+    await prisma.deal.update({ where: { id: deal.id }, data: { stage: 'COMPLETED' } })
+    for (const identity of [owner, admin, user]) {
+      assert.equal(await code('GET', dealRoute, identity), 200)
+      assert.equal(await code('PATCH', dealRoute, identity, { address: 'synthetic closed edit' }), 409)
+      assert.equal(await code('POST', dealRoute + '/tasks', identity, {}), 409)
+    }
+    assert.equal(await code('PATCH', dealRoute, engineer, { address: 'synthetic foreign edit' }), 404)
     assert.equal((await app.inject({ url: '/api/jv/deals/' + deal.id + '/issued-proposals', headers: engineer.auth })).statusCode, 200)
     const staffCompany = (await app.inject({ url: '/api/companies/' + company.id, headers: user.auth })).json()
     assert.equal('turnoverLastYear' in staffCompany, false)

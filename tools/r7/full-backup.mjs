@@ -7,10 +7,17 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = await realpath(fileURLToPath(new URL('../..', import.meta.url)))
-const sourceFiles = path.join(root, 'r72-uploads.local')
-const restoredFiles = path.join(root, 'r72-restored-uploads.local')
+const args = process.argv.slice(2)
+const profile = args[0]?.startsWith('--lab=') ? args.shift().slice(6) : 'r72'
+const rehearsalRoles = { 'r73-p6': 'p6', 'r73-upgrade': 'upgrade', 'r73-rollback': 'rollback' }
+const rehearsalRole = rehearsalRoles[profile]
+if (!rehearsalRole && profile !== 'r72') throw new Error('Неизвестный испытательный контур.')
+const lab = rehearsalRole ? 'r73' : 'r72'
+const sourceFiles = rehearsalRole ? path.resolve(root, '../JV_JOY_R73_P6_LAB/apps/backend/uploads') : path.join(root, 'r72-uploads.local')
+const restoredFiles = path.join(root, rehearsalRole === 'rollback' ? 'r73-rollback-runtime.local/backend/uploads'
+  : rehearsalRole === 'upgrade' ? 'r73-upgrade-uploads.local' : 'r72-restored-uploads.local')
 const pgTool = fileURLToPath(new URL('./postgres-backup.mjs', import.meta.url))
-const [action, directory, confirmation] = process.argv.slice(2)
+const [action, directory, confirmation] = args
 const allowedKey = /^(?:(?:deals|companies)\/[a-zA-Z0-9_-]{1,100}\/|receipts\/)[a-zA-Z0-9_-]{1,100}(?:\.[a-zA-Z0-9]{1,16})?$/
 
 async function digest(file) {
@@ -57,10 +64,13 @@ function references(role) {
   if (!docker(['context', 'inspect', 'desktop-linux', '--format', '{{.Endpoints.docker.Host}}']).startsWith('npipe://')) {
     throw new Error('Требуется локальный Docker Desktop для Windows.')
   }
-  const container = 'jv-r72-' + role
+  if (rehearsalRole && (role === 'source') !== (rehearsalRole === 'p6')) throw new Error('Роль тестовой БД не соответствует операции.')
+  const container = rehearsalRole ? 'jv-r73-lab-' + rehearsalRole : 'jv-r72-' + role
   const labels = docker(['inspect', '--format', '{{index .Config.Labels "com.jvjoy.environment"}}|{{index .Config.Labels "com.jvjoy.database-role"}}|{{.State.Health.Status}}|{{range .Mounts}}{{.Name}} {{end}}', container])
-  if (labels !== `r72|${role}|healthy|jv-r72-${role}-data`) throw new Error('Контейнер не принадлежит стенду R7.2.')
-  const result = docker(['exec', '-i', container, 'psql', '-XAtq', '-v', 'ON_ERROR_STOP=1', '-U', 'r72test', '-d', 'jv_r72'], `
+  const expected = rehearsalRole ? `r73-lab|${rehearsalRole}|healthy|jv-r73-lab_${rehearsalRole}` : `r72|${role}|healthy|jv-r72-${role}-data`
+  if (labels !== expected) throw new Error('Контейнер не принадлежит выбранному испытательному контуру.')
+  const result = docker(['exec', '-i', container, 'psql', '-XAtq', '-v', 'ON_ERROR_STOP=1',
+    '-U', rehearsalRole ? 'r73lab' : 'r72test', '-d', rehearsalRole ? 'jv_r73_lab' : 'jv_r72'], `
 SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid();
 SELECT coalesce(json_agg(u ORDER BY u),'[]') FROM (
   SELECT url AS u FROM "DealFile"
@@ -109,11 +119,12 @@ async function copyTree(from, to, files) {
 }
 
 function postgres(action, location) {
-  return JSON.parse(execFileSync(process.execPath, [pgTool, '--lab=r72', action, location, '--confirm-new-r72-restore'], { encoding: 'utf8' }))
+  return JSON.parse(execFileSync(process.execPath, [pgTool, '--lab=' + profile, action, location, `--confirm-new-${lab}-restore`], { encoding: 'utf8' }))
 }
 
 async function backup(destination) {
-  await assertOffline(3375)
+  const port = rehearsalRole ? 3381 : 3375
+  await assertOffline(port)
   const links = references('source')
   const files = await inventory(sourceFiles)
   verifyLinks(files, links)
@@ -123,15 +134,15 @@ async function backup(destination) {
   if (relative === '' || (!path.isAbsolute(relative) && !relative.startsWith('..' + path.sep) && relative !== '..')) {
     throw new Error('Каталог резервных копий должен быть вне worktree.')
   }
-  const staging = await mkdtemp(path.join(destination, '.r72-partial-'))
+  const staging = await mkdtemp(path.join(destination, `.${lab}-partial-`))
   await copyTree(sourceFiles, path.join(staging, 'uploads'), files)
   const database = postgres('backup', staging)
   const dbFolder = path.basename(database.archive)
   const dbManifestSha256 = await digest(path.join(staging, dbFolder, 'manifest.json'))
-  await assertOffline(3375)
+  await assertOffline(port)
   compare(references('source'), links)
   compare(await inventory(sourceFiles), files)
-  const id = 'r72-full-' + randomUUID()
+  const id = `${lab}-full-` + randomUUID()
   const manifest = { format: 1, id, createdAt: new Date().toISOString(), appCommit: database.appCommit,
     integrity: 'FILE_HASHES_AND_DB_FINGERPRINT_CHECKED', database: dbFolder, dbManifestSha256, links, files }
   await writeFile(path.join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
@@ -142,12 +153,13 @@ async function backup(destination) {
 }
 
 async function restore(archive) {
-  if (confirmation !== '--confirm-new-r72-restore') throw new Error('Введите --confirm-new-r72-restore для пустого стенда R7.2.')
-  await assertOffline(3376)
+  if (confirmation !== `--confirm-new-${lab}-restore`) throw new Error(`Введите --confirm-new-${lab}-restore для пустого тестового стенда.`)
+  await assertOffline(rehearsalRole === 'rollback' ? 3383 : rehearsalRole === 'upgrade' ? 3382 : 3376)
   await plainDirectory(archive)
   const manifest = JSON.parse(await readFile(path.join(archive, 'manifest.json'), 'utf8'))
   if (manifest.format !== 1 || manifest.integrity !== 'FILE_HASHES_AND_DB_FINGERPRINT_CHECKED'
-    || !/^r72-full-[a-f0-9-]{36}$/.test(manifest.id) || !/^r72-postgres-[a-f0-9-]{36}$/.test(manifest.database)) {
+    || !new RegExp(`^${lab}-full-[a-f0-9-]{36}$`).test(manifest.id)
+    || !new RegExp(`^${lab}-postgres-[a-f0-9-]{36}$`).test(manifest.database)) {
     throw new Error('Неизвестный формат копии.')
   }
   const dbFolder = path.join(archive, manifest.database)
@@ -163,7 +175,9 @@ async function restore(archive) {
   await lstat(restoredFiles).then(() => { throw new Error('Каталог восстановления уже существует.') }, error => {
     if (error.code !== 'ENOENT') throw error
   })
-  const staged = await mkdtemp(path.join(root, 'r72-restore-stage.local-'))
+  await mkdir(path.dirname(restoredFiles), { recursive: true })
+  await plainDirectory(path.dirname(restoredFiles))
+  const staged = await mkdtemp(path.join(root, `${lab}-restore-stage.local-`))
   const uploadPath = path.join(staged, 'uploads')
   await copyTree(from, uploadPath, files)
   const database = postgres('restore', dbFolder)

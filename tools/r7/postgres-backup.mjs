@@ -8,12 +8,21 @@ import { performance } from 'node:perf_hooks'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const args = process.argv.slice(2)
-const lab = args[0] === '--lab=r72' ? (args.shift(), 'r72') : 'r71'
-const database = `jv_${lab}`
-const user = `${lab}test`
+const requested = args[0]?.startsWith('--lab=') ? args.shift().slice(6) : 'r71'
+const rehearsalRoles = { 'r73-p6': 'p6', 'r73-upgrade': 'upgrade', 'r73-rollback': 'rollback' }
+const rehearsalRole = rehearsalRoles[requested]
+if (!rehearsalRole && !['r71', 'r72'].includes(requested)) throw new Error('Неизвестный испытательный контур.')
+const lab = rehearsalRole ? 'r73' : requested
+const database = rehearsalRole ? 'jv_r73_lab' : `jv_${lab}`
+const user = rehearsalRole ? 'r73lab' : `${lab}test`
 const context = 'desktop-linux'
 const migrationFolder = path.join(root, 'apps', 'backend', 'prisma', 'migrations')
-const appVersion = () => execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+function appVersion() {
+  const appRoot = rehearsalRole === 'p6' ? path.resolve(root, '../JV_JOY_R73_P6_LAB') : root
+  const sha = execFileSync('git', ['-C', appRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  if (rehearsalRole === 'p6' && sha !== 'c92c21b6178805d807e03a4502f9fc7470d06949') throw new Error('Неожиданный SHA исходного P6-стенда.')
+  return sha
+}
 
 function docker(args, options = {}) {
   const result = spawnSync('docker', ['--context', context, ...args], {
@@ -31,9 +40,11 @@ function sql(container, command) {
 function checkedContainer(role) {
   const endpoint = docker(['context', 'inspect', context, '--format', '{{.Endpoints.docker.Host}}'])
   if (!endpoint?.startsWith('npipe://')) throw new Error('Требуется локальный Docker Desktop для Windows.')
-  const name = `jv-${lab}-${role}`
+  if (rehearsalRole && (role === 'source') !== (rehearsalRole === 'p6')) throw new Error('Роль тестовой БД не соответствует операции.')
+  const name = rehearsalRole ? `jv-r73-lab-${rehearsalRole}` : `jv-${lab}-${role}`
   const info = docker(['inspect', '--format', '{{index .Config.Labels "com.jvjoy.environment"}}|{{index .Config.Labels "com.jvjoy.database-role"}}|{{.State.Health.Status}}|{{range .Mounts}}{{.Name}} {{end}}', name])
-  if (info !== `${lab}|${role}|healthy|jv-${lab}-${role}-data`) {
+  const expected = rehearsalRole ? `r73-lab|${rehearsalRole}|healthy|jv-r73-lab_${rehearsalRole}` : `${lab}|${role}|healthy|jv-${lab}-${role}-data`
+  if (info !== expected) {
     throw new Error('Контейнер не прошёл проверку имени, меток, тома и состояния readiness.')
   }
   if (sql(name, 'SELECT current_database() || chr(124) || current_user;') !== `${database}|${user}`) {
@@ -145,9 +156,17 @@ async function restore(directory, confirmation) {
 
 const [action, directory, confirmation] = args
 try {
-  if (!directory || !['backup', 'restore'].includes(action)) throw new Error('Укажите backup или restore и путь к каталогу.')
+  if (!directory || !['backup', 'restore', 'verify'].includes(action)) throw new Error('Укажите backup, restore или verify и путь к каталогу.')
   if (action === 'backup') await backup(path.resolve(directory))
-  else await restore(path.resolve(directory), confirmation)
+  else if (action === 'restore') await restore(path.resolve(directory), confirmation)
+  else {
+    if (!rehearsalRole || rehearsalRole === 'p6') throw new Error('verify разрешён только на восстановленной копии R7.3.')
+    const metadata = JSON.parse(await readFile(path.join(path.resolve(directory), 'manifest.json'), 'utf8'))
+    const current = fingerprint(checkedContainer('restore'))
+    if (JSON.stringify(metadata.fingerprint) !== JSON.stringify(current)) throw new Error('Строки или последовательности изменились.')
+    console.log(JSON.stringify({ operation: 'verify', tables: current.filter(x => x[0] !== 'sequence').length,
+      sequences: current.filter(x => x[0] === 'sequence').length }))
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Операция резервного копирования не выполнена.')
   process.exitCode = 1

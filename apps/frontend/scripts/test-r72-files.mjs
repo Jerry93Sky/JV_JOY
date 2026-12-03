@@ -4,8 +4,9 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const [action, report] = process.argv.slice(2)
-assert.ok(['source', 'restore'].includes(action) && report)
-const base = action === 'source' ? 'http://127.0.0.1:3375' : 'http://127.0.0.1:3376'
+const port = { source: 3375, restore: 3376, 'r73-soak': 3384, 'r73-upgrade': 3382 }[action]
+assert.ok(port && report)
+const base = 'http://127.0.0.1:' + port
 const adminPassword = process.env.JV_TEST_PASSWORD
 assert.ok(adminPassword)
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -40,7 +41,7 @@ async function sameFile(file, credentials = token) {
   assert.equal(sha(Buffer.from(await response.arrayBuffer())), file.sha256)
 }
 
-if (action === 'restore') {
+if (action === 'restore' || action === 'r73-upgrade') {
   const evidence = JSON.parse(await readFile(report, 'utf8'))
   for (const file of evidence.files) {
     await sameFile(file)

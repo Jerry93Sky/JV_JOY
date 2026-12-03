@@ -21,7 +21,7 @@
     "@fastify/multipart": "10.1.9",
     "@fastify/static": "11.0.0",
     "@prisma/client": "^5.22.0",
-    "@xmldom/xmldom": "^0.9.9",
+    "@xmldom/xmldom": "0.9.12",
     "bcryptjs": "^2.4.3",
     "fastify": "5.12.8",
     "jsonwebtoken": "9.0.3",

@@ -21,16 +21,21 @@ export function canAccessDeal(identity: Identity, deal: { assigneeId: string; cr
     && (deal.assigneeId === identity.id || deal.creatorId === identity.id))
 }
 
-export async function requireDealAccess(request: FastifyRequest, reply: FastifyReply) {
+async function checkDealAccess(request: FastifyRequest, reply: FastifyReply, mode: 'deal' | 'open-deal' | 'lead') {
   await requireBmsStaff(request, reply)
   if (reply.sent || !request.user) return
   const { id, itemId, dsId, serviceId } = (request.params ?? {}) as {
     id?: string; itemId?: string; dsId?: string; serviceId?: string
   }
   if (!id) return
-  if (!managesDealScope(request.user)) {
-    const deal = await prisma.deal.findUnique({ where: { id }, select: { assigneeId: true, creatorId: true } })
-    if (!deal || !canAccessDeal(request.user, deal)) return reply.code(404).send({ error: 'Не найдена' })
+  const deal = await prisma.deal.findUnique({
+    where: { id }, select: { assigneeId: true, creatorId: true, stage: true, isLead: true },
+  })
+  if (!deal || Boolean(deal.isLead) !== (mode === 'lead') || !canAccessDeal(request.user, deal)) {
+    return reply.code(404).send({ error: 'Не найдена' })
+  }
+  if (mode === 'open-deal' && (deal.stage === 'COMPLETED' || deal.stage === 'FAILED')) {
+    return reply.code(409).send({ error: 'Сделка закрыта' })
   }
   const selected = { select: { id: true } } as const
   if ((itemId && !await prisma.dealItem.findUnique({ where: { id: itemId, dealId: id }, ...selected }))
@@ -39,6 +44,10 @@ export async function requireDealAccess(request: FastifyRequest, reply: FastifyR
     return reply.code(404).send({ error: 'Позиция не найдена' })
   }
 }
+
+export const requireDealAccess = (request: FastifyRequest, reply: FastifyReply) => checkDealAccess(request, reply, 'deal')
+export const requireOpenDealAccess = (request: FastifyRequest, reply: FastifyReply) => checkDealAccess(request, reply, 'open-deal')
+export const requireLeadAccess = (request: FastifyRequest, reply: FastifyReply) => checkDealAccess(request, reply, 'lead')
 
 export function isScalarPatch(value: unknown, fields: readonly string[]) {
   return value !== null && typeof value === 'object' && !Array.isArray(value) &&

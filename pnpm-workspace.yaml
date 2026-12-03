@@ -4,6 +4,9 @@ packages:
 overrides:
   '@fastify/multipart>@fastify/busboy': 3.2.7
   'ajv>fast-uri': 3.1.9
+  'postcss@8>nanoid': 3.3.18
+  'postcss@8>source-map-js': 1.2.2
+  'tailwindcss>postcss': 8.5.18
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
