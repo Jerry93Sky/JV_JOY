@@ -10,12 +10,13 @@ import { getJvUiFormConfig } from '../../src/domain/jv/jvCalculationService'
 
 test('concurrent CRM numbering and JV compare-and-swap preserve committed facts', async () => {
   const database = new URL(process.env.DATABASE_URL ?? 'http://invalid')
-  if (!['/jv_r71', '/jvtest'].includes(database.pathname) || database.hostname !== '127.0.0.1') {
-    throw new Error('Use an isolated R7.1 or CI PostgreSQL database.')
+  if (!['/jv_r71', '/jvtest'].includes(database.pathname) && !(database.pathname === '/jv_r72' && database.port === '55472')
+    || database.hostname !== '127.0.0.1') {
+    throw new Error('Use an isolated R7.1, R7.2, or CI PostgreSQL database.')
   }
   process.env.JWT_SECRET = 'isolated-test-key'
   const app = Fastify()
-  await registerPlugins(app)
+  await registerPlugins(app, async identity => identity)
   registerOperations(app, () => prisma.$queryRaw`SELECT 1`)
   await registerRoutes(app)
   await app.ready()

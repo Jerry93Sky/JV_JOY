@@ -7,7 +7,7 @@ const require=createRequire(new URL('../../apps/backend/package.json',import.met
 const {registerPlugins}=require('./dist/apps/backend/src/plugins/index.js'),{registerRoutes}=require('./dist/apps/backend/src/routes/index.js')
 const fixture=JSON.parse(readFileSync(new URL('../../docs/jv/fixtures/unified-order-all-seven-inputs.json',import.meta.url))).scenarios[0]
 process.env.JWT_SECRET=randomBytes(32).toString('hex')
-const app=Fastify({logger:false});await registerPlugins(app);await registerRoutes(app);await app.ready();const token=app.jwt.sign({id:'bench',role:'ADMIN'})
+const app=Fastify({logger:false});await registerPlugins(app, async identity => identity);await registerRoutes(app);await app.ready();const token=app.jwt.sign({id:'bench',role:'ADMIN'})
 const positions=fixture.engineInput.positions.map(p=>{const calculation=structuredClone(p.calculation);if(p.family==='LINE'){delete calculation.priceSnapshot;delete calculation.glassSnapshot;delete calculation.paintSnapshot}else if(p.family==='FRONT')delete calculation.commercial.snapshot;else delete calculation.snapshot;return {id:p.id,slot:p.slot,family:p.family,quantity:p.quantity,calculation}})
 const payload={orderId:'benchmark',profile:fixture.profile,rulesVersion:'JV-UNIFIED-ORDER-PR13E-1',positions}
 const mode=process.argv[2]==='v1'?'v1':'legacy'

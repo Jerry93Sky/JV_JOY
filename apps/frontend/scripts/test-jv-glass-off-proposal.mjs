@@ -197,6 +197,7 @@ try {
   await page.getByRole('status').filter({ hasText: 'версия 2' }).waitFor()
   await issuance.getByRole('link', { name: `Сделка №${originalDeal.number}`, exact: true }).click()
   await issuance.getByText('Выпущенные КП JV', { exact: true }).click()
+  assert.equal(await issuance.getByText('Информация о заявке', { exact: true }).count(), 0)
   const dealPdfOpen = engineer.waitForEvent('page')
   await issuance.getByRole('link', { name: new RegExp(`КП №${issue.number} от`) }).click()
   const dealPdf = await dealPdfOpen

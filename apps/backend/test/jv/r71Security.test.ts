@@ -29,11 +29,11 @@ test('JWT requires configured key, checks expiry and grants only permitted roles
   const app = Fastify()
   try {
     delete process.env.JWT_SECRET
-    await assert.rejects(registerPlugins(app), /JWT_SECRET/)
+    await assert.rejects(registerPlugins(app, async identity => identity), /JWT_SECRET/)
     process.env.JWT_SECRET = 'change-me-in-production'
-    await assert.rejects(registerPlugins(app), /JWT_SECRET/)
+    await assert.rejects(registerPlugins(app, async identity => identity), /JWT_SECRET/)
     process.env.JWT_SECRET = 'isolated-test-key'
-    await registerPlugins(app)
+    await registerPlugins(app, async identity => identity)
     await app.register(authRoutes, { prefix: '/auth' })
     app.get('/owner', { preHandler: requireRole(Role.OWNER) }, async () => ({ ok: true }))
     await app.ready()

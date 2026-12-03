@@ -14,7 +14,7 @@ import { prisma } from '../../src/lib/prisma'
 test('only a current OWNER or ENGINEER can issue an approved snapshot once', async () => {
   process.env.JWT_SECRET = 'r56-isolated-test-only'
   const app = Fastify()
-  await registerPlugins(app)
+  await registerPlugins(app, async identity => identity)
   await app.register(userRoutes, { prefix: '/api/users' })
   await app.register(jvOrderPersistenceRoutes, { prefix: '/api/jv' })
   await app.register(jvProposalIssuanceRoutes, { prefix: '/api/jv' })

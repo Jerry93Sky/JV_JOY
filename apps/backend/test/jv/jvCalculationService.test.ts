@@ -31,8 +31,10 @@ let userToken: string
 
 before(async () => {
   process.env.JWT_SECRET = 'pr14a-test-jwt-secret-not-for-production'
+  // The parity suite replays all fixtures under one synthetic identity.
+  process.env.BMS_RATE_PREVIEW = '9999'
   app = Fastify({ logger: false })
-  await registerPlugins(app)
+  await registerPlugins(app, async identity => identity)
   await registerRoutes(app)
   await app.ready()
   adminToken = app.jwt.sign({ id: 'test-admin', role: 'ADMIN' })

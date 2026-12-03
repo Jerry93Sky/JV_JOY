@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth } from '../lib/auth'
+import { dealScope, managesDealScope, requireDealAccess, isScalarPatch } from '../lib/dealAccess'
 import { createNumberedDeal } from '../lib/dealNumber'
 
 const LEAD_INCLUDE = {
@@ -18,10 +18,11 @@ const LEAD_INCLUDE = {
 export async function leadRoutes(app: FastifyInstance) {
   // Список лидов
   app.get<{ Querystring: { status?: string; assigneeId?: string } }>(
-    '/', { preHandler: requireAuth }, async (req) => {
+    '/', { preHandler: requireDealAccess }, async (req) => {
       const { status, assigneeId } = req.query
       return prisma.deal.findMany({
         where: {
+          AND: [dealScope(req.user!)],
           // Конвертированные лиды имеют isLead: false, но leadStatus: 'CONVERTED'
           ...(status === 'CONVERTED'
             ? { leadStatus: 'CONVERTED' as never }
@@ -42,7 +43,7 @@ export async function leadRoutes(app: FastifyInstance) {
   )
 
   // Один лид
-  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireDealAccess }, async (req, reply) => {
     const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true }, include: LEAD_INCLUDE })
     if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
     return lead
@@ -50,7 +51,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Создание лида
   app.post<{ Body: { contactId?: string; companyId?: string; assigneeId: string; comment?: string; leadSource?: string } }>(
-    '/', { preHandler: requireAuth }, async (req, reply) => {
+    '/', { preHandler: requireDealAccess }, async (req, reply) => {
       const { contactId, companyId, assigneeId, comment, leadSource } = req.body
       if (!assigneeId) return reply.status(400).send({ error: 'Укажите ответственного' })
       const caller = req.user as { id: string }
@@ -78,7 +79,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Смена статуса
   app.post<{ Params: { id: string }; Body: { status: string; rejectReason?: string } }>(
-    '/:id/status', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/status', { preHandler: requireDealAccess }, async (req, reply) => {
       const { status, rejectReason } = req.body
       const caller = req.user as { id: string }
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
@@ -99,7 +100,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Добавить комментарий в таймлайн
   app.post<{ Params: { id: string }; Body: { content: string; type?: string } }>(
-    '/:id/events', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/events', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
@@ -112,11 +113,13 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Конвертация в сделку
   app.post<{ Params: { id: string }; Body: { direction: string; assigneeId: string; glassSupply?: string; needPainting?: boolean; contactId?: string } }>(
-    '/:id/convert', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/convert', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
       if (lead.leadStatus === 'CONVERTED') return reply.status(400).send({ error: 'Лид уже конвертирован' })
+      if (typeof req.body.assigneeId !== 'string' || !req.body.assigneeId) return reply.status(400).send({ error: 'Укажите ответственного' })
+      if (req.body.assigneeId !== lead.assigneeId && !managesDealScope(req.user!)) return reply.status(403).send({ error: 'Недостаточно прав для назначения ответственного' })
 
       // Если у лида нет контакта — требуем его при конвертации
       const contactId = req.body.contactId || lead.contactId
@@ -149,7 +152,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Добавить систему в лид
   app.post<{ Params: { id: string }; Body: { systemId: string; systemName: string; inputParams: Record<string, unknown>; calcParams?: Record<string, unknown>; items?: { productId: string; quantity: number; unitPrice: number }[] } }>(
-    '/:id/systems', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/systems', { preHandler: requireDealAccess }, async (req, reply) => {
       const { systemId, systemName, inputParams, calcParams, items } = req.body
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
@@ -173,7 +176,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Обновить систему в лиде (пересчёт)
   app.patch<{ Params: { id: string; dsId: string }; Body: { inputParams: Record<string, unknown>; calcParams?: Record<string, unknown>; items?: { productId: string; quantity: number; unitPrice: number }[] } }>(
-    '/:id/systems/:dsId', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/systems/:dsId', { preHandler: requireDealAccess }, async (req, reply) => {
       const { inputParams, calcParams, items } = req.body
       await prisma.$transaction(async (tx) => {
         await tx.dealSystem.update({ where: { id: req.params.dsId }, data: { inputParams: inputParams as never, calcParams: (calcParams ?? {}) as never } })
@@ -192,7 +195,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Удалить систему из лида
   app.delete<{ Params: { id: string; dsId: string } }>(
-    '/:id/systems/:dsId', { preHandler: requireAuth }, async (req) => {
+    '/:id/systems/:dsId', { preHandler: requireDealAccess }, async (req) => {
       await prisma.$transaction(async (tx) => {
         await tx.dealItem.deleteMany({ where: { dealId: req.params.id, systemId: req.params.dsId } })
         await tx.dealSystem.delete({ where: { id: req.params.dsId } })
@@ -205,7 +208,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Создать задачу
   app.post<{ Params: { id: string }; Body: { description: string; scheduledAt: string } }>(
-    '/:id/tasks', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/tasks', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
@@ -221,7 +224,7 @@ export async function leadRoutes(app: FastifyInstance) {
 
   // Выполнить задачу
   app.post<{ Params: { id: string; taskId: string }; Body: { comment?: string } }>(
-    '/:id/tasks/:taskId/done', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/tasks/:taskId/done', { preHandler: requireDealAccess }, async (req, reply) => {
       const caller = req.user as { id: string }
       const task = await prisma.leadTask.findFirst({ where: { id: req.params.taskId, dealId: req.params.id } })
       if (!task) return reply.status(404).send({ error: 'Задача не найдена' })
@@ -239,7 +242,7 @@ export async function leadRoutes(app: FastifyInstance) {
   // ── Комплектующие лида ───────────────────────────────────────────────────
 
   app.post<{ Params: { id: string }; Body: { productId: string; quantity: number; unitPrice: number; paintColor?: string; systemId?: string } }>(
-    '/:id/items', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items', { preHandler: requireDealAccess }, async (req, reply) => {
       const { productId, quantity, unitPrice, paintColor, systemId } = req.body
       const item = await prisma.dealItem.create({
         data: { dealId: req.params.id, productId, quantity, unitPrice, paintColor, systemId },
@@ -250,14 +253,14 @@ export async function leadRoutes(app: FastifyInstance) {
   )
 
   app.delete<{ Params: { id: string; itemId: string } }>(
-    '/:id/items/:itemId', { preHandler: requireAuth }, async (req) => {
+    '/:id/items/:itemId', { preHandler: requireDealAccess }, async (req) => {
       await prisma.dealItem.delete({ where: { id: req.params.itemId } })
       return { ok: true }
     }
   )
 
   app.patch<{ Params: { id: string; itemId: string }; Body: { quantity: number } }>(
-    '/:id/items/:itemId/quantity', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items/:itemId/quantity', { preHandler: requireDealAccess }, async (req, reply) => {
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
       await prisma.dealItem.update({ where: { id: req.params.itemId }, data: { quantity: req.body.quantity } })
@@ -266,14 +269,14 @@ export async function leadRoutes(app: FastifyInstance) {
   )
 
   app.patch<{ Params: { id: string; itemId: string }; Body: { unitPrice: number } }>(
-    '/:id/items/:itemId/price', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items/:itemId/price', { preHandler: requireDealAccess }, async (req, reply) => {
       await prisma.dealItem.update({ where: { id: req.params.itemId }, data: { unitPrice: req.body.unitPrice } })
       return { ok: true }
     }
   )
 
   app.patch<{ Params: { id: string; itemId: string }; Body: { paintColor?: string; paintFinish?: string; applyToAll?: boolean } }>(
-    '/:id/items/:itemId/paint', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/items/:itemId/paint', { preHandler: requireDealAccess }, async (req, reply) => {
       const { paintColor, paintFinish, applyToAll } = req.body
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true }, include: { items: { include: { product: true } } } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
@@ -290,7 +293,7 @@ export async function leadRoutes(app: FastifyInstance) {
   // ── Услуги лида ──────────────────────────────────────────────────────────
 
   app.post<{ Params: { id: string }; Body: { serviceId: string; quantity?: number; unitPrice?: number } }>(
-    '/:id/services', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/services', { preHandler: requireDealAccess }, async (req, reply) => {
       const { serviceId, quantity } = req.body
       let { unitPrice } = req.body
       if (unitPrice === undefined || unitPrice === null) {
@@ -326,7 +329,7 @@ export async function leadRoutes(app: FastifyInstance) {
   )
 
   app.delete<{ Params: { id: string; serviceId: string } }>(
-    '/:id/services/:serviceId', { preHandler: requireAuth }, async (req) => {
+    '/:id/services/:serviceId', { preHandler: requireDealAccess }, async (req) => {
       await prisma.dealService.delete({ where: { id: req.params.serviceId } })
       return { ok: true }
     }
@@ -338,7 +341,11 @@ export async function leadRoutes(app: FastifyInstance) {
     includeInstall?: boolean; includeTransport?: boolean; deliveryType?: string; needPainting?: boolean; glassSupply?: string
     calcGlassPrice?: number; calcInstallPrice?: number; calcPaintingPrice?: number; calcTransportPrice?: number
   } }>(
-    '/:id/extras', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/extras', { preHandler: requireDealAccess }, async (req, reply) => {
+      if (!isScalarPatch(req.body, [
+        'includeInstall', 'includeTransport', 'deliveryType', 'needPainting', 'glassSupply',
+        'calcGlassPrice', 'calcInstallPrice', 'calcPaintingPrice', 'calcTransportPrice',
+      ])) return reply.status(400).send({ error: 'Недопустимые параметры доп. работ' })
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
       return prisma.deal.update({ where: { id: req.params.id }, data: req.body as never, include: LEAD_INCLUDE })
@@ -346,7 +353,7 @@ export async function leadRoutes(app: FastifyInstance) {
   )
 
   app.post<{ Params: { id: string } }>(
-    '/:id/recalc-extras', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/recalc-extras', { preHandler: requireDealAccess }, async (req, reply) => {
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
       const { calculateDealExtras } = await import('../lib/dealExtras')
@@ -362,7 +369,7 @@ export async function leadRoutes(app: FastifyInstance) {
     noInvoice?: boolean; invoiceUrl?: string | null
     installType?: string; direction?: string; glassSupply?: string; needPainting?: boolean
   } }>(
-    '/:id/invoice', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/invoice', { preHandler: requireDealAccess }, async (req, reply) => {
       const lead = await prisma.deal.findFirst({ where: { id: req.params.id, isLead: true } })
       if (!lead) return reply.status(404).send({ error: 'Лид не найден' })
       if (!lead.contactId) return reply.status(400).send({ error: 'Нельзя выставить счёт без контакта' })

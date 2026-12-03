@@ -11,6 +11,9 @@ import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '@/api/client'
+import FileUpload from '@/components/FileUpload'
+import { PrivateFileButton } from '@/components/PrivateFileButton'
+import { useAuthStore } from '@/store/authStore'
 
 const COMPANY_TYPE_LABELS: Record<string, string> = {
   OOO: 'ООО', IP: 'ИП', AO: 'АО', SZ: 'СЗ', AGENT: 'Агент',
@@ -21,6 +24,8 @@ interface Props { companyId: string; onBack: () => void; onEdit: () => void }
 export default function CompanyCard({ companyId, onBack, onEdit }: Props) {
   const { data: company, isLoading } = useCompany(companyId)
   const qc = useQueryClient()
+  const role = useAuthStore(state => state.user?.role)
+  const canManageFiles = role === 'OWNER' || role === 'ADMIN'
   const [addingContact, setAddingContact] = useState(false)
   const [addingRelated, setAddingRelated] = useState(false)
 
@@ -87,6 +92,18 @@ export default function CompanyCard({ companyId, onBack, onEdit }: Props) {
               ))}
             </div>
           </div>
+
+          {canManageFiles && <section className="border rounded-lg p-4 space-y-2">
+            <h3 className="font-medium text-sm">Файлы компании</h3>
+            {company.files?.map(file => (
+              <div key={file.id} className="text-sm text-primary">
+                <PrivateFileButton url={file.url} name={file.name} />
+              </div>
+            ))}
+            <FileUpload endpoint={`/companies/${companyId}/upload?type=PARTNER_CARD`}
+              label="Прикрепить карточку компании" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+              onUploaded={() => qc.invalidateQueries({ queryKey: ['companies', companyId] })} />
+          </section>}
 
           {/* Контакты */}
           <div className="border rounded-lg p-4 space-y-2">

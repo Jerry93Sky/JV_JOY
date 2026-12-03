@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url'
 import { performance } from 'node:perf_hooks'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
-const database = 'jv_r71'
-const user = 'r71test'
+const args = process.argv.slice(2)
+const lab = args[0] === '--lab=r72' ? (args.shift(), 'r72') : 'r71'
+const database = `jv_${lab}`
+const user = `${lab}test`
 const context = 'desktop-linux'
 const migrationFolder = path.join(root, 'apps', 'backend', 'prisma', 'migrations')
 const appVersion = () => execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
@@ -17,7 +19,7 @@ function docker(args, options = {}) {
   const result = spawnSync('docker', ['--context', context, ...args], {
     timeout: 600_000, encoding: 'utf8', ...options,
   })
-  if (result.status !== 0) throw new Error('Команда PostgreSQL или Docker завершилась ошибкой. Проверьте состояние отдельного стенда R7.1.')
+  if (result.status !== 0) throw new Error(`Команда PostgreSQL или Docker завершилась ошибкой на стенде ${lab}.`)
   return result.stdout?.trim()
 }
 
@@ -29,9 +31,9 @@ function sql(container, command) {
 function checkedContainer(role) {
   const endpoint = docker(['context', 'inspect', context, '--format', '{{.Endpoints.docker.Host}}'])
   if (!endpoint?.startsWith('npipe://')) throw new Error('Требуется локальный Docker Desktop для Windows.')
-  const name = `jv-r71-${role}`
+  const name = `jv-${lab}-${role}`
   const info = docker(['inspect', '--format', '{{index .Config.Labels "com.jvjoy.environment"}}|{{index .Config.Labels "com.jvjoy.database-role"}}|{{.State.Health.Status}}|{{range .Mounts}}{{.Name}} {{end}}', name])
-  if (info !== `r71|${role}|healthy|jv-r71-${role}-data`) {
+  if (info !== `${lab}|${role}|healthy|jv-${lab}-${role}-data`) {
     throw new Error('Контейнер не прошёл проверку имени, меток, тома и состояния readiness.')
   }
   if (sql(name, 'SELECT current_database() || chr(124) || current_user;') !== `${database}|${user}`) {
@@ -92,7 +94,7 @@ async function backup(destination) {
   const size = BigInt(sql(source, 'SELECT pg_database_size(current_database());'))
   if (fsInfo.bavail * fsInfo.bsize < size * 2n) throw new Error('Недостаточно места для резервной копии PostgreSQL.')
   const before = fingerprint(source)
-  const staging = await mkdtemp(path.join(destination, '.r71-partial-'))
+  const staging = await mkdtemp(path.join(destination, `.${lab}-partial-`))
   const dump = path.join(staging, 'database.dump')
   const output = await open(dump, 'wx', 0o600)
   const start = performance.now()
@@ -110,13 +112,13 @@ async function backup(destination) {
     postgres, schema, bytes, sha256: await hashFile(dump), fingerprint: before,
   }
   await writeFile(path.join(staging, 'manifest.json'), JSON.stringify(metadata, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
-  const published = path.join(destination, 'r71-postgres-' + randomUUID())
+  const published = path.join(destination, `${lab}-postgres-` + randomUUID())
   await rename(staging, published)
   console.log(JSON.stringify({ operation: 'backup', archive: published, bytes, sha256: metadata.sha256, postgres, appCommit: metadata.appCommit, ms: Math.round(performance.now() - start) }))
 }
 
 async function restore(directory, confirmation) {
-  if (confirmation !== '--confirm-new-r71-restore') throw new Error('Восстановление требует параметр --confirm-new-r71-restore.')
+  if (confirmation !== `--confirm-new-${lab}-restore`) throw new Error(`Восстановление требует параметр --confirm-new-${lab}-restore.`)
   const metadata = JSON.parse(await readFile(path.join(directory, 'manifest.json'), 'utf8'))
   const dump = path.join(directory, 'database.dump')
   if (metadata.format !== 1 || metadata.scope !== 'postgresql-only' || !/^[a-f0-9]{64}$/.test(metadata.sha256)
@@ -141,7 +143,7 @@ async function restore(directory, confirmation) {
   console.log(JSON.stringify({ operation: 'restore', tables: restored.filter(x => x[0] !== 'sequence').length, sequences: restored.filter(x => x[0] === 'sequence').length, bytes: metadata.bytes, ms: Math.round(performance.now() - start) }))
 }
 
-const [action, directory, confirmation] = process.argv.slice(2)
+const [action, directory, confirmation] = args
 try {
   if (!directory || !['backup', 'restore'].includes(action)) throw new Error('Укажите backup или restore и путь к каталогу.')
   if (action === 'backup') await backup(path.resolve(directory))

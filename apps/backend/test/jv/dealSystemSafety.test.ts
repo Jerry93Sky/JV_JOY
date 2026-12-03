@@ -7,12 +7,12 @@ import { prisma } from '../../src/lib/prisma'
 
 test('system edits preserve calculation data when omitted and reject locked or foreign deals', async () => {
   process.env.JWT_SECRET = 'r33-deal-test-only'
-  const app = Fastify({ logger: false }); await registerPlugins(app); await app.register(dealRoutes, { prefix: '/api/deals' }); await app.ready()
+  const app = Fastify({ logger: false }); await registerPlugins(app, async identity => identity); await app.register(dealRoutes, { prefix: '/api/deals' }); await app.ready()
   const headers = { authorization: `Bearer ${app.jwt.sign({ id: 'user', role: 'USER' })}` }
   const originals = { findDeal: prisma.deal.findUnique, findSystem: prisma.dealSystem.findUnique, update: prisma.dealSystem.update, deleteMany: prisma.dealItem.deleteMany, event: prisma.dealEvent.create, transaction: prisma.$transaction }
   let stage = 'APPLICATION', belongsTo = 'deal', updateData: Record<string, unknown> | undefined, deletes = 0
   try {
-    prisma.deal.findUnique = (async () => ({ id: 'deal', stage })) as typeof prisma.deal.findUnique
+    prisma.deal.findUnique = (async () => ({ id: 'deal', stage, creatorId: 'user' })) as typeof prisma.deal.findUnique
     prisma.dealSystem.findUnique = (async () => ({ id: 'system', dealId: belongsTo })) as typeof prisma.dealSystem.findUnique
     prisma.dealSystem.update = (async (arg: { data: Record<string, unknown> }) => { updateData = arg.data; return {} }) as typeof prisma.dealSystem.update
     prisma.dealItem.deleteMany = (async () => { deletes++; return { count: 0 } }) as typeof prisma.dealItem.deleteMany

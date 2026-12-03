@@ -11,8 +11,14 @@ const functions = {
   floor: Math.floor, ceil: Math.ceil, min: Math.min, max: Math.max, abs: Math.abs, sqrt: Math.sqrt,
 }
 
-function invalidFormula(): never {
-  throw new Error('Формула BMS содержит неподдерживаемое выражение')
+class UnsupportedFormula extends Error {
+  constructor(readonly reason: string) {
+    super('Формула BMS содержит неподдерживаемое выражение')
+  }
+}
+
+function invalidFormula(reason = 'EXPRESSION'): never {
+  throw new UnsupportedFormula(reason)
 }
 
 function normalize(formula: string): string {
@@ -27,7 +33,7 @@ function normalize(formula: string): string {
 }
 
 function compile(node: Node, depth: number): Evaluate {
-  if (depth > 64) return invalidFormula()
+  if (depth > 64) return invalidFormula('DEPTH_LIMIT')
   const child = (value: Node) => compile(value, depth + 1)
   switch (node.type) {
     case 'BooleanLiteral':
@@ -57,21 +63,21 @@ function compile(node: Node, depth: number): Evaluate {
       if (node.operator === '&&') return context => left(context) && right(context)
       if (node.operator === '||') return context => left(context) || right(context)
       if (node.operator === '??') return context => left(context) ?? right(context)
-      return invalidFormula()
+      return invalidFormula('LOGICAL_OPERATOR')
     }
     case 'UnaryExpression': {
       const argument = child(node.argument)
       if (node.operator === '!') return context => !argument(context)
       if (node.operator === '+') return context => Number(argument(context))
       if (node.operator === '-') return context => -Number(argument(context))
-      return invalidFormula()
+      return invalidFormula('UNARY_OPERATOR')
     }
     case 'BinaryExpression': {
       if (node.left.type === 'PrivateName') return invalidFormula()
       const left = child(node.left)
       const right = child(node.right)
       const operation = operators[node.operator as keyof typeof operators]
-      if (!Object.hasOwn(operators, node.operator)) return invalidFormula()
+      if (!Object.hasOwn(operators, node.operator)) return invalidFormula('BINARY_OPERATOR')
       return context => operation(left(context), right(context))
     }
     case 'CallExpression': {
@@ -82,20 +88,20 @@ function compile(node: Node, depth: number): Evaluate {
           && callee.property.type === 'Identifier'
           ? callee.property.name : ''
       const args = node.arguments.map(arg => {
-        if (arg.type === 'SpreadElement' || arg.type === 'ArgumentPlaceholder') return invalidFormula()
+        if (arg.type === 'SpreadElement' || arg.type === 'ArgumentPlaceholder') return invalidFormula(arg.type)
         return child(arg)
       })
       if (callee.type === 'Identifier' && name === conditional) {
-        if (args.length !== 3) return invalidFormula()
+        if (args.length !== 3) return invalidFormula('IF_ARITY')
         return context => args[0](context) ? args[1](context) : args[2](context)
       }
-      if (!Object.hasOwn(functions, name)) return invalidFormula()
+      if (!Object.hasOwn(functions, name)) return invalidFormula('UNSUPPORTED_FUNCTION')
       const fn = (callee.type === 'MemberExpression' && name === 'round'
         ? Math.round : functions[name as keyof typeof functions]) as (...args: number[]) => number
       return context => fn(...args.map(arg => Number(arg(context))))
     }
     default:
-      return invalidFormula()
+      return invalidFormula(node.type)
   }
 }
 
@@ -135,5 +141,16 @@ export function evaluateFormula(formula: string, context: Context): Value {
     return compile(parseExpression(normalize(formula)), 0)(context)
   } catch {
     return invalidFormula()
+  }
+}
+
+export function inspectFormula(formula: string): { compatible: true } | { compatible: false; reason: string } {
+  if (formula.length > 4096) return { compatible: false, reason: 'LENGTH_LIMIT' }
+  try {
+    compile(parseExpression(normalize(formula)), 0)
+    return { compatible: true }
+  } catch (error) {
+    return { compatible: false, reason: error instanceof UnsupportedFormula ? error.reason
+      : error instanceof SyntaxError ? 'SYNTAX' : error instanceof RangeError ? 'PARSER_LIMIT' : 'PARSER_FAILURE' }
   }
 }

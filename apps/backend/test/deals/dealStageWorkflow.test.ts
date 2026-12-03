@@ -12,7 +12,7 @@ let app: ReturnType<typeof Fastify>
 before(async () => {
   process.env.JWT_SECRET = secret
   app = Fastify({ logger: false })
-  await registerPlugins(app)
+  await registerPlugins(app, async identity => identity)
   await app.register(dealRoutes, { prefix: '/api/deals' })
   app.get('/auth-check', { preHandler: async (request, reply) => {
     const { requireAuth } = await import('../../src/lib/auth')

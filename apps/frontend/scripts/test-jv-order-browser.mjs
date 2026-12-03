@@ -13,7 +13,7 @@ const { registerPlugins } = backendRequire('./dist/apps/backend/src/plugins/inde
 const { registerRoutes } = backendRequire('./dist/apps/backend/src/routes/index.js')
 process.env.JWT_SECRET = randomBytes(32).toString('hex')
 const app = Fastify({ logger: false })
-await registerPlugins(app)
+await registerPlugins(app, async identity => identity)
 await registerRoutes(app)
 await app.listen({ port: 0, host: '127.0.0.1' })
 const backendUrl = `http://127.0.0.1:${app.server.address().port}`

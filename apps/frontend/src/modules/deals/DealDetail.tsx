@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isAxiosError } from 'axios'
 import { ArrowLeft, AlertTriangle, CheckCircle2, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,11 +18,15 @@ import { useUsers } from '@/api/settings'
 import { useCompanies } from '@/api/companies'
 import ContactPicker from '@/components/ContactPicker'
 import EntityLink from '@/components/EntityLink'
+import { PrivateFileButton } from '@/components/PrivateFileButton'
+import { useAuthStore } from '@/store/authStore'
 
 function ChangeAssigneeButton({ dealId }: { dealId: string }) {
   const [open, setOpen] = useState(false)
+  const role = useAuthStore(state => state.user?.role)
   const { data: users = [] } = useUsers()
   const update = useUpdateDeal(dealId)
+  if (role !== 'OWNER' && role !== 'ADMIN') return null
   return (
     <>
       <button onClick={() => setOpen(true)} className="text-xs text-primary hover:underline">сменить</button>
@@ -47,7 +52,8 @@ function ChangeAssigneeButton({ dealId }: { dealId: string }) {
 interface Props { dealId: string; onBack: () => void }
 
 export default function DealDetail({ dealId, onBack }: Props) {
-  const { data: deal, isLoading } = useDeal(dealId)
+  const { data: deal, isLoading, error } = useDeal(dealId)
+  const role = useAuthStore(state => state.user?.role)
   const update = useUpdateDeal(dealId)
   const { data: companies = [] } = useCompanies()
   const [editingContact, setEditingContact] = useState(false)
@@ -57,6 +63,12 @@ export default function DealDetail({ dealId, onBack }: Props) {
   const [discountVal, setDiscountVal] = useState('')
 
   if (isLoading) return <div className="text-muted-foreground text-sm p-4">Загрузка...</div>
+  if (!deal && role === 'ENGINEER' && isAxiosError(error) && error.response?.status === 404) {
+    return <div className="space-y-4">
+      <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft size={15} className="mr-1" />Назад</Button>
+      <DealJvProposals dealId={dealId} />
+    </div>
+  }
   if (!deal) return <div className="text-destructive p-4">Сделка не найдена</div>
 
   const totalItems = deal.items.reduce((s, i) => s + Number(i.quantity) * Number(i.unitPrice), 0)
@@ -258,7 +270,9 @@ export default function DealDetail({ dealId, onBack }: Props) {
           {deal.proposals.length > 0 && (
             <div className="border rounded-lg p-4 space-y-2">
               <h3 className="font-medium text-sm">Коммерческие предложения</h3>
-              {deal.proposals.map(p => (
+              {deal.proposals.map(p => p.url.startsWith('/uploads/') ? (
+                <PrivateFileButton key={p.id} url={p.url} name={`КП v${p.version}.pdf`} />
+              ) : (
                 <a key={p.id} href={p.url} target="_blank" rel="noreferrer"
                   className="flex items-center gap-2 text-sm text-primary hover:underline">
                   КП v{p.version} · {format(new Date(p.createdAt), 'dd.MM.yyyy', { locale: ru })}

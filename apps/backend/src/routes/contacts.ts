@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
 import { requireAuth } from '../lib/auth'
+import { dealScope } from '../lib/dealAccess'
 
 export async function contactRoutes(app: FastifyInstance) {
   app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireAuth }, async (req) => {
@@ -27,7 +28,7 @@ export async function contactRoutes(app: FastifyInstance) {
       where: { id: req.params.id },
       include: {
         companies: { include: { company: true } },
-        deals: { select: { id: true, number: true, stage: true, createdAt: true } },
+        deals: { where: dealScope(req.user!), select: { id: true, number: true, stage: true, createdAt: true } },
       },
     })
     if (!contact) return reply.status(404).send({ error: 'Не найден' })
@@ -36,7 +37,8 @@ export async function contactRoutes(app: FastifyInstance) {
 
   app.post<{ Body: { lastName: string; firstName: string; middleName?: string; phone: string; email?: string; position?: string; companyIds?: string[] } }>(
     '/', { preHandler: requireAuth }, async (req, reply) => {
-      const { companyIds, ...data } = req.body
+      const { companyIds, lastName, firstName, middleName, phone, email, position } = req.body
+      const data = { lastName, firstName, middleName, phone, email, position }
       if (!data.lastName || !data.firstName || !data.phone) return reply.status(400).send({ error: 'Заполните обязательные поля' })
 
       // Проверка уникальности телефона
@@ -64,7 +66,8 @@ export async function contactRoutes(app: FastifyInstance) {
 
   app.patch<{ Params: { id: string }; Body: { lastName?: string; firstName?: string; middleName?: string; phone?: string; email?: string; position?: string; companyIds?: string[] } }>(
     '/:id', { preHandler: requireAuth }, async (req, reply) => {
-      const { companyIds, ...data } = req.body
+      const { companyIds, lastName, firstName, middleName, phone, email, position } = req.body
+      const data = { lastName, firstName, middleName, phone, email, position }
       const contact = await prisma.contact.findUnique({ where: { id: req.params.id } })
       if (!contact) return reply.status(404).send({ error: 'Не найден' })
 

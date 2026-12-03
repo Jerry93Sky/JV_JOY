@@ -8,7 +8,7 @@ import { prisma } from '../../src/lib/prisma'
 test('administrators cannot create or promote an OWNER through user endpoints', async () => {
   process.env.JWT_SECRET = 'r32-test-only-jwt-secret'
   const app = Fastify({ logger: false })
-  await registerPlugins(app)
+  await registerPlugins(app, async identity => identity)
   await app.register(userRoutes, { prefix: '/api/users' })
   await app.ready()
   const token = app.jwt.sign({ id: 'test-admin', role: 'ADMIN' })

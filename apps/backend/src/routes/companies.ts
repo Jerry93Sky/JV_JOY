@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
 import { requireAuth } from '../lib/auth'
 import { CompanyType } from '@bms/shared'
+import { dealScope, managesDealScope } from '../lib/dealAccess'
 
 export async function companyRoutes(app: FastifyInstance) {
   app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireAuth }, async (req) => {
@@ -22,10 +23,11 @@ export async function companyRoutes(app: FastifyInstance) {
       include: {
         bankAccounts: true,
         contacts: { include: { contact: true } },
-        files: true,
+        files: managesDealScope(req.user!),
         relatedFrom: { include: { to: { select: { id: true, name: true } } } },
         relatedTo: { include: { from: { select: { id: true, name: true } } } },
         deals: {
+          where: dealScope(req.user!),
           select: { id: true, number: true, stage: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
         },
@@ -66,7 +68,8 @@ export async function companyRoutes(app: FastifyInstance) {
 
   app.post<{ Body: { name: string; type: CompanyType; inn?: string; ogrn?: string; bankAccounts?: { accountNum: string; bik: string }[]; relatedCompanyIds?: string[] } }>(
     '/', { preHandler: requireAuth }, async (req, reply) => {
-      const { bankAccounts, relatedCompanyIds, ...data } = req.body
+      const { bankAccounts, relatedCompanyIds, name, type, inn, ogrn } = req.body
+      const data = { name, type, inn, ogrn }
       if (!data.name || !data.type) return reply.status(400).send({ error: 'Заполните обязательные поля' })
 
       // Проверка уникальности ИНН
@@ -83,7 +86,7 @@ export async function companyRoutes(app: FastifyInstance) {
       const company = await prisma.company.create({
         data: {
           ...data,
-          bankAccounts: bankAccounts?.length ? { create: bankAccounts } : undefined,
+          bankAccounts: bankAccounts?.length ? { create: bankAccounts.map(({ accountNum, bik }) => ({ accountNum, bik })) } : undefined,
           relatedFrom: relatedCompanyIds?.length ? {
             create: relatedCompanyIds.map((toId) => ({ toId })),
           } : undefined,
@@ -96,7 +99,8 @@ export async function companyRoutes(app: FastifyInstance) {
 
   app.patch<{ Params: { id: string }; Body: { name?: string; type?: CompanyType; inn?: string; ogrn?: string; bankAccounts?: { accountNum: string; bik: string }[] } }>(
     '/:id', { preHandler: requireAuth }, async (req, reply) => {
-      const { bankAccounts, ...data } = req.body
+      const { bankAccounts, name, type, inn, ogrn } = req.body
+      const data = { name, type, inn, ogrn }
       const company = await prisma.company.findUnique({ where: { id: req.params.id } })
       if (!company) return reply.status(404).send({ error: 'Не найдена' })
 
@@ -104,7 +108,7 @@ export async function companyRoutes(app: FastifyInstance) {
         await prisma.bankAccount.deleteMany({ where: { companyId: req.params.id } })
         if (bankAccounts.length) {
           await prisma.bankAccount.createMany({
-            data: bankAccounts.map((b) => ({ ...b, companyId: req.params.id })),
+            data: bankAccounts.map(({ accountNum, bik }) => ({ accountNum, bik, companyId: req.params.id })),
           })
         }
       }

@@ -7,7 +7,7 @@ import { getJvUiFormConfig } from '../../src/domain/jv/jvCalculationService'
 import { prisma } from '../../src/lib/prisma'
 
 test('proposal drafts derive frozen amounts from a verified complete snapshot',async()=>{
- process.env.JWT_SECRET='r52-isolated-only';const app=Fastify();await registerPlugins(app);await app.register(jvOrderPersistenceRoutes,{prefix:'/api/jv'});await app.ready()
+ process.env.JWT_SECRET='r52-isolated-only';const app=Fastify();await registerPlugins(app, async identity => identity);await app.register(jvOrderPersistenceRoutes,{prefix:'/api/jv'});await app.ready()
  const owner={authorization:`Bearer ${app.jwt.sign({id:'r52-owner',role:'OWNER'})}`},user={authorization:`Bearer ${app.jwt.sign({id:'r52-user',role:'USER'})}`};const c=getJvUiFormConfig('RETAIL');const draft={profile:'RETAIL',uiSchemaVersion:c.schemaVersion,rulesVersion:c.rulesVersion,positions:[{id:'one',family:'LINE',slot:1,quantity:'1',inputs:c.families.LINE}]};let id=''
  try{
   const order=await app.inject({method:'POST',url:'/api/jv/orders',headers:owner,payload:draft});id=order.json().id;const snapshots=`/api/jv/orders/${id}/calculation-snapshots`,proposals=`/api/jv/orders/${id}/proposal-drafts`;const snap=await app.inject({method:'POST',url:snapshots,headers:owner,payload:{version:1}});assert.equal(snap.statusCode,201,snap.body);const snapshot=snap.json()
@@ -31,7 +31,7 @@ test('proposal drafts derive frozen amounts from a verified complete snapshot',a
 test('proposal review protects immutable terms and serializes decisions per saved version', async () => {
  process.env.JWT_SECRET = 'r55-isolated-only'
  const app = Fastify()
- await registerPlugins(app)
+ await registerPlugins(app, async identity => identity)
  await app.register(jvOrderPersistenceRoutes, { prefix: '/api/jv' })
  await app.ready()
  const headers = (role: 'OWNER' | 'ADMIN' | 'USER') =>
