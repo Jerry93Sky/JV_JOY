@@ -1,108 +1,139 @@
-type Context = Record<string, number | string | boolean>
+import { parseExpression } from '@babel/parser'
 
-function sanitizeFormula(formula: string): string {
+type Value = number | string | boolean
+type Context = Record<string, Value>
+type Node = Extract<ReturnType<typeof parseExpression>, { type: 'ConditionalExpression' }>['test']
+type Evaluate = (context: Context) => Value
+
+const conditional = '__bms_conditional'
+const functions = {
+  round: (x: number, precision = 0) => Math.round(x * 10 ** precision) / 10 ** precision,
+  floor: Math.floor, ceil: Math.ceil, min: Math.min, max: Math.max, abs: Math.abs, sqrt: Math.sqrt,
+}
+
+function invalidFormula(): never {
+  throw new Error('Формула BMS содержит неподдерживаемое выражение')
+}
+
+function normalize(formula: string): string {
   return formula
-    // Заменяем "умные" кавычки на обычные
     .replace(/[\u201C\u201D\u201E\u201F\u2033\u2036]/g, '"')
     .replace(/[\u2018\u2019\u201A\u201B\u2032\u2035]/g, "'")
-    // Убираем невидимые Unicode-символы (zero-width, BOM и т.д.)
     .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '')
-    // Заменяем нестандартные минусы на обычный
     .replace(/[\u2212\u2013\u2014]/g, '-')
-    .trim()
+    // Keep literal strings intact when rewriting the documented if(...) syntax.
+    .replace(/"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|\bif(?=\s*\()/g,
+      token => token === 'if' ? conditional : token)
 }
 
-export function evaluateFormula(formula: string, context: Context): number | string | boolean {
-  let expr = sanitizeFormula(formula)
+function compile(node: Node, depth: number): Evaluate {
+  if (depth > 64) return invalidFormula()
+  const child = (value: Node) => compile(value, depth + 1)
+  switch (node.type) {
+    case 'BooleanLiteral':
+    case 'StringLiteral':
+    case 'NumericLiteral': {
+      const value = node.value
+      return () => value
+    }
+    case 'Identifier': {
+      const name = node.name
+      return context => {
+        if (!Object.hasOwn(context, name)) return invalidFormula()
+        const value = context[name]
+        if (typeof value !== 'number' && typeof value !== 'boolean' && typeof value !== 'string') return invalidFormula()
+        return value
+      }
+    }
+    case 'ConditionalExpression': {
+      const test = child(node.test)
+      const yes = child(node.consequent)
+      const no = child(node.alternate)
+      return context => test(context) ? yes(context) : no(context)
+    }
+    case 'LogicalExpression': {
+      const left = child(node.left)
+      const right = child(node.right)
+      if (node.operator === '&&') return context => left(context) && right(context)
+      if (node.operator === '||') return context => left(context) || right(context)
+      if (node.operator === '??') return context => left(context) ?? right(context)
+      return invalidFormula()
+    }
+    case 'UnaryExpression': {
+      const argument = child(node.argument)
+      if (node.operator === '!') return context => !argument(context)
+      if (node.operator === '+') return context => Number(argument(context))
+      if (node.operator === '-') return context => -Number(argument(context))
+      return invalidFormula()
+    }
+    case 'BinaryExpression': {
+      if (node.left.type === 'PrivateName') return invalidFormula()
+      const left = child(node.left)
+      const right = child(node.right)
+      const operation = operators[node.operator as keyof typeof operators]
+      if (!Object.hasOwn(operators, node.operator)) return invalidFormula()
+      return context => operation(left(context), right(context))
+    }
+    case 'CallExpression': {
+      const callee = node.callee
+      const name = callee.type === 'Identifier' ? callee.name
+        : callee.type === 'MemberExpression' && !callee.computed
+          && callee.object.type === 'Identifier' && callee.object.name === 'Math'
+          && callee.property.type === 'Identifier'
+          ? callee.property.name : ''
+      const args = node.arguments.map(arg => {
+        if (arg.type === 'SpreadElement' || arg.type === 'ArgumentPlaceholder') return invalidFormula()
+        return child(arg)
+      })
+      if (callee.type === 'Identifier' && name === conditional) {
+        if (args.length !== 3) return invalidFormula()
+        return context => args[0](context) ? args[1](context) : args[2](context)
+      }
+      if (!Object.hasOwn(functions, name)) return invalidFormula()
+      const fn = (callee.type === 'MemberExpression' && name === 'round'
+        ? Math.round : functions[name as keyof typeof functions]) as (...args: number[]) => number
+      return context => fn(...args.map(arg => Number(arg(context))))
+    }
+    default:
+      return invalidFormula()
+  }
+}
 
-  expr = replaceIf(expr)
+function compare(a: Value, b: Value, operation: '<' | '<=' | '>' | '>='): boolean {
+  if (typeof a !== 'string' || typeof b !== 'string') {
+    a = Number(a)
+    b = Number(b)
+  }
+  switch (operation) {
+    case '<': return a < b
+    case '<=': return a <= b
+    case '>': return a > b
+    case '>=': return a >= b
+  }
+}
 
-  expr = expr
-    .replace(/\bround\s*\(/g, '__round(')
-    .replace(/\bfloor\s*\(/g, '__floor(')
-    .replace(/\bceil\s*\(/g, '__ceil(')
-    .replace(/\bmin\s*\(/g, '__min(')
-    .replace(/\bmax\s*\(/g, '__max(')
-    .replace(/\babs\s*\(/g, '__abs(')
-    .replace(/\bsqrt\s*\(/g, '__sqrt(')
+const operators = {
+  '+': (a: Value, b: Value) => typeof a === 'string' || typeof b === 'string' ? String(a) + String(b) : Number(a) + Number(b),
+  '-': (a: Value, b: Value) => Number(a) - Number(b),
+  '*': (a: Value, b: Value) => Number(a) * Number(b),
+  '/': (a: Value, b: Value) => Number(a) / Number(b),
+  '%': (a: Value, b: Value) => Number(a) % Number(b),
+  '**': (a: Value, b: Value) => Number(a) ** Number(b),
+  '<': (a: Value, b: Value) => compare(a, b, '<'),
+  '<=': (a: Value, b: Value) => compare(a, b, '<='),
+  '>': (a: Value, b: Value) => compare(a, b, '>'),
+  '>=': (a: Value, b: Value) => compare(a, b, '>='),
+  '==': (a: Value, b: Value) => a == b,
+  '!=': (a: Value, b: Value) => a != b,
+  '===': (a: Value, b: Value) => a === b,
+  '!==': (a: Value, b: Value) => a !== b,
+}
 
-  const varNames = Object.keys(context)
-  const varValues = Object.values(context)
-
-  const fnBody = `
-    const __round = (x, d = 0) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
-    const __floor = Math.floor;
-    const __ceil = Math.ceil;
-    const __min = Math.min;
-    const __max = Math.max;
-    const __abs = Math.abs;
-    const __sqrt = Math.sqrt;
-    return (${expr});
-  `
-
+export function evaluateFormula(formula: string, context: Context): Value {
+  if (typeof formula !== 'string' || formula.length > 4096) return invalidFormula()
   try {
-    // eslint-disable-next-line no-new-func
-    const fn = new Function(...varNames, fnBody)
-    const result = fn(...varValues)
-    return result
-  } catch (e) {
-    throw new Error(`Ошибка в формуле "${formula}": ${(e as Error).message}`)
+    return compile(parseExpression(normalize(formula)), 0)(context)
+  } catch {
+    return invalidFormula()
   }
-}
-
-function replaceIf(expr: string): string {
-  let result = expr
-  let iterations = 0
-  while (/\bif\s*\(/.test(result) && iterations < 50) {
-    result = result.replace(/\bif\s*\(/, '__IF__(')
-    const start = result.indexOf('__IF__(')
-    if (start === -1) break
-    const argsStart = start + 7
-    const args = extractArgs(result, argsStart)
-    if (!args || args.length < 3) break
-    const [cond, trueVal, falseVal] = args
-    const replacement = `((${cond}) ? (${trueVal}) : (${falseVal}))`
-    const end = argsStart + getArgsLength(result, argsStart)
-    result = result.slice(0, start) + replacement + result.slice(end + 1)
-    iterations++
-  }
-  return result
-}
-
-function extractArgs(expr: string, start: number): string[] | null {
-  const args: string[] = []
-  let depth = 0
-  let current = ''
-  let i = start
-  while (i < expr.length) {
-    const ch = expr[i]
-    if (ch === '(' || ch === '[') depth++
-    else if (ch === ')' || ch === ']') {
-      if (depth === 0) { args.push(current.trim()); break }
-      depth--
-    } else if (ch === ',' && depth === 0) {
-      args.push(current.trim())
-      current = ''
-      i++
-      continue
-    }
-    current += ch
-    i++
-  }
-  return args.length >= 3 ? args : null
-}
-
-function getArgsLength(expr: string, start: number): number {
-  let depth = 0
-  let i = start
-  while (i < expr.length) {
-    const ch = expr[i]
-    if (ch === '(' || ch === '[') depth++
-    else if (ch === ')' || ch === ']') {
-      if (depth === 0) return i - start
-      depth--
-    }
-    i++
-  }
-  return i - start
 }

@@ -53,6 +53,8 @@ pnpm dev:backend
 
 ## Проверки
 
+Технические проверки, отдельная Windows-среда и восстановление PostgreSQL описаны в [инструкции R7.1](docs/r7/R7_1_OPERATIONS.md) и [матрице результатов](docs/r7/R7_1_TEST_RESULTS.md).
+
 ```powershell
 pnpm --filter backend build
 pnpm test:jv

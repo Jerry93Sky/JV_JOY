@@ -53,7 +53,7 @@ jobs:
       - name: JV backend API integration tests
         run: pnpm --filter backend test:jv-api
       - name: User role escalation protection
-        run: pnpm --filter backend exec tsx --test test/jv/userRoleSecurity.test.ts
+        run: pnpm --filter backend exec tsx --test test/jv/userRoleSecurity.test.ts test/jv/r71Security.test.ts
       - name: Deal system data preservation
         run: pnpm --filter backend exec tsx --test test/jv/dealSystemSafety.test.ts
       - name: JV order UI and HTTP integration
@@ -114,6 +114,7 @@ jobs:
       - run: pnpm --filter backend exec prisma migrate deploy
       - run: pnpm --filter @bms/shared build
       - run: pnpm --filter backend exec tsx --test test/jv/jvOrdersPostgres.test.ts test/jv/jvOrdersR42Postgres.test.ts test/jv/jvCalculationSnapshotPostgres.test.ts test/jv/jvProposalDraftPostgres.test.ts test/jv/jvProposalIssuancePostgres.test.ts
+      - run: pnpm --filter backend exec tsx --test test/jv/r71ConcurrencyPostgres.test.ts
       - name: JV order, proposal and invoice draft workflow in Chrome
         env:
           PORT: '3318'

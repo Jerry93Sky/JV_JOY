@@ -4,14 +4,19 @@ import { registerRoutes } from './routes'
 import fastifyStatic from '@fastify/static'
 import * as path from 'path'
 import * as fs from 'fs'
+import { randomUUID } from 'node:crypto'
+import { prisma } from './lib/prisma'
+import { hardenUploadResponse, registerOperations } from './lib/operations'
 
-const app = Fastify({ logger: true })
+const app = Fastify({ logger: true, disableRequestLogging: true, requestIdHeader: false, genReqId: () => randomUUID() })
 
 const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads')
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true })
 
 async function start() {
   await registerPlugins(app)
+  registerOperations(app, () => prisma.$queryRaw`SELECT 1`)
+  app.addHook('onClose', () => prisma.$disconnect())
 
   // Раздаём собранный фронтенд
   app.register(fastifyStatic, {
@@ -20,10 +25,12 @@ async function start() {
   })
 
   // Раздаём загруженные файлы
-  app.register(fastifyStatic, {
-    root: UPLOAD_DIR,
-    prefix: '/uploads/',
-    decorateReply: false,
+  app.register(async uploads => {
+    uploads.addHook('onSend', async (_request, reply, payload) => {
+      hardenUploadResponse(reply)
+      return payload
+    })
+    await uploads.register(fastifyStatic, { root: UPLOAD_DIR, prefix: '/uploads/', decorateReply: false })
   })
 
   await registerRoutes(app)
@@ -38,7 +45,10 @@ async function start() {
   })
 
   const port = Number(process.env.PORT) || 3001
-  await app.listen({ port, host: '0.0.0.0' })
+  await app.listen({ port, host: process.env.BMS_HOST || '0.0.0.0' })
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    process.once(signal, () => { void app.close().catch(() => { process.exitCode = 1 }) })
+  }
   console.log(`Backend running on http://localhost:${port}`)
 }
 
