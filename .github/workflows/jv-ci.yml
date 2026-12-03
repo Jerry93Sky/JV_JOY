@@ -30,6 +30,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: JV unit and Excel-fixture tests
         run: pnpm test:jv
+      - name: Excel capture binary64 conversion
+        run: node --test tools/jv/excel-binary64.test.mjs
       - name: Compare Front commercial Excel captures
         run: node --experimental-strip-types tools/jv/compare-front-commercial-r1.mjs
       - name: Compare independent F28 and B26 Excel scenarios

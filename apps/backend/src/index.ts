@@ -38,7 +38,7 @@ async function start() {
   })
 
   const port = Number(process.env.PORT) || 3001
-  await app.listen({ port, host: '0.0.0.0' })
+  await app.listen({ port, host: process.env.BMS_HOST || '0.0.0.0' })
   console.log(`Backend running on http://localhost:${port}`)
 }
 
