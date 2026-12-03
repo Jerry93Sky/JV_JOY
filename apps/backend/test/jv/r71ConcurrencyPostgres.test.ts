@@ -11,6 +11,7 @@ import { getJvUiFormConfig } from '../../src/domain/jv/jvCalculationService'
 test('concurrent CRM numbering and JV compare-and-swap preserve committed facts', async () => {
   const database = new URL(process.env.DATABASE_URL ?? 'http://invalid')
   if (!['/jv_r71', '/jvtest'].includes(database.pathname) && !(database.pathname === '/jv_r72' && database.port === '55472')
+    && !(database.pathname === '/jv_r73' && database.port === '55474' && database.username === 'r73test')
     || database.hostname !== '127.0.0.1') {
     throw new Error('Use an isolated R7.1, R7.2, or CI PostgreSQL database.')
   }

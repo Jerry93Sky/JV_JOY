@@ -1,14 +1,14 @@
 import { FastifyInstance } from 'fastify'
 import { DealStage } from '@prisma/client'
 import { prisma } from '../lib/prisma'
-import { requireAuth } from '../lib/auth'
+import { requireBmsManager } from '../lib/auth'
 
 export const FINANCE_EXCLUDED_STAGES = [DealStage.APPLICATION, DealStage.INVOICE_SENT, DealStage.FAILED] satisfies DealStage[]
 
 export async function financeRoutes(app: FastifyInstance) {
   // Сводка за период (поддерживает сравнение двух периодов)
   app.get<{ Querystring: { from: string; to: string; compareFrom?: string; compareTo?: string } }>(
-    '/summary', { preHandler: requireAuth }, async (req, reply) => {
+    '/summary', { preHandler: requireBmsManager }, async (req, reply) => {
       const { from, to, compareFrom, compareTo } = req.query
       if (!from || !to) return reply.status(400).send({ error: 'Укажите период' })
 
@@ -97,7 +97,7 @@ export async function financeRoutes(app: FastifyInstance) {
 
   // Список расходов
   app.get<{ Querystring: { from?: string; to?: string; categoryId?: string } }>(
-    '/expenses', { preHandler: requireAuth }, async (req) => {
+    '/expenses', { preHandler: requireBmsManager }, async (req) => {
       const { from, to, categoryId } = req.query
       return prisma.expense.findMany({
         where: {
@@ -112,7 +112,7 @@ export async function financeRoutes(app: FastifyInstance) {
 
   // Создание расхода
   app.post<{ Body: { categoryId: string; amount: number; comment?: string; dealId?: string; date?: string } }>(
-    '/expenses', { preHandler: requireAuth }, async (req, reply) => {
+    '/expenses', { preHandler: requireBmsManager }, async (req, reply) => {
       const { categoryId, amount, comment, dealId, date } = req.body
       if (!categoryId || !amount) return reply.status(400).send({ error: 'Заполните обязательные поля' })
       return reply.status(201).send(await prisma.expense.create({
@@ -124,7 +124,7 @@ export async function financeRoutes(app: FastifyInstance) {
 
   // Сравнение расчётных и фактических расходов на услуги
   app.get<{ Querystring: { from: string; to: string } }>(
-    '/services-comparison', { preHandler: requireAuth }, async (req, reply) => {
+    '/services-comparison', { preHandler: requireBmsManager }, async (req, reply) => {
       const { from, to } = req.query
       if (!from || !to) return reply.status(400).send({ error: 'Укажите период' })
       const dateFrom = new Date(from)
@@ -165,17 +165,17 @@ export async function financeRoutes(app: FastifyInstance) {
   )
 
   // Категории расходов
-  app.get('/expense-categories', { preHandler: requireAuth }, async () =>
+  app.get('/expense-categories', { preHandler: requireBmsManager }, async () =>
     prisma.expenseCategory.findMany({ orderBy: { name: 'asc' } })
   )
 
-  app.post<{ Body: { name: string } }>('/expense-categories', { preHandler: requireAuth }, async (req, reply) => {
+  app.post<{ Body: { name: string } }>('/expense-categories', { preHandler: requireBmsManager }, async (req, reply) => {
     return reply.status(201).send(await prisma.expenseCategory.create({ data: { name: req.body.name } }))
   })
 
   // Аналитика
   app.get<{ Querystring: { from: string; to: string } }>(
-    '/analytics', { preHandler: requireAuth }, async (req, reply) => {
+    '/analytics', { preHandler: requireBmsManager }, async (req, reply) => {
       const { from, to } = req.query
       if (!from || !to) return reply.status(400).send({ error: 'Укажите период' })
 

@@ -2,14 +2,17 @@ import { FastifyInstance } from 'fastify'
 import bcrypt from 'bcryptjs'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma'
-import { requireAuth, requireRole } from '../lib/auth'
-import { Role } from '@bms/shared'
+import { requireBmsStaff, requireRole } from '../lib/auth'
+import { Role, canManageBms } from '@bms/shared'
 
 export async function userRoutes(app: FastifyInstance) {
   // GET /users
-  app.get('/', { preHandler: requireAuth }, async () => {
+  app.get('/', { preHandler: requireBmsStaff }, async req => {
+    const manager = canManageBms(req.user?.role)
     return prisma.user.findMany({
-      select: { id: true, login: true, firstName: true, lastName: true, middleName: true, role: true, isActive: true, createdAt: true },
+      where: manager ? undefined : { isActive: true, role: { not: 'GUEST' } },
+      select: { id: true, firstName: true, lastName: true, middleName: true,
+        login: manager, role: manager, isActive: manager, createdAt: manager },
       orderBy: { lastName: 'asc' },
     })
   })

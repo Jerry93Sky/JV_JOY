@@ -204,10 +204,10 @@ export default function CompanyCard({ companyId, onBack, onEdit }: Props) {
           <div className="border rounded-lg p-4 space-y-3">
             <h3 className="font-medium text-sm flex items-center gap-2"><TrendingUp size={14} />Статистика</h3>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
+                {company.turnoverLastYear != null && <div className="flex justify-between">
                 <span className="text-muted-foreground">Оборот (прошлый год)</span>
-                <span className="font-medium">{Number(company.turnoverLastYear || 0).toLocaleString('ru-RU')} ₽</span>
-              </div>
+                  <span className="font-medium">{Number(company.turnoverLastYear).toLocaleString('ru-RU')} ₽</span>
+                </div>}
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Всего сделок</span>
                 <span className="font-medium">{deals.filter(d => !d.isLead).length}</span>

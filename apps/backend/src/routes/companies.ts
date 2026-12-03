@@ -1,29 +1,30 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth } from '../lib/auth'
+import { requireBmsManager, requireBmsStaff } from '../lib/auth'
 import { CompanyType } from '@bms/shared'
 import { dealScope, managesDealScope } from '../lib/dealAccess'
 
 export async function companyRoutes(app: FastifyInstance) {
-  app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireAuth }, async (req) => {
+  app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireBmsStaff }, async (req) => {
     const { q } = req.query
     return prisma.company.findMany({
       where: q ? { name: { contains: q, mode: 'insensitive' } } : undefined,
       include: {
-        bankAccounts: true,
+        bankAccounts: managesDealScope(req.user!),
         contacts: { include: { contact: { select: { id: true, firstName: true, lastName: true, phone: true } } } },
       },
       orderBy: { name: 'asc' },
     })
   })
 
-  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireBmsStaff }, async (req, reply) => {
+    const manager = managesDealScope(req.user!)
     const company = await prisma.company.findUnique({
       where: { id: req.params.id },
       include: {
-        bankAccounts: true,
+        bankAccounts: manager,
         contacts: { include: { contact: true } },
-        files: managesDealScope(req.user!),
+        files: manager,
         relatedFrom: { include: { to: { select: { id: true, name: true } } } },
         relatedTo: { include: { from: { select: { id: true, name: true } } } },
         deals: {
@@ -63,12 +64,15 @@ export async function companyRoutes(app: FastifyInstance) {
       ? Number(company.manualDiscountPct)
       : (discount ? Number(discount.discountPct) : 0)
 
-    return { ...company, turnoverLastYear: turnover, currentDiscount: effectiveDiscount, isManualDiscount: company.manualDiscountPct != null }
+    return { ...company, ...(manager ? { turnoverLastYear: turnover } : {}),
+      currentDiscount: effectiveDiscount, isManualDiscount: company.manualDiscountPct != null }
   })
 
   app.post<{ Body: { name: string; type: CompanyType; inn?: string; ogrn?: string; bankAccounts?: { accountNum: string; bik: string }[]; relatedCompanyIds?: string[] } }>(
-    '/', { preHandler: requireAuth }, async (req, reply) => {
+    '/', { preHandler: requireBmsStaff }, async (req, reply) => {
       const { bankAccounts, relatedCompanyIds, name, type, inn, ogrn } = req.body
+      const manager = managesDealScope(req.user!)
+      if (bankAccounts !== undefined && !manager) return reply.status(403).send({ error: 'Недостаточно прав для изменения счетов' })
       const data = { name, type, inn, ogrn }
       if (!data.name || !data.type) return reply.status(400).send({ error: 'Заполните обязательные поля' })
 
@@ -91,37 +95,31 @@ export async function companyRoutes(app: FastifyInstance) {
             create: relatedCompanyIds.map((toId) => ({ toId })),
           } : undefined,
         },
-        include: { bankAccounts: true },
+        include: { bankAccounts: manager },
       })
       return reply.status(201).send(company)
     }
   )
 
   app.patch<{ Params: { id: string }; Body: { name?: string; type?: CompanyType; inn?: string; ogrn?: string; bankAccounts?: { accountNum: string; bik: string }[] } }>(
-    '/:id', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id', { preHandler: requireBmsStaff }, async (req, reply) => {
       const { bankAccounts, name, type, inn, ogrn } = req.body
-      const data = { name, type, inn, ogrn }
+      const manager = managesDealScope(req.user!)
+      if (bankAccounts !== undefined && !manager) return reply.status(403).send({ error: 'Недостаточно прав для изменения счетов' })
       const company = await prisma.company.findUnique({ where: { id: req.params.id } })
       if (!company) return reply.status(404).send({ error: 'Не найдена' })
 
-      if (bankAccounts !== undefined) {
-        await prisma.bankAccount.deleteMany({ where: { companyId: req.params.id } })
-        if (bankAccounts.length) {
-          await prisma.bankAccount.createMany({
-            data: bankAccounts.map(({ accountNum, bik }) => ({ accountNum, bik, companyId: req.params.id })),
-          })
-        }
-      }
-
       return prisma.company.update({
         where: { id: req.params.id },
-        data,
-        include: { bankAccounts: true },
+        data: { name, type, inn, ogrn, bankAccounts: bankAccounts === undefined ? undefined : {
+          deleteMany: {}, create: bankAccounts.map(({ accountNum, bik }) => ({ accountNum, bik })),
+        } },
+        include: { bankAccounts: manager },
       })
     }
   )
 
-  app.delete<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.delete<{ Params: { id: string } }>('/:id', { preHandler: requireBmsManager }, async (req, reply) => {
     const company = await prisma.company.findUnique({ where: { id: req.params.id } })
     if (!company) return reply.status(404).send({ error: 'Не найдена' })
     await prisma.company.delete({ where: { id: req.params.id } })
@@ -130,7 +128,7 @@ export async function companyRoutes(app: FastifyInstance) {
 
   // Привязать связанную компанию
   app.post<{ Params: { id: string }; Body: { relatedId: string } }>(
-    '/:id/related', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/related', { preHandler: requireBmsStaff }, async (req, reply) => {
       const { id } = req.params
       const { relatedId } = req.body
       if (id === relatedId) return reply.status(400).send({ error: 'Нельзя привязать компанию к себе' })

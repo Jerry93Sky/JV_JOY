@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { canManageBms, canUseBms } from '@bms/shared'
 import { useAuthStore } from './store/authStore'
 import LoginPage from './pages/LoginPage'
 import Layout from './components/Layout'
@@ -21,6 +22,12 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   return token ? <>{children}</> : <Navigate to="/login" replace />
 }
 
+function BmsRoute({ children, manager = false }: { children: React.ReactNode; manager?: boolean }) {
+  const role = useAuthStore(state => state.user?.role)
+  const allowed = manager ? canManageBms(role) : canUseBms(role)
+  return allowed ? <>{children}</> : <p role="status">У вашей роли нет доступа к этому разделу.</p>
+}
+
 export default function App() {
   return (
     <Routes>
@@ -37,14 +44,14 @@ export default function App() {
         }
       >
         <Route index element={<Navigate to="/leads" replace />} />
-        <Route path="leads" element={<LeadsPage />} />
-        <Route path="deals" element={<DealsPage />} />
-        <Route path="clients" element={<ClientsPage />} />
-        <Route path="warehouse" element={<WarehousePage />} />
-        <Route path="systems" element={<SystemsPage />} />
-        <Route path="finance" element={<FinancePage />} />
-        <Route path="settings" element={<SettingsPage />} />
-        <Route path="vendors" element={<VendorsPage />} />
+        <Route path="leads" element={<BmsRoute><LeadsPage /></BmsRoute>} />
+        <Route path="deals" element={<BmsRoute><DealsPage /></BmsRoute>} />
+        <Route path="clients" element={<BmsRoute><ClientsPage /></BmsRoute>} />
+        <Route path="warehouse" element={<BmsRoute><WarehousePage /></BmsRoute>} />
+        <Route path="systems" element={<BmsRoute manager><SystemsPage /></BmsRoute>} />
+        <Route path="finance" element={<BmsRoute manager><FinancePage /></BmsRoute>} />
+        <Route path="settings" element={<BmsRoute manager><SettingsPage /></BmsRoute>} />
+        <Route path="vendors" element={<BmsRoute><VendorsPage /></BmsRoute>} />
         <Route path="jv-line-lab" element={<JVLineLabPage />} />
         <Route path="jv/orders/new" element={<JVOrderPage />} />
         <Route path="jv/proposal-issuance" element={<JVProposalIssuancePage />} />

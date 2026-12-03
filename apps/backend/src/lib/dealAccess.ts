@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { Prisma } from '@prisma/client'
 import type { Identity } from './session'
-import { requireAuth } from './auth'
+import { requireBmsStaff } from './auth'
 import { prisma } from './prisma'
 
 export function managesDealScope(identity: Identity) {
@@ -22,17 +22,12 @@ export function canAccessDeal(identity: Identity, deal: { assigneeId: string; cr
 }
 
 export async function requireDealAccess(request: FastifyRequest, reply: FastifyReply) {
-  await requireAuth(request, reply)
+  await requireBmsStaff(request, reply)
   if (reply.sent || !request.user) return
   const { id, itemId, dsId, serviceId } = (request.params ?? {}) as {
     id?: string; itemId?: string; dsId?: string; serviceId?: string
   }
-  if (!id) {
-    if (request.user.role === 'GUEST' && request.method !== 'GET' && request.method !== 'HEAD') {
-      return reply.code(403).send({ error: 'Недостаточно прав' })
-    }
-    return
-  }
+  if (!id) return
   if (!managesDealScope(request.user)) {
     const deal = await prisma.deal.findUnique({ where: { id }, select: { assigneeId: true, creatorId: true } })
     if (!deal || !canAccessDeal(request.user, deal)) return reply.code(404).send({ error: 'Не найдена' })

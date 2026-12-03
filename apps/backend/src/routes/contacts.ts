@@ -1,10 +1,10 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth } from '../lib/auth'
+import { requireBmsManager, requireBmsStaff } from '../lib/auth'
 import { dealScope } from '../lib/dealAccess'
 
 export async function contactRoutes(app: FastifyInstance) {
-  app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireAuth }, async (req) => {
+  app.get<{ Querystring: { q?: string } }>('/', { preHandler: requireBmsStaff }, async (req) => {
     const { q } = req.query
     return prisma.contact.findMany({
       where: q ? {
@@ -23,7 +23,7 @@ export async function contactRoutes(app: FastifyInstance) {
     })
   })
 
-  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireBmsStaff }, async (req, reply) => {
     const contact = await prisma.contact.findUnique({
       where: { id: req.params.id },
       include: {
@@ -36,7 +36,7 @@ export async function contactRoutes(app: FastifyInstance) {
   })
 
   app.post<{ Body: { lastName: string; firstName: string; middleName?: string; phone: string; email?: string; position?: string; companyIds?: string[] } }>(
-    '/', { preHandler: requireAuth }, async (req, reply) => {
+    '/', { preHandler: requireBmsStaff }, async (req, reply) => {
       const { companyIds, lastName, firstName, middleName, phone, email, position } = req.body
       const data = { lastName, firstName, middleName, phone, email, position }
       if (!data.lastName || !data.firstName || !data.phone) return reply.status(400).send({ error: 'Заполните обязательные поля' })
@@ -65,7 +65,7 @@ export async function contactRoutes(app: FastifyInstance) {
   )
 
   app.patch<{ Params: { id: string }; Body: { lastName?: string; firstName?: string; middleName?: string; phone?: string; email?: string; position?: string; companyIds?: string[] } }>(
-    '/:id', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id', { preHandler: requireBmsStaff }, async (req, reply) => {
       const { companyIds, lastName, firstName, middleName, phone, email, position } = req.body
       const data = { lastName, firstName, middleName, phone, email, position }
       const contact = await prisma.contact.findUnique({ where: { id: req.params.id } })
@@ -88,7 +88,7 @@ export async function contactRoutes(app: FastifyInstance) {
     }
   )
 
-  app.delete<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.delete<{ Params: { id: string } }>('/:id', { preHandler: requireBmsManager }, async (req, reply) => {
     const contact = await prisma.contact.findUnique({ where: { id: req.params.id } })
     if (!contact) return reply.status(404).send({ error: 'Не найден' })
     await prisma.contact.delete({ where: { id: req.params.id } })

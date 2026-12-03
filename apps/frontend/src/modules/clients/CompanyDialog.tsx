@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { canManageBms } from '@bms/shared'
+import { useAuthStore } from '@/store/authStore'
 import { useForm } from 'react-hook-form'
 import { Plus, Trash2, X } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -21,6 +23,7 @@ const TYPES = [
 ]
 
 export default function CompanyDialog({ company, onClose }: Props) {
+  const manager = canManageBms(useAuthStore(state => state.user?.role))
   const { register, handleSubmit, reset } = useForm<FormData>()
   const create = useCreateCompany()
   const update = useUpdateCompany()
@@ -54,7 +57,7 @@ export default function CompanyDialog({ company, onClose }: Props) {
     const payload = {
       ...data,
       manualDiscountPct: data.manualDiscountPct ? parseFloat(data.manualDiscountPct) : undefined,
-      bankAccounts: accounts.filter(a => a.accountNum && a.bik),
+      ...(manager ? { bankAccounts: accounts.filter(a => a.accountNum && a.bik) } : {}),
     }
     try {
       if (company) await update.mutateAsync({ id: company.id, ...payload })
@@ -100,7 +103,7 @@ export default function CompanyDialog({ company, onClose }: Props) {
           </div>
 
           {/* Расчётные счета */}
-          <div>
+          {manager && <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs text-muted-foreground">Расчётные счета</label>
               <Button type="button" variant="ghost" size="sm" onClick={addAccount}><Plus size={13} className="mr-1" />Добавить</Button>
@@ -112,7 +115,7 @@ export default function CompanyDialog({ company, onClose }: Props) {
                 <Button type="button" variant="ghost" size="icon" onClick={() => removeAccount(i)}><Trash2 size={14} /></Button>
               </div>
             ))}
-          </div>
+          </div>}
 
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose}>Отмена</Button>

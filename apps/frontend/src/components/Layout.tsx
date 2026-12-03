@@ -1,5 +1,6 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
+import { canManageBms, canUseBms } from '@bms/shared'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { useAuthStore } from '../store/authStore'
 import { canIssueJvProposal, proposalIssuancePath } from '../modules/jv-order/proposalDraft'
@@ -33,8 +34,9 @@ export default function Layout() {
   useEffect(()=>{const handler=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(open)return;priorFocus.current=document.activeElement as HTMLElement;navigating.current=false;setQuery('');setSelected(0);setOpen(true)}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[open])
   const visibleNav = nav.filter(item => {
     if (item.to === proposalIssuancePath) return canIssueJvProposal(user?.role)
-    if (item.to === '/jv/orders/new') return user?.role === 'OWNER' || user?.role === 'ADMIN'
-    return true
+    if (['/finance', '/settings', '/systems', '/jv/orders/new'].includes(item.to)) return canManageBms(user?.role)
+    if (item.to === '/jv-line-lab') return true
+    return canUseBms(user?.role)
   })
 
   const matches=visibleNav.filter(item=>(item.label+' '+item.to).toLowerCase().includes(query.toLowerCase()))

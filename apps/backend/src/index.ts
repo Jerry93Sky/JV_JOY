@@ -1,4 +1,4 @@
-import Fastify from 'fastify'
+import Fastify, { LogController } from 'fastify'
 import { registerPlugins } from './plugins'
 import { registerRoutes } from './routes'
 import fastifyStatic from '@fastify/static'
@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { prisma } from './lib/prisma'
 import { registerOperations } from './lib/operations'
 
-const app = Fastify({ logger: true, disableRequestLogging: true, requestIdHeader: false, genReqId: () => randomUUID(),
+const app = Fastify({ logger: true, logController: new LogController({ disableRequestLogging: true }), requestIdHeader: false, genReqId: () => randomUUID(),
   requestTimeout: 120_000, connectionTimeout: 120_000 })
 
 async function start() {

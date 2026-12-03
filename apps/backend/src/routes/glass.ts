@@ -1,11 +1,11 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth } from '../lib/auth'
+import { requireBmsStaff } from '../lib/auth'
 import { requireRole } from '../lib/auth'
 import { Role } from '@prisma/client'
 
 export async function glassRoutes(app: FastifyInstance) {
-  app.get('/', { preHandler: requireAuth }, async () =>
+  app.get('/', { preHandler: requireBmsStaff }, async () =>
     prisma.glassType.findMany({ orderBy: [{ thickness: 'asc' }, { glassKind: 'asc' }, { coating: 'asc' }] })
   )
 

@@ -1,11 +1,11 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth, requireRole } from '../lib/auth'
+import { requireBmsManager, requireRole } from '../lib/auth'
 import { Role, WriteoffReason } from '@bms/shared'
 import { addDays } from '../lib/dateUtils'
 
 export async function writeoffRoutes(app: FastifyInstance) {
-  app.get('/', { preHandler: requireAuth }, async () =>
+  app.get('/', { preHandler: requireBmsManager }, async () =>
     prisma.writeoff.findMany({
       include: { items: { include: { product: true } } },
       orderBy: { date: 'desc' },
@@ -13,7 +13,7 @@ export async function writeoffRoutes(app: FastifyInstance) {
   )
 
   app.post<{ Body: { reason: WriteoffReason; comment: string; items: { productId: string; quantity: number }[] } }>(
-    '/', { preHandler: requireAuth }, async (req, reply) => {
+    '/', { preHandler: requireBmsManager }, async (req, reply) => {
       const { reason, comment, items } = req.body
       if (!reason || !comment || !items?.length) return reply.status(400).send({ error: 'Заполните все поля' })
 

@@ -1,5 +1,7 @@
 import { rowEdit } from '@/lib/row-edit'
 import { useState } from 'react'
+import { canManageBms } from '@bms/shared'
+import { useAuthStore } from '@/store/authStore'
 import { Plus, Pencil, Search, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -7,6 +9,7 @@ import { useProducts, useProductTypes, type Product } from '@/api/warehouse'
 import ProductDialog from './ProductDialog'
 
 export default function ProductsTab() {
+  const manager = canManageBms(useAuthStore(state => state.user?.role))
   const [search, setSearch] = useState('')
   const [typeId, setTypeId] = useState('')
   const [editing, setEditing] = useState<Product | null>(null)
@@ -28,7 +31,7 @@ export default function ProductsTab() {
           <option value="">Все типы</option>
           {types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
-        <Button size="sm" onClick={() => setCreating(true)}><Plus size={15} className="mr-1" />Добавить товар</Button>
+        {manager && <Button size="sm" onClick={() => setCreating(true)}><Plus size={15} className="mr-1" />Добавить товар</Button>}
       </div>
 
       <p className="text-xs text-muted-foreground md:hidden">Прокрутите таблицу вправо, чтобы увидеть все действия.</p>
@@ -54,7 +57,7 @@ export default function ProductsTab() {
             {products.map(p => {
               const free = freeQty(p)
               return (
-                <tr key={p.id} {...rowEdit(() => setEditing(p))} className="border-t hover:bg-muted/50">
+                <tr key={p.id} {...(manager ? rowEdit(() => setEditing(p)) : {})} className="border-t hover:bg-muted/50">
                   <td className="px-4 py-2 text-muted-foreground font-mono text-xs">{p.sku}</td>
                   <td className="px-4 py-2 font-medium">
                     <div className="flex items-center gap-1">
@@ -75,7 +78,7 @@ export default function ProductsTab() {
                   <td className="px-4 py-2 text-right">{Number(p.priceRetail).toLocaleString('ru-RU')} ₽</td>
                   <td className="px-4 py-2 text-right text-blue-600">{Number(p.priceWholesale).toLocaleString('ru-RU')} ₽</td>
                   <td className="px-4 py-2">
-                    <Button variant="ghost" size="icon" onClick={() => setEditing(p)}><Pencil size={14} /></Button>
+                    {manager && <Button variant="ghost" size="icon" aria-label="Редактировать товар" onClick={() => setEditing(p)}><Pencil size={14} /></Button>}
                   </td>
                 </tr>
               )
@@ -84,7 +87,7 @@ export default function ProductsTab() {
         </table>
       </div>
 
-      {(creating || editing) && (
+      {manager && (creating || editing) && (
         <ProductDialog product={editing ?? undefined} onClose={() => { setCreating(false); setEditing(null) }} />
       )}
     </div>
