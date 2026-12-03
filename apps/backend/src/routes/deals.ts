@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
 import { requireAuth } from '../lib/auth'
-import { generateDealNumber } from '../lib/dealNumber'
+import { createNumberedDeal } from '../lib/dealNumber'
 import { DealStage, Direction, DeliveryType, GlassSupply, PaymentType, PaymentStatus, FailReason, Prisma } from '@prisma/client'
 import { calculateDealExtras } from '../lib/dealExtras'
 import { buildPaymentUpdate, createProposalVersion, decidePaymentWorkflow, issueDealInvoice } from '../domain/deals/stageWorkflow'
@@ -71,8 +71,7 @@ export async function dealRoutes(app: FastifyInstance) {
     const { contactId, direction, assigneeId, comment, address, isAgentOrder, agentPercent, glassSupply, needPainting, companyId, includeInstall, includeTransport, deliveryType } = req.body
     if (!contactId || !direction || !assigneeId) return reply.status(400).send({ error: 'Заполните обязательные поля' })
     const caller = req.user as { id: string }
-    const number = await generateDealNumber()
-    const deal = await prisma.deal.create({
+    const deal = await createNumberedDeal((transaction, number) => transaction.deal.create({
       data: {
         number, stage: DealStage.APPLICATION,
         direction, contactId, companyId,
@@ -85,10 +84,10 @@ export async function dealRoutes(app: FastifyInstance) {
         includeInstall: includeInstall ?? false,
         includeTransport: includeTransport ?? false,
         deliveryType: (deliveryType as never) ?? 'SELF_PICKUP',
+        dealEvents: { create: { type: 'CREATED', content: 'Заявка создана', userId: caller.id } },
       },
       include: DEAL_INCLUDE,
-    })
-    await logDealEvent(deal.id, 'CREATED', 'Заявка создана', caller.id)
+    }))
     return reply.status(201).send(deal)
   })
 

@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
 import { requireAuth } from '../lib/auth'
-import { generateDealNumber } from '../lib/dealNumber'
+import { createNumberedDeal } from '../lib/dealNumber'
 
 const LEAD_INCLUDE = {
   assignee: { select: { id: true, firstName: true, lastName: true } },
@@ -54,9 +54,7 @@ export async function leadRoutes(app: FastifyInstance) {
       const { contactId, companyId, assigneeId, comment, leadSource } = req.body
       if (!assigneeId) return reply.status(400).send({ error: 'Укажите ответственного' })
       const caller = req.user as { id: string }
-      const number = await generateDealNumber()
-
-      const lead = await prisma.deal.create({
+      const lead = await createNumberedDeal((transaction, number) => transaction.deal.create({
         data: {
           number,
           isLead: true,
@@ -73,7 +71,7 @@ export async function leadRoutes(app: FastifyInstance) {
           },
         },
         include: LEAD_INCLUDE,
-      })
+      }))
       return reply.status(201).send(lead)
     }
   )
