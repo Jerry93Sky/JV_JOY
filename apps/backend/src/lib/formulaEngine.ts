@@ -79,7 +79,7 @@ function compile(node: Node, depth: number): Evaluate {
       const name = callee.type === 'Identifier' ? callee.name
         : callee.type === 'MemberExpression' && !callee.computed
           && callee.object.type === 'Identifier' && callee.object.name === 'Math'
-          && callee.property.type === 'Identifier' && callee.property.name !== 'round'
+          && callee.property.type === 'Identifier'
           ? callee.property.name : ''
       const args = node.arguments.map(arg => {
         if (arg.type === 'SpreadElement' || arg.type === 'ArgumentPlaceholder') return invalidFormula()
@@ -90,7 +90,8 @@ function compile(node: Node, depth: number): Evaluate {
         return context => args[0](context) ? args[1](context) : args[2](context)
       }
       if (!Object.hasOwn(functions, name)) return invalidFormula()
-      const fn = functions[name as keyof typeof functions] as (...args: number[]) => number
+      const fn = (callee.type === 'MemberExpression' && name === 'round'
+        ? Math.round : functions[name as keyof typeof functions]) as (...args: number[]) => number
       return context => fn(...args.map(arg => Number(arg(context))))
     }
     default:

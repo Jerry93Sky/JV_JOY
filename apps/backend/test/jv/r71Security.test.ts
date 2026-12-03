@@ -15,6 +15,7 @@ test('BMS formulas preserve documented arithmetic and lazy branches', () => {
   assert.equal(evaluateFormula("if(type == ‘double’ && width > 1000, ceil(width / 1000), missing)", values), 2)
   assert.equal(evaluateFormula("if(true, 'literal if(a,b,c)', missing)", values), 'literal if(a,b,c)')
   assert.equal(evaluateFormula('sqrt(9) + Math.max(2, 4) + 2 ** 3 ** 2', values), 519)
+  assert.equal(evaluateFormula('Math.round(1.25) + round(1.25, 1)', values), 2.3)
 })
 
 test('BMS formulas reject syntax outside the expression allowlist, including inactive branches', () => {
