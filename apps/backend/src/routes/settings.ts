@@ -1,10 +1,10 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth, requireRole } from '../lib/auth'
+import { requireBmsManager, requireBmsStaff, requireRole } from '../lib/auth'
 import { Role } from '@bms/shared'
 
 export async function settingsRoutes(app: FastifyInstance) {
-  app.get('/', { preHandler: requireAuth }, async () => {
+  app.get('/', { preHandler: requireBmsManager }, async () => {
     const settings = await prisma.setting.findMany()
     return Object.fromEntries(settings.map(s => [s.key, s.value]))
   })
@@ -17,7 +17,7 @@ export async function settingsRoutes(app: FastifyInstance) {
   })
 
   // Услуги
-  app.get('/services', { preHandler: requireAuth }, async () => {
+  app.get('/services', { preHandler: requireBmsStaff }, async () => {
     const services = await prisma.service.findMany({ where: { isActive: true }, orderBy: { name: 'asc' } })
     return services
   })
@@ -41,7 +41,7 @@ export async function settingsRoutes(app: FastifyInstance) {
   )
 
   // Пороги скидок
-  app.get('/discount-thresholds', { preHandler: requireAuth }, async () =>
+  app.get('/discount-thresholds', { preHandler: requireBmsManager }, async () =>
     prisma.discountThreshold.findMany({ orderBy: { minTurnover: 'asc' } })
   )
   app.post<{ Body: { minTurnover: number; discountPct: number } }>(

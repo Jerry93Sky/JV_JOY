@@ -1,13 +1,13 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth } from '../lib/auth'
+import { requireBmsStaff } from '../lib/auth'
 import { requireRole } from '../lib/auth'
 import { Role } from '@prisma/client'
 
 export async function vendorRoutes(app: FastifyInstance) {
   // ── Категории поставщиков ─────────────────────────────────────────────────
 
-  app.get('/categories', { preHandler: requireAuth }, async () =>
+  app.get('/categories', { preHandler: requireBmsStaff }, async () =>
     prisma.vendorCategory.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { vendors: true } } } })
   )
 
@@ -30,7 +30,7 @@ export async function vendorRoutes(app: FastifyInstance) {
   // ── Поставщики ────────────────────────────────────────────────────────────
 
   app.get<{ Querystring: { categoryId?: string; isPainting?: string } }>(
-    '/', { preHandler: requireAuth }, async (req) => {
+    '/', { preHandler: requireBmsStaff }, async (req) => {
       const { categoryId, isPainting } = req.query
       return prisma.vendor.findMany({
         where: {

@@ -13,32 +13,44 @@ const root = new URL('../../', import.meta.url)
 const requireBackend = createRequire(new URL('apps/backend/package.json', root))
 const compiled = file => requireBackend('./dist/apps/backend/src/' + file)
 const { getJvUiFormConfig } = compiled('domain/jv/jvCalculationService')
-const local = JSON.parse(readFileSync(new URL('r72.env.local', root), 'utf8'))
-const port = 3377
+const r73 = process.env.R73_LAB === '1'
+const local = JSON.parse(readFileSync(new URL(r73 ? 'r73-lab.env.local' : 'r72.env.local', root), 'utf8'))
+const port = r73 ? 3385 : 3377
 const baseUrl = 'http://127.0.0.1:' + port
 const host = '127.0.0.1'
-const dbName = 'jv_r72'
-const uploadRoot = fileURLToPath(new URL('r72-uploads.local/', root))
-const allowedContainer = 'jv-r72-source'
+const dbName = r73 ? 'jv_r73_lab' : 'jv_r72'
+const dbUser = r73 ? 'r73lab' : 'r72test'
+const dbPort = r73 ? 55478 : 55472
+const uploadRoot = fileURLToPath(new URL(r73 ? 'r73-soak-uploads.local/' : 'r72-uploads.local/', root))
+const allowedContainer = r73 ? 'jv-r73-lab-soak' : 'jv-r72-source'
 
 function database(command) {
-  const docker = args => execFileSync('docker', ['--context', 'desktop-linux', ...args], { encoding: 'utf8', timeout: 5000 }).trim()
+  const docker = args => execFileSync('docker', ['--context', 'desktop-linux', ...args], { encoding: 'utf8', timeout: 30000 }).trim()
   assert.ok(docker(['context', 'inspect', 'desktop-linux', '--format', '{{.Endpoints.docker.Host}}']).startsWith('npipe://'))
   assert.equal(docker(['inspect', '--format',
-    '{{index .Config.Labels "com.jvjoy.environment"}}|{{index .Config.Labels "com.jvjoy.database-role"}}|{{.State.Health.Status}}|{{range .Mounts}}{{.Name}} {{end}}', allowedContainer]), 'r72|source|healthy|jv-r72-source-data')
-  assert.equal(docker(['port', allowedContainer, '5432/tcp']), '127.0.0.1:55472')
-  return docker(['exec', allowedContainer, 'psql', '-XAtq', '-U', 'r72test', '-d', dbName, '-c', command])
+    '{{index .Config.Labels "com.jvjoy.environment"}}|{{index .Config.Labels "com.jvjoy.database-role"}}|{{.State.Health.Status}}|{{range .Mounts}}{{.Name}} {{end}}', allowedContainer]),
+  r73 ? 'r73-lab|soak|healthy|jv-r73-lab_soak' : 'r72|source|healthy|jv-r72-source-data')
+  assert.equal(docker(['port', allowedContainer, '5432/tcp']), '127.0.0.1:' + dbPort)
+  return docker(['exec', allowedContainer, 'psql', '-XAtq', '-U', dbUser, '-d', dbName, '-c', command])
 }
 
 if (process.argv[2] === '--serve') {
   assert.ok(process.send, 'Use the laboratory driver to start the server.')
   const count = Number(process.argv[3])
   assert.ok([0, 2, 4].includes(count))
-  process.env.DATABASE_URL = 'postgresql://r72test:' + encodeURIComponent(local.POSTGRES_PASSWORD) + '@' + host + ':55472/' + dbName
+  process.env.DATABASE_URL = 'postgresql://' + dbUser + ':' + encodeURIComponent(local.POSTGRES_PASSWORD) + '@' + host + ':' + dbPort + '/' + dbName
   process.env.JWT_SECRET = local.JWT_SECRET
   process.env.BMS_UPLOAD_DIR = uploadRoot
   for (const scope of ['PREVIEW', 'TRACE', 'WRITE', 'FILES']) process.env['BMS_RATE_' + scope] = '9999'
-  const app = requireBackend('fastify')({ logger: false, requestTimeout: 15_000 })
+  const app = requireBackend('fastify')({ logger: r73 ? { level: 'error' } : false, requestTimeout: 15_000 })
+  const active = new Map()
+  app.addHook('onRequest', async request => { active.set(request.id, /uploads?/.test(request.routeOptions.url ?? '')) })
+  app.addHook('onResponse', async request => { active.delete(request.id) })
+  app.addHook('onRequestAbort', async request => { active.delete(request.id) })
+  app.addHook('onTimeout', async request => { active.delete(request.id) })
+  if (r73) app.addHook('onError', async (request, _reply, error) => {
+    request.log.error({ route: request.routeOptions.url, errorType: error.name, technicalCode: error.code }, 'R73 lab request failed')
+  })
   const { prisma } = compiled('lib/prisma')
   const { PreviewPool } = compiled('domain/jv/experiments/previewPool')
   const pool = count ? new PreviewPool(count) : null
@@ -57,9 +69,19 @@ if (process.argv[2] === '--serve') {
   let peakRss = process.memoryUsage.rss()
   const sample = setInterval(() => { peakRss = Math.max(peakRss, process.memoryUsage.rss()) }, 250).unref()
   process.on('message', async event => {
-    if (event === 'measure') {
+    if (event === 'measure' || event === 'measure-after-gc') {
+      if (event === 'measure-after-gc') global.gc?.()
+      let database = null
+      if (r73) {
+        try {
+          const [stats] = await prisma.$queryRaw`SELECT numbackends, xact_commit::text, xact_rollback::text,
+            blks_read::text, blks_hit::text FROM pg_stat_database WHERE datname=current_database()`
+          database = Object.values(stats).map(Number)
+        } catch { /* Missing telemetry is recorded explicitly without aborting HTTP requests. */ }
+      }
       process.send({ memory: process.memoryUsage(), peakRss, cpu: process.cpuUsage(), gc,
-        eventLoopP95Ms: delay.percentile(95) / 1e6, pool: pool?.stats() ?? null })
+        eventLoopP95Ms: delay.percentile(95) / 1e6, pool: pool?.stats() ?? null, active: active.size,
+        activeFiles: [...active.values()].filter(Boolean).length, ...(r73 ? { database } : {}) })
       delay.reset()
       gc = { count: 0, ms: 0 }
     }
@@ -80,7 +102,7 @@ if (process.argv[2] === '--serve') {
   const evidence = JSON.parse(readFileSync(fixturePath, 'utf8'))
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: fileURLToPath(root), encoding: 'utf8' }).trim()
   const result = { commit, node: process.version, cpu: os.cpus()[0].model, logicalCpus: os.cpus().length,
-    totalRamMiB: Math.round(os.totalmem() / 2 ** 20), bench: [], parity: [], failure: {}, soak: [] }
+    totalRamMiB: Math.round(os.totalmem() / 2 ** 20), postgres: database('SHOW server_version'), bench: [], parity: [], failure: {}, soak: [] }
   const flush = () => writeFileSync(output, JSON.stringify(result, null, 2) + '\n')
   const databaseSample = () => database('SELECT numbackends,xact_commit,xact_rollback,blks_read,blks_hit FROM pg_stat_database WHERE datname=current_database()').split('|').map(Number)
   result.databaseBefore = databaseSample()
@@ -100,11 +122,13 @@ if (process.argv[2] === '--serve') {
       else delete calculation.snapshot
       return { id, slot, family, quantity, calculation }
     }) }
-  const cases = [complete, retail, partial, { profile: 'INVALID' }]
+  const single = { ...complete, orderId: 'r73-single', positions: complete.positions.slice(0, 1) }
+  const cases = [complete, retail, partial, { profile: 'INVALID' }, ...(r73 ? [single] : [])]
   const previewPath = '/api/jv/orders/calculate-preview-v1'
   let server
   const start = async count => {
-    const child = fork(fileURLToPath(import.meta.url), ['--serve', String(count)], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
+    const child = fork(fileURLToPath(import.meta.url), ['--serve', String(count)],
+      { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], execArgv: r73 ? ['--expose-gc'] : process.execArgv })
     server = child
     const online = new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('Laboratory HTTP listen timeout')), 10_000)
@@ -122,20 +146,41 @@ if (process.argv[2] === '--serve') {
     else child.send('stop')
     await exited
   }
-  const measure = async () => {
+  const measure = async (afterGc = false) => {
     const reply = once(server, 'message')
-    server.send('measure')
+    server.send(afterGc ? 'measure-after-gc' : 'measure')
     return (await reply)[0]
   }
-  async function request(url, token, body, method = body === undefined ? 'GET' : 'POST', signal = AbortSignal.timeout(15_000)) {
+  let soakMetrics
+  async function request(url, token, body, method = body === undefined ? 'GET' : 'POST',
+    signal = AbortSignal.timeout(15_000), retryRead = true) {
     const begin = performance.now()
     const headers = token ? { authorization: 'Bearer ' + token } : {}
     const data = body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body)
     if (typeof data === 'string') headers['content-type'] = 'application/json'
-    const response = await fetch(baseUrl + url, { method, headers, body: data, signal })
-    const payload = (response.headers.get('content-type') ?? '').includes('application/json')
-      ? await response.json() : (await response.arrayBuffer()).byteLength
-    return { status: response.status, payload, ms: performance.now() - begin }
+    try {
+      const response = await fetch(baseUrl + url, { method, headers, body: data, signal })
+      const payload = (response.headers.get('content-type') ?? '').includes('application/json')
+        ? await response.json() : (await response.arrayBuffer()).byteLength
+      const ms = performance.now() - begin
+      if (soakMetrics) {
+        soakMetrics.status[response.status] = (soakMetrics.status[response.status] ?? 0) + 1
+        if (response.ok) soakMetrics.durations.push(ms)
+        if (response.ok && url === previewPath) soakMetrics.preview.push(ms)
+        // Preserve the original HTTP outcome. A single retry of a read can
+        // measure recovery from a disconnected local database without
+        // repeating writes or accepting sustained request failures.
+        if (r73 && method === 'GET' && retryRead && response.status === 503 && payload.error?.code === 'DATABASE_UNAVAILABLE') {
+          soakMetrics.readRetries++
+          await sleep(1000)
+          return request(url, token, body, method, undefined, false)
+        }
+      }
+      return { status: response.status, payload, ms }
+    } catch (error) {
+      if (soakMetrics) soakMetrics.errors[error.name] = (soakMetrics.errors[error.name] ?? 0) + 1
+      throw error
+    }
   }
   const admin = { login: 'admin', password: local.ADMIN_INITIAL_PASSWORD }
   const login = async credentials => {
@@ -161,6 +206,7 @@ if (process.argv[2] === '--serve') {
   }
   let reference
   const soakOnly = process.env.R72_SOAK_ONLY === '1'
+  const benchOnly = process.env.R73_BENCH_ONLY === '1'
   try {
     for (const workers of soakOnly ? [0] : [0, 2, 4]) {
       await start(workers)
@@ -174,8 +220,9 @@ if (process.argv[2] === '--serve') {
       const tokens = [owner, ...await Promise.all(actors.slice(1).map(login))]
       const observed = []
       for (const [index, body] of cases.entries()) {
-        const response = await request(previewPath, tokens[index], body)
-        if (index < 3) {
+        const actor = tokens[index % tokens.length]
+        const response = await request(previewPath, actor, body)
+        if (index !== 3) {
           assert.equal(response.status, 200, JSON.stringify(response.payload).slice(0, 250))
           assert.equal(response.payload.status, index === 2 ? 'PARTIAL' : 'COMPLETE')
           assert.ok(response.payload.traceHandle)
@@ -183,7 +230,7 @@ if (process.argv[2] === '--serve') {
           const foreign = await request('/api/jv/orders/results/' + handle + '/trace', tokens[(index + 1) % tokens.length])
           assert.equal(foreign.status, 404)
           const positionIds = ['', ...response.payload.calculation.positions.map(p => p.id)]
-          const traces = await Promise.all(positionIds.map(position => trace(tokens[index], handle, position)))
+          const traces = await Promise.all(positionIds.map(position => trace(actor, handle, position)))
           observed.push({ status: response.status, output: stable(response.payload), traces })
         } else {
           assert.equal(response.status, 400)
@@ -236,8 +283,10 @@ if (process.argv[2] === '--serve') {
       flush()
     }
 
+    if (benchOnly) process.exit(0)
     await start(0)
     const token = await login(admin)
+    const soakTokens = r73 ? [token, ...await Promise.all(actors.slice(1).map(login))] : [token]
     const sourceFile = evidence.files.find(file => file.mime === 'image/png')
     const orderId = evidence.orderId
     const first = await request('/api/jv/orders/' + orderId, token)
@@ -252,19 +301,34 @@ if (process.argv[2] === '--serve') {
     })
     assert.equal(commercialSeed.status, 201)
     const commercialPath = '/api/jv/orders/' + commercialSeed.payload.id
-    const soakSeconds = Number(process.env.R72_SOAK_SECONDS ?? 120)
-    assert.ok(Number.isInteger(soakSeconds) && soakSeconds >= 30 && soakSeconds <= 900)
+    const soakSeconds = Number(r73 ? process.env.R73_SOAK_SECONDS ?? 1800 : process.env.R72_SOAK_SECONDS ?? 120)
+    assert.ok(Number.isInteger(soakSeconds) && soakSeconds >= 30 && soakSeconds <= (r73 ? 3600 : 900))
     let saved = first.payload
     result.soakOperations = { iterations: 0, revisionsWritten: 0, filesWritten: 0, proposalsCreated: 0 }
+    const startedSoak = performance.now()
+    soakMetrics = { status: {}, errors: {}, durations: [], preview: [], readRetries: 0 }
+    const summarize = (values) => values.length ? Object.fromEntries([.50, .95, .99].map(value =>
+      ['p' + Math.round(value * 100), percentile(values, value)])) : null
+    const record = () => {
+      const elapsedSeconds = (performance.now() - startedSoak) / 1000
+      const count = Object.values(soakMetrics.status).reduce((a, b) => a + b, 0)
+      result.soakSummary = { elapsedSeconds, count, rps: count / elapsedSeconds, users: soakTokens.length,
+        status: soakMetrics.status, errors: soakMetrics.errors, readRetries: soakMetrics.readRetries,
+        latency: summarize(soakMetrics.durations),
+        previewLatency: summarize(soakMetrics.preview) }
+      flush()
+    }
     for (let second = 0; second < soakSeconds; second++) {
       const started = performance.now()
-      const preview = await request(previewPath, token, cases[second % 3])
+      const activityToken = soakTokens[second % soakTokens.length]
+      const caseId = (r73 ? [0, 1, 2, 4] : [0, 1, 2])[second % (r73 ? 4 : 3)]
+      const preview = await request(previewPath, activityToken, cases[caseId])
       assert.equal(preview.status, 200)
-      assert.deepEqual(stable(preview.payload), reference[second % 3].output)
+      assert.deepEqual(stable(preview.payload), reference[caseId].output)
       const operations = [
-        request('/api/jv/orders/' + orderId + '/revisions', token),
-        request('/api/jv/orders/results/' + preview.payload.traceHandle + '/trace', token),
-        request('/api' + sourceFile.url, token),
+        request('/api/jv/orders/' + orderId + '/revisions', activityToken),
+        request('/api/jv/orders/results/' + preview.payload.traceHandle + '/trace', activityToken),
+        request('/api' + sourceFile.url, activityToken),
       ]
       if (second % 10 === 0) {
         const written = await request(orderPath, token, { version: saved.version,
@@ -275,6 +339,16 @@ if (process.argv[2] === '--serve') {
         operations.push(request('/api/jv/deals/' + evidence.commercialDealId + '/invoice-drafts/' + evidence.invoiceId, token))
       }
       for (const response of await Promise.all(operations)) assert.equal(response.status, 200)
+      if (r73 && second % 30 === 0) {
+        const [contact, crm, issued, anonymous, conflict] = await Promise.all([
+          request('/api/contacts/' + deal.payload.contactId, activityToken),
+          request('/api/deals/' + deal.payload.id, activityToken),
+          request('/api/jv/proposal-issuance/' + evidence.proposalId, token),
+          request('/api' + sourceFile.url),
+          request(orderPath, token, { version: saved.version + 100, draft: saved.draft }, 'PUT'),
+        ])
+        assert.deepEqual([contact.status, crm.status, issued.status, anonymous.status, conflict.status], [200, 200, 200, 401, 409])
+      }
       if (second % 30 === 0) {
         const form = new FormData()
         const bytes = 32 * 1024
@@ -287,6 +361,14 @@ if (process.argv[2] === '--serve') {
         result.soakOperations.filesWritten++
       }
       if (second % 60 === 0) {
+        if (r73) {
+          const burst = await Promise.all([
+            ...Array.from({ length: 8 }, (_, lane) => request(previewPath, soakTokens[lane % soakTokens.length], complete)),
+            request('/api/contacts/' + deal.payload.contactId, token), request('/api/deals/' + deal.payload.id, token),
+          ])
+          assert.ok(burst.every(response => response.status === 200))
+          for (const response of burst.slice(0, 8)) assert.deepEqual(stable(response.payload), reference[0].output)
+        }
         const snapshot = await request(commercialPath + '/calculation-snapshots', token, { version: commercialSeed.payload.version })
         assert.equal(snapshot.status, 201, snapshot.payload.error?.code)
         const proposal = await request(commercialPath + '/proposal-drafts', token, { snapshotId: snapshot.payload.id })
@@ -295,10 +377,22 @@ if (process.argv[2] === '--serve') {
         result.soakOperations.proposalsCreated++
       }
       result.soakOperations.iterations++
-      if (second % 10 === 0) result.soak.push({ second, previewMs: preview.ms, ...await measure() })
+      if (second % (r73 ? 30 : 10) === 0) {
+        result.soak.push({ second, previewMs: preview.ms, ...await measure(), ...(!r73 ? { database: databaseSample() } : {}) })
+        record()
+      }
       await sleep(Math.max(0, 1000 - (performance.now() - started)))
     }
     assert.ok(result.soakOperations.revisionsWritten > 0)
+    if (r73) {
+      const preGc = await measure()
+      const postGc = await measure(true)
+      result.quiescent = { preGc, postGc }
+      assert.equal(postGc.active, 0)
+      assert.equal(postGc.activeFiles, 0)
+    }
+    record()
+    soakMetrics = undefined
     const pending = Array.from({ length: 8 }, () => request(previewPath, token, complete).then(response => response.status, error => error.name))
     await sleep(20)
     await stop(true)
@@ -315,7 +409,13 @@ if (process.argv[2] === '--serve') {
     result.failure.reopenVersion = saved.version
     result.failure.oldVersionConflict = 409
     result.failure.soakSeconds = soakSeconds
-    result.databaseAfter = databaseSample()
+    result.databaseAfter = r73 ? (await measure()).database : databaseSample()
     flush()
-  } finally { await stop() }
+  } finally {
+    if (soakMetrics) {
+      result.interruptedSoak = { status: soakMetrics.status, errors: soakMetrics.errors, readRetries: soakMetrics.readRetries }
+      flush()
+    }
+    await stop()
+  }
 }

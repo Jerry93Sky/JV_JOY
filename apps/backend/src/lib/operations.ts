@@ -14,14 +14,21 @@ export function registerOperations(app: FastifyInstance, probeDatabase: () => Pr
     }, 'request completed')
   })
   app.setErrorHandler((error, request, reply) => {
-    const status = error.statusCode ?? 500
-    const code = error.code
-    if (status >= 400 && status < 500) {
+    const status = error instanceof Error && 'statusCode' in error ? error.statusCode : undefined
+    const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined
+    if (error instanceof Error && typeof status === 'number' && status >= 400 && status < 500) {
       return reply.code(status).send({ statusCode: status, error: STATUS_CODES[status], message: error.message, ...(code ? { code } : {}) })
     }
-    const databaseUnavailable = !!code && unavailable.has(code)
+    // Prisma can wrap initialization failures without preserving their prototype.
+    const initializationFailed = error instanceof Error && error.name === 'PrismaClientInitializationError'
+    const databaseCode = initializationFailed && 'errorCode' in error && typeof error.errorCode === 'string'
+      ? error.errorCode : code
+    const databaseUnavailable = initializationFailed || (!!databaseCode && unavailable.has(databaseCode))
     const errorCode = databaseUnavailable ? 'DATABASE_UNAVAILABLE' : 'INTERNAL_ERROR'
-    request.log.error({ errorCode, errorType: error.name }, 'request failed')
+    request.log.error({
+      errorCode, route: request.routeOptions.url, errorType: error instanceof Error ? error.name : 'unknown',
+      ...(databaseCode && /^P\d{4}$/.test(databaseCode) ? { databaseCode } : {}),
+    }, 'request failed')
     return reply.code(databaseUnavailable ? 503 : 500).send({
       error: { code: errorCode, message: databaseUnavailable ? 'База данных временно недоступна' : 'Не удалось обработать запрос', correlationId: request.id },
     })

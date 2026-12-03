@@ -1,18 +1,18 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth, requireRole } from '../lib/auth'
+import { requireBmsManager, requireRole } from '../lib/auth'
 import { Role } from '@bms/shared'
 import { addDays } from '../lib/dateUtils'
 
 export async function receiptRoutes(app: FastifyInstance) {
-  app.get('/', { preHandler: requireAuth }, async () =>
+  app.get('/', { preHandler: requireBmsManager }, async () =>
     prisma.receipt.findMany({
       include: { supplier: true, items: { include: { product: true } } },
       orderBy: { date: 'desc' },
     })
   )
 
-  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireBmsManager }, async (req, reply) => {
     const r = await prisma.receipt.findUnique({
       where: { id: req.params.id },
       include: { supplier: true, items: { include: { product: true } } },
@@ -22,7 +22,7 @@ export async function receiptRoutes(app: FastifyInstance) {
   })
 
   app.post<{ Body: { supplierId: string; date?: string; items: { productId: string; quantity: number; costPrice: number }[] } }>(
-    '/', { preHandler: requireAuth }, async (req, reply) => {
+    '/', { preHandler: requireBmsManager }, async (req, reply) => {
       const { supplierId, date, items } = req.body
       if (!supplierId || !items?.length) return reply.status(400).send({ error: 'Заполните обязательные поля' })
 

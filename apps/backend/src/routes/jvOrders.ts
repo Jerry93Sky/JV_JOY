@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { calculateJvPreview, JvRequestError, serializeJvResult } from '../domain/jv/jvCalculationService'
 import { createResultDto } from '../domain/jv/jvResultDto'
 import { parseProposalTerms, stableJson } from '../domain/jv/jvProposalPayload'
@@ -80,14 +80,24 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
   const output=JSON.parse(JSON.stringify(serializeJvResult(result))) as Prisma.InputJsonValue
   const formatVersion='JV-CALCULATION-SNAPSHOT-1'
   const contentSha256=createHash('sha256').update(stableJson({formatVersion,orderId:order.id,orderVersion:version,input,result:output})).digest('hex')
-  const saved=await prisma.$transaction(async tx=>{
-   await tx.$queryRaw`SELECT id FROM "JvOrder" WHERE id = ${order.id} FOR UPDATE`
-   const current=await tx.jvOrder.findUnique({where:{id:order.id},select:{version:true}})
-   if(current?.version!==version)return null
-   return tx.jvCalculationSnapshot.create({data:{orderId:order.id,orderVersion:Number(version),authorId:(req.user as {id:string}).id,formatVersion,input,result:output,contentSha256}})
-  })
+  const id = randomUUID()
+  const authorId = (req.user as {id:string}).id
+  // Lock the version and store the snapshot in one PostgreSQL statement. The
+  // JSON payload stays outside Prisma's interactive transaction deadline.
+  const [saved] = await prisma.$queryRaw<Array<{createdAt: Date}>>`
+    WITH current_order AS (
+      SELECT id FROM "JvOrder" WHERE id = ${order.id} AND version = ${Number(version)} FOR UPDATE
+    )
+    INSERT INTO "JvCalculationSnapshot"
+      (id, "orderId", "orderVersion", "authorId", "formatVersion", input, result, "contentSha256")
+    SELECT ${id}, id, ${Number(version)}, ${authorId}, ${formatVersion},
+      ${JSON.stringify(input)}::jsonb, ${JSON.stringify(output)}::jsonb, ${contentSha256}
+    FROM current_order
+    RETURNING "createdAt"
+  `
   if(!saved)return reply.status(409).send({error:{code:'VERSION_CONFLICT'}})
-  return reply.status(201).send(saved)
+  return reply.status(201).send({ id, orderId: order.id, orderVersion: version, authorId,
+    createdAt: saved.createdAt, formatVersion, input, result: output, contentSha256 })
  })
  app.get<{Params:{id:string}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
   if(!await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}}))return reply.status(404).send({error:{code:'NOT_FOUND'}})

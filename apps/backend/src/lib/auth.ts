@@ -1,6 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify'
 import type { Role as PrismaRole } from '@prisma/client'
 import type { Role as SharedRole } from '@bms/shared'
+import { BMS_MANAGER_ROLES, BMS_STAFF_ROLES } from '@bms/shared'
 import { quota } from './rateLimits'
 
 type AuthRole = PrismaRole | SharedRole
@@ -26,3 +27,6 @@ export function requireRole(...roles: AuthRole[]) {
     if (!reply.sent && req.user && !roles.includes(req.user.role)) return reply.status(403).send({ error: 'Недостаточно прав' })
   }
 }
+
+export const requireBmsManager = requireRole(...BMS_MANAGER_ROLES)
+export const requireBmsStaff = requireRole(...BMS_STAFF_ROLES)

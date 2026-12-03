@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../lib/prisma'
-import { requireAuth, requireRole } from '../lib/auth'
+import { requireBmsStaff, requireRole } from '../lib/auth'
 import { Role } from '@bms/shared'
 import { evaluateFormula } from '../lib/formulaEngine'
 import { GlassComplexity, ParamKind, ParamType, Prisma } from '@prisma/client'
@@ -8,7 +8,7 @@ import { toPrismaJsonInput } from '../lib/prismaJson'
 
 export async function systemRoutes(app: FastifyInstance) {
   // Список систем
-  app.get<{ Querystring: { includeInactive?: string } }>('/', { preHandler: requireAuth }, async (req) => {
+  app.get<{ Querystring: { includeInactive?: string } }>('/', { preHandler: requireBmsStaff }, async (req) => {
     const includeInactive = req.query.includeInactive === 'true'
     return prisma.glazingSystem.findMany({
       where: includeInactive ? undefined : { isActive: true },
@@ -17,7 +17,7 @@ export async function systemRoutes(app: FastifyInstance) {
     })
   })
 
-  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireAuth }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>('/:id', { preHandler: requireBmsStaff }, async (req, reply) => {
     const s = await prisma.glazingSystem.findUnique({
       where: { id: req.params.id },
       include: { parameters: { include: { limits: true }, orderBy: { name: 'asc' } }, components: { include: { product: true } }, categories: { orderBy: { order: 'asc' } }, glasses: { include: { glassType: true }, orderBy: { order: 'asc' } } },
@@ -126,7 +126,7 @@ export async function systemRoutes(app: FastifyInstance) {
 
   // ── Категории параметров ──────────────────────────────────────────────────
 
-  app.get<{ Params: { id: string } }>('/:id/categories', { preHandler: requireAuth }, async (req) =>
+  app.get<{ Params: { id: string } }>('/:id/categories', { preHandler: requireBmsStaff }, async (req) =>
     prisma.systemParamCategory.findMany({ where: { systemId: req.params.id }, orderBy: { order: 'asc' } })
   )
 
@@ -243,7 +243,7 @@ export async function systemRoutes(app: FastifyInstance) {
   // ── Расчёт ────────────────────────────────────────────────────────────────
 
   app.post<{ Params: { id: string }; Body: { inputs: Record<string, number | string | boolean>; direction?: 'PRIVATE' | 'DEALER'; glassTypeOverrides?: Record<string, string> } }>(
-    '/:id/calculate', { preHandler: requireAuth }, async (req, reply) => {
+    '/:id/calculate', { preHandler: requireBmsStaff }, async (req, reply) => {
       const system = await prisma.glazingSystem.findUnique({
         where: { id: req.params.id },
         include: {
@@ -365,7 +365,7 @@ export async function systemRoutes(app: FastifyInstance) {
 
   // ── Стёкла системы ────────────────────────────────────────────────────────
 
-  app.get<{ Params: { id: string } }>('/:id/glasses', { preHandler: requireAuth }, async (req) =>
+  app.get<{ Params: { id: string } }>('/:id/glasses', { preHandler: requireBmsStaff }, async (req) =>
     prisma.systemGlass.findMany({ where: { systemId: req.params.id }, include: { glassType: true }, orderBy: { order: 'asc' } })
   )
 

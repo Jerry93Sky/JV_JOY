@@ -29,7 +29,7 @@ interface SheetData {
   rows: string[][]
 }
 
-async function readExcel(filePath: string): Promise<{ sheets: SheetData[]; sharedStrings: string[] }> {
+export async function readExcel(filePath: string): Promise<{ sheets: SheetData[]; sharedStrings: string[] }> {
   const buffer = fs.readFileSync(filePath)
   const zip = await JSZip.loadAsync(buffer)
 
@@ -661,6 +661,8 @@ async function main() {
   console.log('   т.к. они зависят от конкретной конфигурации объекта.')
 }
 
-main()
-  .catch(e => { console.error('❌ Ошибка:', e); process.exit(1) })
-  .finally(() => prisma.$disconnect())
+if (require.main === module) {
+  main()
+    .catch(e => { console.error('❌ Ошибка:', e); process.exitCode = 1 })
+    .finally(() => prisma.$disconnect())
+}

@@ -1,7 +1,8 @@
 import {readFileSync, writeFileSync} from 'node:fs'
 import {calculateJVOrder} from '../../packages/shared/src/jv/unified-order.ts'
 import {multiplyRational} from '../../packages/shared/src/jv/rational.ts'
-const source=JSON.parse(readFileSync('docs/jv/fixtures/front-slot7-b26-r2-excel.json','utf8')).records
+const [capturePath = 'docs/jv/fixtures/front-slot7-b26-r2-excel.json', reportPath = 'docs/jv/FRONT_SLOT7_B26_R2_PARITY.json'] = process.argv.slice(2)
+const source=JSON.parse(readFileSync(capturePath,'utf8')).records
 const manifest=JSON.parse(readFileSync('docs/jv/fixtures/unified-order-all-seven-inputs.json','utf8'))
 function classify(r,c){
  if(!r||typeof c?.value2!=='number'||!Number.isFinite(c.value2))return 'UNVERIFIED'
@@ -27,5 +28,5 @@ for(const record of source){
  const s36trace=front?.calculation.trace.find(t=>t.ruleId==='JV.FRONT.COMMERCIAL.S36');if(s36trace?.source?.sheet!=='F7'||!s36trace.source.formula.includes('$B$26'))throw Error('F7 trace is missing its true Excel source')
 }
 const counts=Object.fromEntries(['EXACT','NUMERICALLY_EQUIVALENT','DISPLAY_MATCH','MISMATCH','UNVERIFIED'].map(s=>[s,comparisons.filter(c=>c.status===s).length]))
-writeFileSync('docs/jv/FRONT_SLOT7_B26_R2_PARITY.json',JSON.stringify({capture:'fixtures/front-slot7-b26-r2-excel.json',scenarioCount:source.length,comparisonCount:comparisons.length,counts,comparisons},null,2)+'\n')
+writeFileSync(reportPath,JSON.stringify({capture:capturePath === 'docs/jv/fixtures/front-slot7-b26-r2-excel.json' ? 'fixtures/front-slot7-b26-r2-excel.json' : capturePath,scenarioCount:source.length,comparisonCount:comparisons.length,counts,comparisons},null,2)+'\n')
 console.log(JSON.stringify(counts));if(counts.MISMATCH||counts.UNVERIFIED)process.exitCode=1

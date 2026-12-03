@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 import Fastify from 'fastify'
 import { registerPlugins } from '../../src/plugins'
 import { jvOrderPersistenceRoutes } from '../../src/routes/jvOrders'
@@ -15,7 +16,49 @@ test('captures server-only COMPLETE snapshots for saved order version',async()=>
   assert.equal((await app.inject({method:'POST',url:route,headers:owner,payload:{version:1,price:'1'}})).statusCode,400)
   assert.equal((await app.inject({method:'POST',url:route,headers:owner,payload:{version:2}})).statusCode,409)
   const captured=await app.inject({method:'POST',url:route,headers:owner,payload:{version:1}});assert.equal(captured.statusCode,201,captured.body);const snapshot=captured.json();assert.equal(snapshot.orderVersion,1);assert.equal(snapshot.result.status,'COMPLETE');assert.match(snapshot.contentSha256,/^[0-9a-f]{64}$/);assert.deepEqual(snapshot.input,draft)
-  const changed={...draft,positions:[{...draft.positions[0],quantity:'2'}]};assert.equal((await app.inject({method:'PUT',url:`/api/jv/orders/${id}`,headers:owner,payload:{version:1,draft:changed}})).statusCode,200)
+  // Hold a real row lock beyond Prisma's default 5 s interactive deadline.
+  // The snapshot INSERT must either store the matching version or see the
+  // changed version after the lock is released and make no write.
+  async function captureBehindLock(change: boolean) {
+    let locked!: () => void
+    let release!: () => void
+    const ready = new Promise<void>(resolve => { locked = resolve })
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const transaction = prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "JvOrder" WHERE id = ${id} FOR UPDATE`
+      locked()
+      await gate
+      if (change) await tx.jvOrder.update({ where: { id }, data: { version: 2 } })
+    }, { timeout: 20_000 })
+    await Promise.race([ready, transaction])
+    const capture = app.inject({ method:'POST', url:route, headers:owner, payload:{version:1} })
+    try {
+      const deadline = Date.now() + 8_000
+      let blocked = false
+      while (Date.now() < deadline) {
+        const [result] = await prisma.$queryRaw<Array<{ blocked: boolean }>>`
+          SELECT EXISTS (SELECT FROM pg_stat_activity WHERE datname=current_database()
+            AND wait_event_type='Lock' AND query LIKE '%INSERT INTO "JvCalculationSnapshot"%') AS blocked
+        `
+        if (result.blocked) { blocked = true; break }
+        await delay(50)
+      }
+      assert.equal(blocked, true)
+      if (!change) await delay(5_100)
+    } finally { release(); await transaction }
+    return capture
+  }
+  const delayed = await captureBehindLock(false)
+  assert.equal(delayed.statusCode, 201, delayed.body)
+  const delayedBody = delayed.json()
+  assert.equal(delayedBody.orderVersion, 1)
+  assert.deepEqual(delayedBody.result.calculation.totalSalePrice, snapshot.result.calculation.totalSalePrice)
+  const reopened = await app.inject({ url:`${route}/${delayedBody.id}`, headers:owner })
+  assert.equal(reopened.statusCode, 200, reopened.body)
+  assert.deepEqual(reopened.json(), delayedBody)
+  const conflicted = await captureBehindLock(true)
+  assert.equal(conflicted.statusCode, 409, conflicted.body)
+  assert.equal(await prisma.jvCalculationSnapshot.count({ where: { orderId:id } }), 2)
   const old=await app.inject({method:'GET',url:`${route}/${snapshot.id}`,headers:owner});assert.equal(old.statusCode,200);assert.deepEqual(old.json().result,snapshot.result);assert.equal(old.json().orderVersion,1)
   assert.equal((await app.inject({method:'POST',url:route,headers:owner,payload:{version:1}})).statusCode,409)
   await prisma.jvCalculationSnapshot.update({where:{id:snapshot.id},data:{contentSha256:'0'.repeat(64)}})

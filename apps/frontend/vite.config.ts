@@ -11,6 +11,9 @@ export default defineConfig({
       '@bms/shared': path.resolve(__dirname, '../../packages/shared/src/index.ts'),
     },
   },
+  ssr: {
+    resolve: { externalConditions: ['node', 'module-sync'] },
+  },
   server: {
     port: 5173,
     proxy: {

@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { writeFile } from 'node:fs/promises'
 
 const backend = process.env.JV_TEST_BACKEND ?? 'http://127.0.0.1:3318'
 const password = process.env.JV_TEST_PASSWORD
 assert.ok(password, 'Set JV_TEST_PASSWORD for the isolated backend')
-const vite = await createServer({
+const vite = process.env.JV_TEST_DIRECT === '1' ? null : await createServer({
   configFile: 'vite.config.ts',
   server: { host: '127.0.0.1', port: 0, proxy: { '/api': { target: backend } } },
 })
-await vite.listen()
+await vite?.listen()
 let browser
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true })
   const context = await browser.newContext()
   const page = await context.newPage()
-  const base = `http://127.0.0.1:${vite.httpServer.address().port}`
+  const base = vite ? `http://127.0.0.1:${vite.httpServer.address().port}` : backend
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   const button = name => page.getByRole('button', { name, exact: true })
@@ -38,10 +39,16 @@ try {
     assert.equal(response.status(), 201, await response.text())
     return response.json()
   }
-  const testContact = await seed('/contacts', { firstName: 'Проверка', lastName: 'JV', phone: '+7999' + String(Date.now()).slice(-7) })
-  const dealInput = { contactId: testContact.id, assigneeId: owner.id, direction: 'PRIVATE' }
+  const company = await seed('/companies', { name: 'Учебный клиент P6 Альфа', type: 'OOO' })
+  const phoneSuffix = String(Date.now()).slice(-8)
+  const testContact = await seed('/contacts', { firstName: 'Тест', lastName: 'Альфа', phone: '+100' + phoneSuffix, email: `alpha-${phoneSuffix}@example.invalid`, companyIds: [company.id] })
+  const dealInput = { contactId: testContact.id, companyId: company.id, assigneeId: owner.id, direction: 'PRIVATE' }
   const originalDeal = await seed('/deals', dealInput)
-  const laterDeal = await seed('/deals', dealInput)
+  const otherContact = await seed('/contacts', { firstName: 'Тест', lastName: 'Бета', phone: '+101' + phoneSuffix, email: `beta-${phoneSuffix}@example.invalid` })
+  const laterDeal = await seed('/deals', { contactId: otherContact.id, assigneeId: owner.id, direction: 'PRIVATE' })
+  assert.equal(originalDeal.contactId, testContact.id)
+  assert.equal(originalDeal.companyId, company.id)
+  assert.equal(laterDeal.contactId, otherContact.id)
   await page.goto(base + '/jv/orders/new')
   async function chooseDeal(deal) {
     await button('Выбрать сделку').click()
@@ -265,9 +272,98 @@ try {
   await page.getByText(/^Версия 1 ·/).waitFor()
   await button('Шаблоны').click()
   await page.getByText(templateName, { exact: true }).waitFor()
+  let finalVersion = 3
+  if (process.env.JV_TEST_DIRECT === '1') {
+    const orderNumber = proposal.payload.orderNumber
+    async function openSavedOrder(tab, version) {
+      await tab.goto(base + '/jv/orders/new')
+      await tab.getByRole('button', { name: 'Список заказов', exact: true }).click()
+      await tab.getByRole('button', { name: new RegExp(`Заказ №${orderNumber} · версия ${version}`) }).click()
+      await tab.getByRole('status').filter({ hasText: 'Заказ открыт' }).waitFor()
+    }
+
+    const stale = await context.newPage()
+    stale.on('pageerror', error => errors.push(error.message))
+    await openSavedOrder(stale, 3)
+    const widthField = tab => tab.getByLabel('Ширина, мм', { exact: true })
+    await widthField(page).fill('4002')
+    await button('Сохранить заказ').click()
+    await page.getByRole('status').filter({ hasText: 'версия 4' }).waitFor()
+    const conflict = stale.waitForResponse(r => r.request().method() === 'PUT' && r.status() === 409)
+    await widthField(stale).fill('4003')
+    await stale.getByRole('button', { name: 'Сохранить заказ', exact: true }).click()
+    await conflict
+    await stale.getByText('Локальные изменения сохраняются на экране.', { exact: false }).waitFor()
+    assert.equal(await widthField(stale).inputValue(), '4003')
+    let restored = false
+    stale.on('dialog', async dialog => {
+      if (dialog.message().includes('Восстановить их?')) restored = true
+      await dialog.accept()
+    })
+    await stale.reload()
+    await widthField(stale).waitFor()
+    assert.equal(restored, true)
+    assert.equal(await widthField(stale).inputValue(), '4003')
+    await stale.close()
+
+    const saveRoute = /\/api\/jv\/orders\/[^/]+$/
+    await page.route(saveRoute, route => route.request().method() === 'PUT' ? route.fulfill({ status: 500 }) : route.continue())
+    await widthField(page).fill('4004')
+    await button('Сохранить заказ').click()
+    await page.getByText('Ошибка сохранения. Введённые данные остаются на экране.').waitFor()
+    assert.equal(await widthField(page).inputValue(), '4004')
+    await page.unroute(saveRoute)
+    await button('Повторить сохранение').click()
+    await page.getByRole('status').filter({ hasText: 'версия 5' }).waitFor()
+    finalVersion = 5
+
+    const settings = await context.newPage()
+    await settings.goto(base + '/settings')
+    const theme = settings.getByLabel('Тема интерфейса')
+    for (const [width, height] of [[1920,1080], [1440,900], [1024,768], [390,844]]) {
+      await page.setViewportSize({ width, height })
+      for (const preference of ['light', 'dark', 'system']) {
+        await theme.selectOption(preference)
+        const colorScheme = preference === 'light' ? 'light' : 'dark'
+        await page.emulateMedia({ colorScheme })
+        await openSavedOrder(page, finalVersion)
+        await page.getByText('Конструкции (7/7)').waitFor()
+        assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark')
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      }
+    }
+    await settings.close()
+    console.log('PASS production UI with saved order: 4 viewports and 3 themes')
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await button('Новый заказ').click()
+    await button('Шаблоны').click()
+    const savedTemplate = page.locator('div').filter({ has: page.getByText(templateName, { exact: true }) })
+      .filter({ has: page.getByRole('button', { name: 'Применить', exact: true }) }).last()
+    await savedTemplate.getByRole('button', { name: 'Применить', exact: true }).click()
+    assert.equal(await widthField(page).inputValue(), '4001')
+    const fromTemplate = await post('Сохранить заказ', '/jv/orders', 201)
+    assert.equal(fromTemplate.version, 1)
+    assert.equal(fromTemplate.draft.positions.length, 1)
+    await page.getByRole('status').filter({ hasText: 'версия 1' }).waitFor()
+    await button('Новый заказ').click()
+    await chooseDeal(originalDeal)
+    await button('Загрузить проверенный заказ без стекла').click()
+    const completeSample = await post('Рассчитать', '/calculate-preview-v1', 200)
+    assert.equal(completeSample.status, 'COMPLETE')
+    await page.getByRole('status').filter({ hasText: 'версия 1' }).waitFor()
+    console.log('PASS applied saved template to a new order and saved a separate COMPLETE sample')
+  }
+  if (process.env.JV_TEST_RESTART_STATE) {
+    await writeFile(process.env.JV_TEST_RESTART_STATE, JSON.stringify({
+      dealId: laterDeal.id,
+      number: proposal.payload.orderNumber,
+      version: finalVersion,
+    }))
+  }
   assert.deepEqual(errors, [])
   console.log('PASS JV order persistence, proposal approval and issuance, historic deal, invoice edit/reopen/conflict/PDF and PARTIAL')
 } finally {
   await browser?.close()
-  await vite.close()
+  await vite?.close()
 }

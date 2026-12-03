@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
+import { canManageBms } from '@bms/shared'
+import { useAuthStore } from '@/store/authStore'
 import { rowEdit } from '@/lib/row-edit'
 import { Plus, Pencil, Trash2, Percent } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -11,6 +13,7 @@ const COMPANY_TYPE_LABELS: Record<string, string> = {
 }
 
 export default function CompaniesTab({ search, openCompanyId }: { search: string; openCompanyId?: string | null }) {
+  const manager = canManageBms(useAuthStore(state => state.user?.role))
   const { data: companies = [], isLoading } = useCompanies(search || undefined)
   const deleteCompany = useDeleteCompany()
   const [editing, setEditing] = useState<Company | null>(null)
@@ -81,10 +84,10 @@ export default function CompaniesTab({ search, openCompanyId }: { search: string
                 <td className="px-4 py-2">
                   <div className="flex gap-1 justify-end">
                     <Button variant="ghost" size="icon" onClick={e => { e.stopPropagation(); setEditing(c) }}><Pencil size={14} /></Button>
-                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"
+                    {manager && <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label="Удалить компанию"
                       onClick={e => { e.stopPropagation(); if (confirm('Удалить компанию?')) deleteCompany.mutate(c.id) }}>
                       <Trash2 size={14} />
-                    </Button>
+                    </Button>}
                   </div>
                 </td>
               </tr>

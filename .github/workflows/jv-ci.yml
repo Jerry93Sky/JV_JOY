@@ -30,6 +30,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: JV unit and Excel-fixture tests
         run: pnpm test:jv
+      - name: Excel capture binary64 conversion
+        run: node --test tools/jv/excel-binary64.test.mjs
       - name: Compare Front commercial Excel captures
         run: node --experimental-strip-types tools/jv/compare-front-commercial-r1.mjs
       - name: Compare independent F28 and B26 Excel scenarios
@@ -55,7 +57,7 @@ jobs:
       - name: User role escalation protection
         run: pnpm --filter backend exec tsx --test test/jv/userRoleSecurity.test.ts test/jv/r71Security.test.ts test/jv/r72Hardening.test.ts
       - name: Deal system data preservation
-        run: pnpm --filter backend exec tsx --test test/jv/dealSystemSafety.test.ts
+        run: pnpm --filter backend exec tsx --test test/jv/dealSystemSafety.test.ts test/deals/dealStageWorkflow.test.ts test/jv/excelImportReader.test.ts
       - name: JV order UI and HTTP integration
         run: pnpm --filter frontend test:jv-order
       - name: JV order browser end-to-end
@@ -115,6 +117,7 @@ jobs:
       - run: pnpm --filter @bms/shared build
       - run: pnpm --filter backend exec tsx --test test/jv/jvOrdersPostgres.test.ts test/jv/jvOrdersR42Postgres.test.ts test/jv/jvCalculationSnapshotPostgres.test.ts test/jv/jvProposalDraftPostgres.test.ts test/jv/jvProposalIssuancePostgres.test.ts
       - run: pnpm --filter backend exec tsx --test test/jv/r71ConcurrencyPostgres.test.ts
+      - run: pnpm --filter backend exec tsx --test test/jv/r73LegacyAccessPostgres.test.ts
       - name: JV order, proposal and invoice draft workflow in Chrome
         env:
           PORT: '3318'

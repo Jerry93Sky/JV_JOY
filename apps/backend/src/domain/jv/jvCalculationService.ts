@@ -20,7 +20,7 @@ const positionShape = (family: UnifiedFamily) => z.object({
   family: z.literal(family),
   quantity: z.string().min(1).max(MAX_DECIMAL_LENGTH),
   configurationId: z.string().trim().min(1).max(100).optional(),
-  calculation: z.record(z.unknown()),
+  calculation: z.record(z.string(), z.unknown()),
 }).strict()
 
 const previewSchema = z.object({

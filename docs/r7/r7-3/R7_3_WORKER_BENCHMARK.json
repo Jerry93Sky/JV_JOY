@@ -1,0 +1,525 @@
+{
+  "commit": "14bbcea0803ade7a64c5235929b1df10bf23f316",
+  "node": "v24.13.0",
+  "cpu": "AMD Ryzen 5 7500F 6-Core Processor             ",
+  "logicalCpus": 12,
+  "totalRamMiB": 32374,
+  "postgres": "16.15",
+  "bench": [
+    {
+      "workers": 0,
+      "parallel": 1,
+      "requests": 48,
+      "validPerSec": 13.910818739784688,
+      "p50": 73.86969999999928,
+      "p95": 106.60539999999946,
+      "p99": 127.32800000000043,
+      "cpuMs": 2578,
+      "rssMiB": 282.08203125,
+      "heapMiB": 115.0478515625,
+      "gc": {
+        "count": 21,
+        "ms": 58.96969999745488
+      },
+      "eventLoopP95Ms": 94.568447,
+      "pool": null
+    },
+    {
+      "workers": 0,
+      "parallel": 2,
+      "requests": 48,
+      "validPerSec": 12.22644389835085,
+      "p50": 145.6332999999995,
+      "p95": 252.0008999999991,
+      "p99": 259.1985000000004,
+      "cpuMs": 2406,
+      "rssMiB": 323.7421875,
+      "heapMiB": 148.45378875732422,
+      "gc": {
+        "count": 16,
+        "ms": 90.18949999846518
+      },
+      "eventLoopP95Ms": 134.610943,
+      "pool": null
+    },
+    {
+      "workers": 0,
+      "parallel": 4,
+      "requests": 48,
+      "validPerSec": 16.583321303338497,
+      "p50": 196.3921999999984,
+      "p95": 342.0655999999999,
+      "p99": 399.8717000000015,
+      "cpuMs": 2000,
+      "rssMiB": 340.6875,
+      "heapMiB": 106.21096801757812,
+      "gc": {
+        "count": 17,
+        "ms": 53.69680000282824
+      },
+      "eventLoopP95Ms": 164.102143,
+      "pool": null
+    },
+    {
+      "workers": 0,
+      "parallel": 8,
+      "requests": 48,
+      "validPerSec": 14.413381472056388,
+      "p50": 371.08890000000065,
+      "p95": 860.6544999999987,
+      "p99": 908.0091999999986,
+      "cpuMs": 2219,
+      "rssMiB": 339.96875,
+      "heapMiB": 116.53221130371094,
+      "gc": {
+        "count": 16,
+        "ms": 67.24019999802113
+      },
+      "eventLoopP95Ms": 366.477311,
+      "pool": null
+    },
+    {
+      "workers": 2,
+      "parallel": 1,
+      "requests": 48,
+      "validPerSec": 10.005515861308162,
+      "p50": 102.65239999999903,
+      "p95": 144.38420000000042,
+      "p99": 144.45790000000125,
+      "cpuMs": 3188,
+      "rssMiB": 284.6796875,
+      "heapMiB": 90.44051361083984,
+      "gc": {
+        "count": 9,
+        "ms": 65.81030000373721
+      },
+      "eventLoopP95Ms": 36.929535,
+      "pool": {
+        "peakQueue": 0,
+        "dispatched": 53,
+        "waitMs": 3.2988999999984117,
+        "maxWaitMs": 1.994799999999941,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 1,
+        "queue": 0,
+        "workerHeapBytes": 26413000
+      }
+    },
+    {
+      "workers": 2,
+      "parallel": 2,
+      "requests": 48,
+      "validPerSec": 15.110970901965723,
+      "p50": 108.34100000000035,
+      "p95": 186.9961000000003,
+      "p99": 691.4040000000023,
+      "cpuMs": 3702,
+      "rssMiB": 397.9453125,
+      "heapMiB": 87.26972961425781,
+      "gc": {
+        "count": 6,
+        "ms": 47.16499999538064
+      },
+      "eventLoopP95Ms": 34.668543,
+      "pool": {
+        "peakQueue": 0,
+        "dispatched": 101,
+        "waitMs": 4.93459999999277,
+        "maxWaitMs": 1.994799999999941,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 2,
+        "queue": 0,
+        "workerHeapBytes": 52913368
+      }
+    },
+    {
+      "workers": 2,
+      "parallel": 4,
+      "requests": 48,
+      "validPerSec": 18.905216370928496,
+      "p50": 163.3215999999993,
+      "p95": 271.5413000000008,
+      "p99": 312.0206999999973,
+      "cpuMs": 2844,
+      "rssMiB": 410.74609375,
+      "heapMiB": 139.4255599975586,
+      "gc": {
+        "count": 4,
+        "ms": 49.26940000243485
+      },
+      "eventLoopP95Ms": 45.875199,
+      "pool": {
+        "peakQueue": 2,
+        "dispatched": 149,
+        "waitMs": 2280.3291999999924,
+        "maxWaitMs": 155.0627000000004,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 2,
+        "queue": 0,
+        "workerHeapBytes": 57459648
+      }
+    },
+    {
+      "workers": 2,
+      "parallel": 8,
+      "requests": 48,
+      "validPerSec": 24.925985800368927,
+      "p50": 250.80459999999948,
+      "p95": 396.60459999999875,
+      "p99": 399.8580000000002,
+      "cpuMs": 3079,
+      "rssMiB": 442.390625,
+      "heapMiB": 134.56710052490234,
+      "gc": {
+        "count": 5,
+        "ms": 53.09080000035465
+      },
+      "eventLoopP95Ms": 40.665087,
+      "pool": {
+        "peakQueue": 6,
+        "dispatched": 197,
+        "waitMs": 9235.548199999996,
+        "maxWaitMs": 266.10159999999996,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 2,
+        "queue": 0,
+        "workerHeapBytes": 51901568
+      }
+    },
+    {
+      "workers": 4,
+      "parallel": 1,
+      "requests": 48,
+      "validPerSec": 10.911023152100046,
+      "p50": 83.90909999999712,
+      "p95": 125.6255999999994,
+      "p99": 500.3269,
+      "cpuMs": 3188,
+      "rssMiB": 279.85546875,
+      "heapMiB": 77.14920043945312,
+      "gc": {
+        "count": 11,
+        "ms": 46.2422000002116
+      },
+      "eventLoopP95Ms": 34.340863,
+      "pool": {
+        "peakQueue": 0,
+        "dispatched": 53,
+        "waitMs": 3.0638000000026295,
+        "maxWaitMs": 2.1024999999999636,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 1,
+        "queue": 0,
+        "workerHeapBytes": 35755640
+      }
+    },
+    {
+      "workers": 4,
+      "parallel": 2,
+      "requests": 48,
+      "validPerSec": 17.06919251033597,
+      "p50": 90.62649999999849,
+      "p95": 144.5,
+      "p99": 585.6772999999957,
+      "cpuMs": 3640,
+      "rssMiB": 399.69140625,
+      "heapMiB": 137.17417907714844,
+      "gc": {
+        "count": 4,
+        "ms": 40.6670000012964
+      },
+      "eventLoopP95Ms": 35.323903,
+      "pool": {
+        "peakQueue": 0,
+        "dispatched": 101,
+        "waitMs": 5.274599999997008,
+        "maxWaitMs": 2.1024999999999636,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 2,
+        "queue": 0,
+        "workerHeapBytes": 57220832
+      }
+    },
+    {
+      "workers": 4,
+      "parallel": 4,
+      "requests": 48,
+      "validPerSec": 24.308855603901748,
+      "p50": 104.88069999999425,
+      "p95": 217.58800000000338,
+      "p99": 622.3515999999945,
+      "cpuMs": 3984,
+      "rssMiB": 555.8671875,
+      "heapMiB": 138.99484252929688,
+      "gc": {
+        "count": 5,
+        "ms": 48.75579999946058
+      },
+      "eventLoopP95Ms": 35.094527,
+      "pool": {
+        "peakQueue": 0,
+        "dispatched": 149,
+        "waitMs": 7.976400000008653,
+        "maxWaitMs": 2.1024999999999636,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 4,
+        "queue": 0,
+        "workerHeapBytes": 113957632
+      }
+    },
+    {
+      "workers": 4,
+      "parallel": 8,
+      "requests": 48,
+      "validPerSec": 44.118864819345795,
+      "p50": 151.79809999999998,
+      "p95": 242.24619999999413,
+      "p99": 254.10029999999824,
+      "cpuMs": 3125,
+      "rssMiB": 605.6953125,
+      "heapMiB": 180.43254852294922,
+      "gc": {
+        "count": 5,
+        "ms": 37.20160000026226
+      },
+      "eventLoopP95Ms": 38.010879,
+      "pool": {
+        "peakQueue": 4,
+        "dispatched": 197,
+        "waitMs": 1217.521900000007,
+        "maxWaitMs": 121.07799999999952,
+        "refused": 0,
+        "timedOut": 0,
+        "cancelled": 0,
+        "exits": 0,
+        "workers": 4,
+        "queue": 0,
+        "workerHeapBytes": 114615840
+      }
+    }
+  ],
+  "parity": [
+    {
+      "workers": 0,
+      "cases": [
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 2228
+        },
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 2254
+        },
+        {
+          "http": 200,
+          "result": "PARTIAL",
+          "traceSteps": 2228
+        },
+        {
+          "http": 400
+        },
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 523
+        }
+      ]
+    },
+    {
+      "workers": 2,
+      "cases": [
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 2228
+        },
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 2254
+        },
+        {
+          "http": 200,
+          "result": "PARTIAL",
+          "traceSteps": 2228
+        },
+        {
+          "http": 400
+        },
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 523
+        }
+      ]
+    },
+    {
+      "workers": 4,
+      "cases": [
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 2228
+        },
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 2254
+        },
+        {
+          "http": 200,
+          "result": "PARTIAL",
+          "traceSteps": 2228
+        },
+        {
+          "http": 400
+        },
+        {
+          "http": 200,
+          "result": "COMPLETE",
+          "traceSteps": 523
+        }
+      ]
+    }
+  ],
+  "failure": {
+    "refused": 18,
+    "poolAfterAbort": {
+      "peakQueue": 8,
+      "dispatched": 207,
+      "waitMs": 10873.697199999997,
+      "maxWaitMs": 340.8248000000003,
+      "refused": 18,
+      "timedOut": 0,
+      "cancelled": 0,
+      "exits": 0,
+      "workers": 2,
+      "queue": 0,
+      "workerHeapBytes": 64729784
+    },
+    "inProcessTimeout": true
+  },
+  "soak": [
+    {
+      "second": 0,
+      "previewMs": 160.1206999999995,
+      "memory": {
+        "rss": 300675072,
+        "heapTotal": 208715776,
+        "heapUsed": 93113984,
+        "external": 2972428,
+        "arrayBuffers": 28116
+      },
+      "peakRss": 467042304,
+      "cpu": {
+        "user": 2875000,
+        "system": 1343000
+      },
+      "gc": {
+        "count": 19,
+        "ms": 52.90089999884367
+      },
+      "eventLoopP95Ms": 109.838335,
+      "pool": null,
+      "active": 0,
+      "activeFiles": 0,
+      "database": [
+        5,
+        2414,
+        0,
+        449,
+        89085
+      ]
+    },
+    {
+      "second": 30,
+      "previewMs": 109.35420000000158,
+      "memory": {
+        "rss": 217931776,
+        "heapTotal": 182587392,
+        "heapUsed": 38841704,
+        "external": 3165172,
+        "arrayBuffers": 227686
+      },
+      "peakRss": 467042304,
+      "cpu": {
+        "user": 5250000,
+        "system": 1953000
+      },
+      "gc": {
+        "count": 75,
+        "ms": 173.53930001333356
+      },
+      "eventLoopP95Ms": 25.559039,
+      "pool": null,
+      "active": 0,
+      "activeFiles": 0,
+      "database": [
+        5,
+        2764,
+        0,
+        449,
+        92179
+      ]
+    }
+  ],
+  "databaseBefore": [
+    1,
+    1263,
+    0,
+    449,
+    73545
+  ],
+  "soakOperations": {
+    "iterations": 31,
+    "revisionsWritten": 4,
+    "filesWritten": 2,
+    "proposalsCreated": 1
+  },
+  "soakSummary": {
+    "elapsedSeconds": 34.883253,
+    "count": 158,
+    "rps": 4.529394090625664,
+    "users": 4,
+    "status": {
+      "200": 152,
+      "201": 2,
+      "401": 2,
+      "409": 2
+    },
+    "errors": {},
+    "latency": {
+      "p50": 31.097899999993388,
+      "p95": 404.1362999999983,
+      "p99": 690.084400000007
+    },
+    "previewLatency": {
+      "p50": 100.14210000000458,
+      "p95": 499.1215999999986,
+      "p99": 566.8597999999984
+    }
+  }
+}

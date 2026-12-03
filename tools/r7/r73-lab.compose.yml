@@ -1,0 +1,43 @@
+x-postgres: &postgres
+  image: postgres:16-alpine
+  environment:
+    POSTGRES_DB: jv_r73_lab
+    POSTGRES_USER: r73lab
+    POSTGRES_PASSWORD: ${R73_LAB_DATABASE_PASSWORD:?configure the isolated lab}
+  healthcheck:
+    test: ["CMD", "pg_isready", "-U", "r73lab", "-d", "jv_r73_lab"]
+    interval: 2s
+    timeout: 2s
+    retries: 20
+
+services:
+  p6:
+    <<: *postgres
+    container_name: jv-r73-lab-p6
+    labels: {com.jvjoy.environment: r73-lab, com.jvjoy.database-role: p6}
+    ports: ["127.0.0.1:55475:5432"]
+    volumes: [p6:/var/lib/postgresql/data]
+  upgrade:
+    <<: *postgres
+    container_name: jv-r73-lab-upgrade
+    labels: {com.jvjoy.environment: r73-lab, com.jvjoy.database-role: upgrade}
+    ports: ["127.0.0.1:55476:5432"]
+    volumes: [upgrade:/var/lib/postgresql/data]
+  rollback:
+    <<: *postgres
+    container_name: jv-r73-lab-rollback
+    labels: {com.jvjoy.environment: r73-lab, com.jvjoy.database-role: rollback}
+    ports: ["127.0.0.1:55477:5432"]
+    volumes: [rollback:/var/lib/postgresql/data]
+  soak:
+    <<: *postgres
+    container_name: jv-r73-lab-soak
+    labels: {com.jvjoy.environment: r73-lab, com.jvjoy.database-role: soak}
+    ports: ["127.0.0.1:55478:5432"]
+    volumes: [soak:/var/lib/postgresql/data]
+
+volumes:
+  p6:
+  upgrade:
+  rollback:
+  soak:

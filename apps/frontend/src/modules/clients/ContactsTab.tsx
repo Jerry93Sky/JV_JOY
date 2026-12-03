@@ -1,11 +1,14 @@
 import { rowEdit } from '@/lib/row-edit'
 import { useState, useEffect } from 'react'
+import { canManageBms } from '@bms/shared'
+import { useAuthStore } from '@/store/authStore'
 import { Plus, Pencil, Trash2, Phone, Mail, Briefcase } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useContacts, useDeleteContact, type Contact } from '@/api/contacts'
 import ContactDialog from './ContactDialog'
 
 export default function ContactsTab({ search, openContactId }: { search: string; openContactId?: string | null }) {
+  const manager = canManageBms(useAuthStore(state => state.user?.role))
   const { data: contacts = [], isLoading } = useContacts(search || undefined)
   const deleteContact = useDeleteContact()
   const [editing, setEditing] = useState<Contact | null>(null)
@@ -70,10 +73,10 @@ export default function ContactsTab({ search, openContactId }: { search: string;
                 <td className="px-4 py-2">
                   <div className="flex gap-1 justify-end">
                     <Button variant="ghost" size="icon" onClick={() => setEditing(c)}><Pencil size={14} /></Button>
-                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"
+                    {manager && <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label="Удалить контакт"
                       onClick={() => { if (confirm('Удалить контакт?')) deleteContact.mutate(c.id) }}>
                       <Trash2 size={14} />
-                    </Button>
+                    </Button>}
                   </div>
                 </td>
               </tr>
