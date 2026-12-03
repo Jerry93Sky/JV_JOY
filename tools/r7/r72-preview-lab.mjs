@@ -130,8 +130,9 @@ if (process.argv[2] === '--serve') {
   async function request(url, token, body, method = body === undefined ? 'GET' : 'POST', signal = AbortSignal.timeout(15_000)) {
     const begin = performance.now()
     const headers = token ? { authorization: 'Bearer ' + token } : {}
-    if (body !== undefined) headers['content-type'] = 'application/json'
-    const response = await fetch(baseUrl + url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal })
+    const data = body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body)
+    if (typeof data === 'string') headers['content-type'] = 'application/json'
+    const response = await fetch(baseUrl + url, { method, headers, body: data, signal })
     const payload = (response.headers.get('content-type') ?? '').includes('application/json')
       ? await response.json() : (await response.arrayBuffer()).byteLength
     return { status: response.status, payload, ms: performance.now() - begin }
@@ -159,8 +160,9 @@ if (process.argv[2] === '--serve') {
     return steps
   }
   let reference
+  const soakOnly = process.env.R72_SOAK_ONLY === '1'
   try {
-    for (const workers of [0, 2, 4]) {
+    for (const workers of soakOnly ? [0] : [0, 2, 4]) {
       await start(workers)
       const owner = await login(admin)
       if (!workers) {
@@ -191,7 +193,7 @@ if (process.argv[2] === '--serve') {
       if (!workers) reference = observed
       else assert.deepEqual(observed, reference)
       result.parity.push({ workers, cases: observed.map(record => ({ http: record.status, result: record.output.status, traceSteps: record.traces?.flat().length })) })
-      for (const parallel of [1, 2, 4, 8]) {
+      for (const parallel of soakOnly ? [] : [1, 2, 4, 8]) {
         const before = await measure()
         const begin = performance.now()
         const responses = []
@@ -241,9 +243,19 @@ if (process.argv[2] === '--serve') {
     const first = await request('/api/jv/orders/' + orderId, token)
     assert.equal(first.status, 200)
     const orderPath = '/api/jv/orders/' + orderId
+    const deal = await request('/api/deals/' + evidence.deals[0], token)
+    assert.equal(deal.status, 200)
+    assert.ok(deal.payload.contactId)
+    const commercialSeed = await request('/api/jv/orders', token, {
+      profile: complete.profile, uiSchemaVersion: complete.uiSchemaVersion, rulesVersion: complete.rulesVersion,
+      dealId: evidence.deals[0], positions: complete.positions.map(({ calculation, ...position }) => ({ ...position, inputs: calculation })),
+    })
+    assert.equal(commercialSeed.status, 201)
+    const commercialPath = '/api/jv/orders/' + commercialSeed.payload.id
     const soakSeconds = Number(process.env.R72_SOAK_SECONDS ?? 120)
     assert.ok(Number.isInteger(soakSeconds) && soakSeconds >= 30 && soakSeconds <= 900)
     let saved = first.payload
+    result.soakOperations = { iterations: 0, revisionsWritten: 0, filesWritten: 0, proposalsCreated: 0 }
     for (let second = 0; second < soakSeconds; second++) {
       const started = performance.now()
       const preview = await request(previewPath, token, cases[second % 3])
@@ -256,15 +268,37 @@ if (process.argv[2] === '--serve') {
       ]
       if (second % 10 === 0) {
         const written = await request(orderPath, token, { version: saved.version,
-          draft: { ...saved.draft, contactId: second % 20 === 0 ? null : first.payload.contactId } }, 'PUT')
+          draft: { ...saved.draft, contactId: second % 20 === 0 ? null : deal.payload.contactId } }, 'PUT')
         assert.equal(written.status, 200)
+        if (written.payload.version > saved.version) result.soakOperations.revisionsWritten++
         saved = written.payload
         operations.push(request('/api/jv/deals/' + evidence.commercialDealId + '/invoice-drafts/' + evidence.invoiceId, token))
       }
       for (const response of await Promise.all(operations)) assert.equal(response.status, 200)
+      if (second % 30 === 0) {
+        const form = new FormData()
+        const bytes = 32 * 1024
+        form.append('file', new Blob(['a'.repeat(bytes)]), 'r72-lab.txt')
+        const attached = await request('/api/deals/' + evidence.deals[0] + '/upload', token, form)
+        assert.equal(attached.status, 200)
+        const downloaded = await request('/api' + attached.payload.file.url, token)
+        assert.equal(downloaded.status, 200)
+        assert.equal(downloaded.payload, bytes)
+        result.soakOperations.filesWritten++
+      }
+      if (second % 60 === 0) {
+        const snapshot = await request(commercialPath + '/calculation-snapshots', token, { version: commercialSeed.payload.version })
+        assert.equal(snapshot.status, 201, snapshot.payload.error?.code)
+        const proposal = await request(commercialPath + '/proposal-drafts', token, { snapshotId: snapshot.payload.id })
+        assert.equal(proposal.status, 201)
+        assert.deepEqual(proposal.payload.payload.totalSalePrice, snapshot.payload.result.calculation.totalSalePrice)
+        result.soakOperations.proposalsCreated++
+      }
+      result.soakOperations.iterations++
       if (second % 10 === 0) result.soak.push({ second, previewMs: preview.ms, ...await measure() })
       await sleep(Math.max(0, 1000 - (performance.now() - started)))
     }
+    assert.ok(result.soakOperations.revisionsWritten > 0)
     const pending = Array.from({ length: 8 }, () => request(previewPath, token, complete).then(response => response.status, error => error.name))
     await sleep(20)
     await stop(true)
