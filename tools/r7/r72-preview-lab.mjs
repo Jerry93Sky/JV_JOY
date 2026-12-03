@@ -152,7 +152,8 @@ if (process.argv[2] === '--serve') {
     return (await reply)[0]
   }
   let soakMetrics
-  async function request(url, token, body, method = body === undefined ? 'GET' : 'POST', signal = AbortSignal.timeout(15_000)) {
+  async function request(url, token, body, method = body === undefined ? 'GET' : 'POST',
+    signal = AbortSignal.timeout(15_000), retryRead = true) {
     const begin = performance.now()
     const headers = token ? { authorization: 'Bearer ' + token } : {}
     const data = body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body)
@@ -166,6 +167,14 @@ if (process.argv[2] === '--serve') {
         soakMetrics.status[response.status] = (soakMetrics.status[response.status] ?? 0) + 1
         if (response.ok) soakMetrics.durations.push(ms)
         if (response.ok && url === previewPath) soakMetrics.preview.push(ms)
+        // Preserve the original HTTP outcome. A single retry of a read can
+        // measure recovery from a disconnected local database without
+        // repeating writes or accepting sustained request failures.
+        if (r73 && method === 'GET' && retryRead && response.status === 503 && payload.error?.code === 'DATABASE_UNAVAILABLE') {
+          soakMetrics.readRetries++
+          await sleep(1000)
+          return request(url, token, body, method, undefined, false)
+        }
       }
       return { status: response.status, payload, ms }
     } catch (error) {
@@ -297,14 +306,15 @@ if (process.argv[2] === '--serve') {
     let saved = first.payload
     result.soakOperations = { iterations: 0, revisionsWritten: 0, filesWritten: 0, proposalsCreated: 0 }
     const startedSoak = performance.now()
-    soakMetrics = { status: {}, errors: {}, durations: [], preview: [] }
+    soakMetrics = { status: {}, errors: {}, durations: [], preview: [], readRetries: 0 }
     const summarize = (values) => values.length ? Object.fromEntries([.50, .95, .99].map(value =>
       ['p' + Math.round(value * 100), percentile(values, value)])) : null
     const record = () => {
       const elapsedSeconds = (performance.now() - startedSoak) / 1000
       const count = Object.values(soakMetrics.status).reduce((a, b) => a + b, 0)
       result.soakSummary = { elapsedSeconds, count, rps: count / elapsedSeconds, users: soakTokens.length,
-        status: soakMetrics.status, errors: soakMetrics.errors, latency: summarize(soakMetrics.durations),
+        status: soakMetrics.status, errors: soakMetrics.errors, readRetries: soakMetrics.readRetries,
+        latency: summarize(soakMetrics.durations),
         previewLatency: summarize(soakMetrics.preview) }
       flush()
     }
@@ -401,5 +411,11 @@ if (process.argv[2] === '--serve') {
     result.failure.soakSeconds = soakSeconds
     result.databaseAfter = r73 ? (await measure()).database : databaseSample()
     flush()
-  } finally { await stop() }
+  } finally {
+    if (soakMetrics) {
+      result.interruptedSoak = { status: soakMetrics.status, errors: soakMetrics.errors, readRetries: soakMetrics.readRetries }
+      flush()
+    }
+    await stop()
+  }
 }
