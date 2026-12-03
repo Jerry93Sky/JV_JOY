@@ -19,7 +19,6 @@ export async function settingsRoutes(app: FastifyInstance) {
   // Услуги
   app.get('/services', { preHandler: requireAuth }, async () => {
     const services = await prisma.service.findMany({ where: { isActive: true }, orderBy: { name: 'asc' } })
-    console.log('Services with formulas:', services.filter(s => s.priceFormula).map(s => `${s.name}: ${s.priceFormula}`))
     return services
   })
   app.post<{ Body: { name: string; price?: number | null; priceFormula?: string | null; unit?: string; affectedByDiscount?: boolean } }>(

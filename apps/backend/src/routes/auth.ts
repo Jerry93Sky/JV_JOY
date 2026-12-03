@@ -3,9 +3,11 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '../lib/prisma'
 
 export async function authRoutes(app: FastifyInstance) {
-  app.post<{ Body: { login: string; password: string } }>('/login', async (req, reply) => {
-    const { login, password } = req.body
-    if (!login || !password) return reply.status(400).send({ error: 'Заполните все поля' })
+  app.post<{ Body: { login: string; password: string } }>('/login', { bodyLimit: 4096 }, async (req, reply) => {
+    const { login, password } = req.body ?? {}
+    if (typeof login !== 'string' || typeof password !== 'string' || !login || !password) {
+      return reply.status(400).send({ error: 'Заполните все поля' })
+    }
 
     const user = await prisma.user.findUnique({ where: { login } })
     if (!user || !user.isActive) return reply.status(401).send({ error: 'Неверный логин или пароль' })

@@ -10,6 +10,9 @@ importers:
 
   apps/backend:
     dependencies:
+      '@babel/parser':
+        specifier: 7.29.2
+        version: 7.29.2
       '@bms/shared':
         specifier: workspace:*
         version: link:../../packages/shared
