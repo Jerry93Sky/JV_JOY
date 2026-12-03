@@ -4,8 +4,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 
 const [action, report] = process.argv.slice(2)
-const port = { seed: 3381, upgrade: 3382, rollback: 3383 }[action]
-assert.ok(port && report, 'Use seed, upgrade or rollback with a local evidence file.')
+const port = { seed: 3381, upgrade: 3382, rollback: 3383, 'formula-pricing': 3382 }[action]
+assert.ok(port && report, 'Use seed, upgrade, rollback or formula-pricing with a local evidence file.')
 const url = 'http://127.0.0.1:' + port
 const lab = JSON.parse(await readFile(new URL('../../r73-lab.env.local', import.meta.url), 'utf8'))
 const chromeRequire = createRequire(new URL('../../apps/frontend/package.json', import.meta.url))
@@ -141,6 +141,39 @@ if (action === 'seed') {
   seed.commercial = await snapshots(seed)
   await writeFile(report, JSON.stringify(seed, null, 2), { flag: 'wx' })
   console.log(JSON.stringify({ operation: 'seed', files: seed.files.length, formulaVectors: seed.bms.length, revisions: seed.commercial.revisionCount }))
+} else if (action === 'formula-pricing') {
+  const seed = JSON.parse(await readFile(report, 'utf8'))
+  async function priceFormulas(port) {
+    const base = 'http://127.0.0.1:' + port
+    async function send(path, method, data, status, token) {
+      const response = await fetch(base + '/api' + path, { method, signal: AbortSignal.timeout(25_000),
+        headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+        body: JSON.stringify(data) })
+      assert.equal(response.status, status, port + ' ' + path)
+      return response.json()
+    }
+    const { user, token } = await send('/auth/login', 'POST', { login: 'admin', password: lab.ADMIN_INITIAL_PASSWORD }, 200)
+    const system = await send('/systems', 'POST', { name: 'Synthetic pricing ' + randomUUID() }, 201, token)
+    await send('/systems/' + system.id, 'PATCH', {
+      glassFormula: 'round(width / 7, 2)', installFormula: 'width * 2',
+    }, 200, token)
+    const service = await send('/settings/services', 'POST', {
+      name: 'Synthetic pricing ' + randomUUID(), priceFormula: 'round(width * 0.125, 2)',
+    }, 201, token)
+    const deal = await send('/deals', 'POST', { contactId: seed.contact, assigneeId: user.id,
+      direction: 'PRIVATE', includeInstall: true, glassSupply: 'OURS' }, 201, token)
+    await send('/deals/' + deal.id + '/systems', 'POST', {
+      systemId: system.id, systemName: system.name, inputParams: { width: 1201 }, calcParams: {},
+    }, 201, token)
+    const { unitPrice } = await send('/deals/' + deal.id + '/services', 'POST', { serviceId: service.id }, 201, token)
+    const { calcInstallPrice, calcGlassPrice } = await send('/deals/' + deal.id + '/recalc-extras', 'POST', {}, 200, token)
+    return { service: Number(unitPrice), install: calcInstallPrice, glass: calcGlassPrice }
+  }
+  // Only the two restored rehearsal targets receive these extra synthetic rows.
+  const results = await Promise.all([priceFormulas(3383), priceFormulas(3382)])
+  assert.deepEqual(results[0], results[1])
+  assert.deepEqual(results[1], { service: 150.13, install: 2402, glass: 171.57 * 1.3 })
+  console.log(JSON.stringify({ operation: action, exactMatches: 3, values: results[1] }))
 } else {
   const seed = JSON.parse(await readFile(report, 'utf8'))
   assert.deepEqual(await snapshots(seed), seed.commercial)

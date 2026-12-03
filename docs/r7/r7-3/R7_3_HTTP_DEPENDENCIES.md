@@ -15,7 +15,9 @@
 
 [Миграция Fastify 5](https://fastify.dev/docs/latest/Guides/Migration-Guide-V5/) · [Advisory multipart](https://github.com/advisories/GHSA-x8mw-p69m-v3mx) · [Advisory роутера Fastify](https://github.com/advisories/GHSA-c96f-x56v-gq3h) · [Advisory React Router](https://github.com/advisories/GHSA-x8j4-g9rr-8j87) · [Advisory Zod](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
 
-## Повторный аудит
+## Аудит этапа 1
+
+Актуальные результаты после обновления импортёра и CSS-цепочки приведены в [аудите этапа 2](R7_3_DEPENDENCY_AUDIT.md).
 
 | Уровень | R7.2 | R7.3 |
 |---|---:|---:|

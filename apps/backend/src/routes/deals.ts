@@ -351,12 +351,10 @@ export async function dealRoutes(app: FastifyInstance) {
     '/:id/services', { preHandler: requireOpenDealAccess }, async (req, reply) => {
       const { serviceId, quantity } = req.body
       let { unitPrice } = req.body
-      console.log('POST /services body:', JSON.stringify(req.body))
 
       // Если цена не передана — пробуем вычислить по формуле услуги
       if (unitPrice === undefined || unitPrice === null) {
         const service = await prisma.service.findUnique({ where: { id: serviceId } })
-        console.log('Service:', service?.name, 'price:', service?.price, 'formula:', service?.priceFormula)
         if (service?.priceFormula) {
           // Вычисляем формулу для каждой системы отдельно и суммируем
           const deal = await prisma.deal.findUnique({
@@ -381,7 +379,6 @@ export async function dealRoutes(app: FastifyInstance) {
               total += Number(evaluateFormula(service.priceFormula, context)) || 0
             } catch { /* игнорируем */ }
           }
-          console.log('Formula total across systems:', total)
           unitPrice = total
         } else {
           unitPrice = service?.price ? Number(service.price) : 0
