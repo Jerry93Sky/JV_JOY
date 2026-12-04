@@ -155,6 +155,7 @@ export function createResultDto(raw: any) {
     ...pick(raw, ['correlationId', 'orderId', 'profile', 'engineVersion', 'status']),
     versions: {
       ...pick(raw.versions, ['rules', 'provider', 'workbook', 'workbookSha256']),
+      ...(raw.versions.priceCatalog ? { priceCatalog: pick(raw.versions.priceCatalog, ['version', 'sha256']) } : {}),
       familyPriceSnapshots: pick(raw.versions.familyPriceSnapshots, [
         'LINE',
         'ZIGZAG',

@@ -11,6 +11,7 @@ export interface LinePriceRecord {
   readonly value: string
   readonly sourceCell: string
   readonly sourceFormula?: string
+  readonly managedSource?: { readonly version: string; readonly contentSha256: string; readonly origin: string; readonly sourceCell?: string; readonly sourceSha256?: string }
 }
 export interface LinePriceSnapshot {
   readonly profile: PriceProfile
@@ -55,7 +56,7 @@ export interface LineCostPosition {
   readonly unit: string
   readonly unitPrice: ExactRational
   readonly amount: ExactRational
-  readonly sourcePrice: { readonly workbook: string; readonly cell: string; readonly formula?: string }
+  readonly sourcePrice: { readonly workbook: string; readonly cell: string; readonly formula?: string; readonly managed?: LinePriceRecord['managedSource'] }
   readonly traceStepId: string
 }
 export interface LineMaterialCostResult {
@@ -132,7 +133,7 @@ export function calculateLineMaterialCost(input: { readonly bom: LineMaterialBom
     const unitPrice = rule.divisor ? divideRational(rationalFromDecimal(record.value), rationalFromDecimal(snapshot.settings[rule.divisor]!)) : rationalFromDecimal(record.value)
     const amount = graph.values[stepBySku.get(line.sku)!] as ExactRational
     subtotal = addRational(subtotal, amount)
-    return Object.freeze({ sku: line.sku, sourceCell: line.sourceCell, quantity: line.quantity.value, unit: line.unit, unitPrice, amount, sourcePrice: Object.freeze({ workbook: snapshot.workbook, cell: record.sourceCell, ...(record.sourceFormula ? { formula: record.sourceFormula } : {}) }), traceStepId: stepBySku.get(line.sku)! })
+    return Object.freeze({ sku: line.sku, sourceCell: line.sourceCell, quantity: line.quantity.value, unit: line.unit, unitPrice, amount, sourcePrice: Object.freeze({ workbook: snapshot.workbook, cell: record.sourceCell, ...(record.sourceFormula ? { formula: record.sourceFormula } : {}), ...(record.managedSource ? { managed: record.managedSource } : {}) }), traceStepId: stepBySku.get(line.sku)! })
   })
   return Object.freeze({ profile: snapshot.profile, currency: snapshot.currency, priceSnapshotVersion: snapshot.version, completeness: bom.status === 'COMPLETE' ? 'COMPLETE_SUPPORTED_BOM' : 'PARTIAL_SUPPORTED_POSITIONS', unsupportedPositions: Object.freeze(bom.unsupported.map((line) => Object.freeze({ sku: line.sku, sourceCell: line.quantitySourceCell, reason: line.status }))), positions: Object.freeze(positions), supportedSubtotal: subtotal, trace: graph.trace, parity: 'EXCEL_PARITY_UNVERIFIED' })
 }

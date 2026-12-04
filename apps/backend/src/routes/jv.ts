@@ -1,17 +1,26 @@
 import { FastifyInstance } from 'fastify'
-import { Role } from '@bms/shared'
+import { Role, type PriceProfile } from '@bms/shared'
 import { requireRole } from '../lib/auth'
 import { createResultDto, JvTraceStore } from '../domain/jv/jvResultDto'
-import { calculateJvPreview, getJvUiFormConfig, JvRequestError, serializeJvResult, type JvPreviewResult } from '../domain/jv/jvCalculationService'
+import { calculateJvPreview, getJvPriceProviderVersion, getJvUiFormConfig, JvRequestError, serializeJvResult, type JvPreviewResult } from '../domain/jv/jvCalculationService'
+import { resolveManagedPrice } from '../domain/jv/jvPriceCatalogStore'
+import { PriceError, versionToken } from '../domain/jv/jvManagedPrices'
 
 const MAX_PREVIEW_BODY_BYTES = 256 * 1024
 
 export interface JvRouteOptions {
   executePreview?: (body: unknown, signal: AbortSignal) => Promise<JvPreviewResult>
+  useManagedPrices?: boolean
 }
 
-export async function jvRoutes(app: FastifyInstance, { executePreview }: JvRouteOptions = {}) {
+export async function jvRoutes(app: FastifyInstance, { executePreview, useManagedPrices = false }: JvRouteOptions = {}) {
   const traces = new JvTraceStore()
+  function resolve(body: unknown) {
+    const request = body as { profile?: PriceProfile; priceSnapshotVersion?: unknown } | null
+    if (!useManagedPrices || request?.profile !== 'COMPLETATION' && request?.profile !== 'RETAIL'
+      || request.priceSnapshotVersion !== undefined && typeof request.priceSnapshotVersion !== 'string') return undefined
+    return resolveManagedPrice(request.profile, request.priceSnapshotVersion, true)
+  }
   app.get<{ Params: { handle: string }; Querystring: { position?: string; query?: string; offset?: string; limit?: string } }>(
     '/orders/results/:handle/trace', { preHandler: requireRole(Role.OWNER, Role.ADMIN) }, async (request, reply) => {
       const { position = '', query = '', offset = '0', limit = '100' } = request.query
@@ -26,8 +35,16 @@ export async function jvRoutes(app: FastifyInstance, { executePreview }: JvRoute
   )
   app.get<{ Querystring: { profile?: string } }>(
     '/orders/form-config', { preHandler: requireRole(Role.OWNER, Role.ADMIN) }, async (request, reply) => {
-      try { return getJvUiFormConfig(request.query.profile) }
+      try {
+        const config = getJvUiFormConfig(request.query.profile)
+        if (!useManagedPrices) return config
+        const basePriceSnapshotVersion = getJvPriceProviderVersion(config.profile)
+        const managed = await resolveManagedPrice(config.profile, undefined, true)
+        reply.header('Cache-Control', 'no-store')
+        return { ...config, basePriceSnapshotVersion, priceSnapshotVersion: managed ? versionToken(managed.id) : basePriceSnapshotVersion }
+      }
       catch (error) {
+        if (error instanceof PriceError) return reply.code(error.status).send({ error: { code: error.code, message: error.message } })
         if (error instanceof JvRequestError) return reply.status(error.statusCode).send({ error: { code: error.code, message: error.message, issues: error.issues, correlationId: request.id } })
         request.log.error({ correlationId: request.id }, 'JV form configuration failed')
         return reply.status(500).send({ error: { code: 'JV_CONFIG_FAILED', message: 'Form configuration could not be loaded', correlationId: request.id } })
@@ -42,7 +59,8 @@ export async function jvRoutes(app: FastifyInstance, { executePreview }: JvRoute
         const owner = (request.user as {id?: unknown}).id
         if (typeof owner !== 'string' || !owner) return reply.status(401).send({error:{code:'INVALID_IDENTITY',message:'Identity required'}})
         const run = async () => {
-          if (!executePreview) return calculateJvPreview(request.body)
+          const price = await resolve(request.body)
+          if (!executePreview || price) return calculateJvPreview(request.body, price)
           const abort = new AbortController()
           const disconnect = () => abort.abort()
           reply.raw.once('close', disconnect)
@@ -56,6 +74,7 @@ export async function jvRoutes(app: FastifyInstance, { executePreview }: JvRoute
         return reply.status(200).send({...dto,traceHandle})
       } catch (error) {
         if (reply.raw.destroyed) return
+        if (error instanceof PriceError) return reply.code(error.status).send({ error: { code: error.code, message: error.message } })
         if (error instanceof JvRequestError && error.statusCode === 503) reply.header('Retry-After', '2')
         if (error instanceof JvRequestError) return reply.status(error.statusCode).send({error:{code:error.code,message:error.message,issues:error.issues,correlationId:request.id}})
         request.log.error({correlationId:request.id,errorType:error instanceof Error ? error.name : 'unknown'},'JV preview calculation failed')
@@ -68,9 +87,10 @@ export async function jvRoutes(app: FastifyInstance, { executePreview }: JvRoute
     { preHandler: requireRole(Role.OWNER, Role.ADMIN), bodyLimit: MAX_PREVIEW_BODY_BYTES },
     async (request, reply) => {
       try {
-        const result = calculateJvPreview(request.body)
+        const result = calculateJvPreview(request.body, await resolve(request.body))
         return reply.status(200).send(serializeJvResult(result))
       } catch (error) {
+        if (error instanceof PriceError) return reply.code(error.status).send({ error: { code: error.code, message: error.message } })
         if (error instanceof JvRequestError) {
           return reply.status(error.statusCode).send({
             error: { code: error.code, message: error.message, issues: error.issues, correlationId: request.id },

@@ -44,6 +44,8 @@ export interface JvUiConfig {
   schemaVersion: string
   rulesVersion: string
   profile: PriceProfile
+  basePriceSnapshotVersion?: string
+  priceSnapshotVersion?: string
   families: Record<UnifiedFamily, Record<string, JvUiValue>>
   fieldMetadata: Record<UnifiedFamily, JvUiField[]>
   verifiedGlassOffExample?: readonly { family: UnifiedFamily; slot: number; quantity: string; calculation: Record<string, JvUiValue> }[]
@@ -54,6 +56,7 @@ export interface JvUiPreviewRequest {
   profile: PriceProfile
   rulesVersion: string
   uiSchemaVersion: string
+  priceSnapshotVersion?: string
   positions: readonly { id: string; slot: number; family: UnifiedFamily; quantity: string; calculation: Record<string, JvUiValue>; configurationId?: string }[]
 }
 
@@ -65,7 +68,7 @@ export interface JvPreviewResponse {
   orderId: string
   profile: PriceProfile
   engineVersion: string
-  versions: { rules: string; provider: string; workbook: string; workbookSha256: string; familyPriceSnapshots: Record<string, string> }
+  versions: { rules: string; provider: string; workbook: string; workbookSha256: string; familyPriceSnapshots: Record<string, string>; priceCatalog?: { version: string; sha256: string } }
   status: 'COMPLETE' | 'PARTIAL'
   schemaVersion: 'JV-RESULT-1'
   traceHandle: string | null

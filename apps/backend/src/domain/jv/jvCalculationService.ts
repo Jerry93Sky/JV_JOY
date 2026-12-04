@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
+import type { LinePriceSnapshot } from '@bms/shared'
+import { withManagedLinePrices, versionToken, type ManagedPrice } from './jvManagedPrices'
 import { calculateJVOrder, EngineError, type PriceProfile, type UnifiedFamily, type UnifiedOrderResult, type UnifiedPositionInput } from '@bms/shared'
 import completionJson from './catalogs/completation-pr13e.json'
 import retailJson from './catalogs/retail-pr13e.json'
@@ -64,6 +66,7 @@ export interface JvPreviewVersions {
   readonly workbookSha256: string
   readonly familyPriceSnapshots: Readonly<Record<string, string>>
   readonly configurationProfiles?: readonly string[]
+  readonly priceCatalog?: { readonly version: string; readonly sha256: string }
 }
 
 export interface JvPreviewResult {
@@ -102,7 +105,7 @@ export function getJvUiFormConfig(profile: unknown) {
   return {
     schemaVersion: JV_UI_SCHEMA_VERSION,
     rulesVersion: catalog.engineRuleVersion,
-    profile,
+    profile: profile as PriceProfile,
     ...(profile==='COMPLETATION' && catalog.workbookSha256===glassOffVerified.sourceSha256 ? { verifiedGlassOffExample: glassOffVerified.records[0]?.positions } : {}),
     families: Object.fromEntries(FAMILIES.map(family => [family, getUiDefaults(family, uiTemplate(catalog,family,JV_UI_SCHEMA_VERSION))])),
     fieldMetadata: Object.fromEntries(FAMILIES.map(family => [family, getUiMetadata(family, uiTemplate(catalog,family,JV_UI_SCHEMA_VERSION))])),
@@ -133,14 +136,20 @@ function isVerifiedGlassOffScenario(request:PreviewRequest,catalog:CatalogSnapsh
  return glassOffVerified.records.some(r=>canonicalGlassOffPositions(r.positions)===key)
 }
 
-export function calculateJvPreview(input: unknown): JvPreviewResult {
+export function getBaselineLinePrices(profile: PriceProfile): LinePriceSnapshot {
+  return catalogs[profile].families.LINE.sources.priceSnapshot as LinePriceSnapshot
+}
+
+export function calculateJvPreview(input: unknown, managed?: ManagedPrice): JvPreviewResult {
   const parsed = previewSchema.safeParse(input)
   if (!parsed.success) throw new JvRequestError(400, 'INVALID_REQUEST', 'JV calculation request is invalid', parsed.error.issues.map((issue) => `${issue.path.join('.') || 'request'}: ${issue.message}`).slice(0, 20))
   const request = parsed.data as PreviewRequest
   const catalog = catalogs[request.profile]
+  const linePrice = managed && request.positions.some(p => p.family === 'LINE')
+    ? withManagedLinePrices(getBaselineLinePrices(request.profile), managed) : undefined
   if (request.uiSchemaVersion && request.uiSchemaVersion !== JV_UI_SCHEMA_VERSION && request.uiSchemaVersion !== JV_UI_PREVIOUS_SCHEMA_VERSION && request.uiSchemaVersion !== JV_UI_LEGACY_SCHEMA_VERSION) throw new JvRequestError(409, 'UI_SCHEMA_VERSION_MISMATCH', 'Requested JV input schema is unavailable')
   if (request.rulesVersion !== catalog.engineRuleVersion) throw new JvRequestError(409, 'RULE_VERSION_MISMATCH', 'Requested JV rule version is unavailable')
-  if (request.priceSnapshotVersion && request.priceSnapshotVersion !== catalog.providerId) throw new JvRequestError(409, 'PRICE_PROFILE_MISMATCH', 'Requested price snapshot does not match the selected profile')
+  if (request.priceSnapshotVersion && request.priceSnapshotVersion !== (managed ? versionToken(managed.id) : catalog.providerId)) throw new JvRequestError(409, 'PRICE_PROFILE_MISMATCH', 'Requested price snapshot does not match the selected profile')
 
   const doorPositions=request.positions.filter(p=>p.configurationId!==undefined)
   if(doorPositions.some(p=>p.configurationId!==FRONT_DOOR_ID||p.family!=='FRONT')||doorPositions.length>1)throw new JvRequestError(422,'UNSUPPORTED_FRONT_PROFILE','Unknown or incompatible Front configuration')
@@ -187,6 +196,7 @@ export function calculateJvPreview(input: unknown): JvPreviewResult {
     const modePaths: Record<UnifiedFamily, string> = { LINE: 'input.commercialModeIndex', ZIGZAG: 'position.commercial.F28', SLIDER_L3: 'controls.mainSurchargeSelector', SLIDER_L5: 'controls.mainSurchargeSelector', SLIDER_X3: 'controls.mainSurchargeSelector', SLIDER_X5: 'controls.mainSurchargeSelector', FRONT: 'commercial.mainSurchargeSelector' }
     transportModes.add(userInputs[modePaths[position.family]])
     attachSources(position.family, calculation, familyCatalog.sources)
+    if (position.family === 'LINE' && linePrice) calculation.priceSnapshot = linePrice
     bindServerContext(position.family, calculation, position.id, position.quantity, catalog)
     return { id: position.id, slot: position.slot, family: position.family, quantity: position.quantity, calculation } as UnifiedPositionInput
   })
@@ -216,12 +226,13 @@ export function calculateJvPreview(input: unknown): JvPreviewResult {
     throw error
   }
   const familyPriceSnapshots = Object.fromEntries(request.positions.map((position) => [position.family, sourceVersion(catalog.families[position.family].sources)]))
+  if (linePrice) familyPriceSnapshots.LINE = linePrice.version
   return Object.freeze({
     correlationId,
     orderId,
     profile: request.profile,
     engineVersion: 'JV-UNIFIED-ORDER-1',
-    versions: Object.freeze({ rules: catalog.engineRuleVersion, provider: catalog.providerId, workbook: catalog.workbook, workbookSha256: catalog.workbookSha256, familyPriceSnapshots: Object.freeze(familyPriceSnapshots), ...(doorPositions.length?{configurationProfiles:[FRONT_DOOR_ID]}:{}) }),
+    versions: Object.freeze({ rules: catalog.engineRuleVersion, provider: catalog.providerId, workbook: catalog.workbook, workbookSha256: catalog.workbookSha256, familyPriceSnapshots: Object.freeze(familyPriceSnapshots), ...(managed && linePrice ? { priceCatalog: { version: linePrice.version, sha256: managed.contentSha256 } } : {}), ...(doorPositions.length?{configurationProfiles:[FRONT_DOOR_ID]}:{}) }),
     status: calculation.status,
     calculation,
   })

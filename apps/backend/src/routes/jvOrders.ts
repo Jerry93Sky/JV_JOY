@@ -7,13 +7,16 @@ import { Prisma } from '@prisma/client'
 import { Role } from '@bms/shared'
 import { prisma } from '../lib/prisma'
 import { requireRole } from '../lib/auth'
+import { resolveManagedPrice } from '../domain/jv/jvPriceCatalogStore'
+import { PriceError, versionToken } from '../domain/jv/jvManagedPrices'
 
 const families = new Set(['LINE','ZIGZAG','SLIDER_L3','SLIDER_L5','SLIDER_X3','SLIDER_X5','FRONT'])
-type Draft = { profile: 'COMPLETATION'|'RETAIL'; uiSchemaVersion: string; rulesVersion: string; positions: Array<{id:string;family:string;slot:number;quantity:string;inputs:Record<string,string|number|boolean>;configurationId?:string}>; contactId?:string|null; dealId?:string|null }
+type Draft = { profile: 'COMPLETATION'|'RETAIL'; uiSchemaVersion: string; rulesVersion: string; priceSnapshotVersion?: string; positions: Array<{id:string;family:string;slot:number;quantity:string;inputs:Record<string,string|number|boolean>;configurationId?:string}>; contactId?:string|null; dealId?:string|null }
 function validate(body: unknown): Draft | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null
   const d = body as Record<string, unknown>
   if (!['COMPLETATION','RETAIL'].includes(String(d.profile)) || typeof d.uiSchemaVersion !== 'string' || !d.uiSchemaVersion || d.uiSchemaVersion.length>100 || typeof d.rulesVersion !== 'string' || !d.rulesVersion || d.rulesVersion.length>100 || !Array.isArray(d.positions) || d.positions.length>7) return null
+  if (d.priceSnapshotVersion !== undefined && (typeof d.priceSnapshotVersion !== 'string' || !d.priceSnapshotVersion || d.priceSnapshotVersion.length > 120)) return null
   if ([d.contactId,d.dealId].some(v=>v!=null && (typeof v!=='string'||!v||v.length>100))) return null
   const ids=new Set<string>(),slots=new Set<number>()
   for(const raw of d.positions) {
@@ -24,7 +27,7 @@ function validate(body: unknown): Draft | null {
     const inputs=Object.entries(p.inputs as Record<string,unknown>);if(inputs.length>200 || inputs.some(([k,v])=>!k||k.length>150||!['string','number','boolean'].includes(typeof v)||(typeof v==='string'&&v.length>1000)||(typeof v==='number'&&!Number.isFinite(v))))return null
     ids.add(p.id);slots.add(Number(p.slot))
   }
-  return { profile:d.profile as Draft['profile'],uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,positions:(d.positions as Draft['positions']).map(p=>({id:p.id,family:p.family,slot:p.slot,quantity:p.quantity,inputs:p.inputs,...(p.configurationId?{configurationId:p.configurationId}:{})})),...(d.contactId?{contactId:d.contactId as string}:{}),...(d.dealId?{dealId:d.dealId as string}:{}) }
+  return { profile:d.profile as Draft['profile'],uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,...(typeof d.priceSnapshotVersion === 'string' ? {priceSnapshotVersion:d.priceSnapshotVersion} : {}),positions:(d.positions as Draft['positions']).map(p=>({id:p.id,family:p.family,slot:p.slot,quantity:p.quantity,inputs:p.inputs,...(p.configurationId?{configurationId:p.configurationId}:{})})),...(d.contactId?{contactId:d.contactId as string}:{}),...(d.dealId?{dealId:d.dealId as string}:{}) }
 }
 type ProposalReviewEvent = Prisma.JvProposalReviewEventGetPayload<{}>
 function proposalReview(events: ProposalReviewEvent[]) {
@@ -39,12 +42,20 @@ const reviewTransitions = {
 
 export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
  const guard=requireRole(Role.OWNER,Role.ADMIN)
+ async function pinPrice(d: Draft, latest: boolean) {
+  const price = await resolveManagedPrice(d.profile, d.priceSnapshotVersion, latest)
+  if (price && !d.priceSnapshotVersion) d.priceSnapshotVersion = versionToken(price.id)
+ }
+ function priceFailure(error: unknown, reply: import('fastify').FastifyReply) {
+  if (error instanceof PriceError) return reply.code(error.status).send({error:{code:error.code,message:error.message}})
+  throw error
+ }
  async function links(d:Draft){return (!d.contactId || !!await prisma.contact.findUnique({where:{id:d.contactId},select:{id:true}})) && (!d.dealId || !!await prisma.deal.findUnique({where:{id:d.dealId},select:{id:true}}))}
  app.get('/orders',{preHandler:guard},()=>prisma.jvOrder.findMany({orderBy:{updatedAt:'desc'},take:100,select:{id:true,number:true,profile:true,version:true,createdAt:true,updatedAt:true,authorId:true,status:true}}))
  app.get<{Params:{id:string}}>('/orders/:id',{preHandler:guard},async(req,reply)=>{const order=await prisma.jvOrder.findUnique({where:{id:req.params.id}});return order??reply.status(404).send({error:{code:'NOT_FOUND',message:'Заказ не найден'}})})
  app.get<{Params:{id:string}}>('/orders/:id/revisions',{preHandler:guard},async(req,reply)=>{const exists=await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}});if(!exists)return reply.status(404).send({error:{code:'NOT_FOUND',message:'Заказ не найден'}});return prisma.jvOrderRevision.findMany({where:{orderId:req.params.id},orderBy:{version:'desc'}})})
- app.post<{Body:unknown}>('/orders',{preHandler:guard,bodyLimit:262144},async(req,reply)=>{const d=validate(req.body);if(!d)return reply.status(400).send({error:{code:'INVALID_DRAFT',message:'Некорректный черновик'}});if(!await links(d))return reply.status(400).send({error:{code:'INVALID_LINK',message:'Клиент или сделка не найдены'}});const authorId=(req.user as {id:string}).id;const rawKey=req.headers['idempotency-key'];if(rawKey!==undefined && (typeof rawKey!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(rawKey)))return reply.status(400).send({error:{code:'INVALID_KEY'}});const creationKey=rawKey as string|undefined;const snapshot=d as unknown as Prisma.InputJsonValue;try{const order=await prisma.jvOrder.create({data:{authorId,creationKey,profile:d.profile,uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,contactId:d.contactId,dealId:d.dealId,draft:snapshot,revisions:{create:{version:1,authorId,snapshot}}}});return reply.status(201).send(order)}catch(e){if(creationKey && e instanceof Prisma.PrismaClientKnownRequestError && e.code==='P2002'){const existing=await prisma.jvOrder.findUnique({where:{authorId_creationKey:{authorId,creationKey}}});if(existing)return reply.status(200).send(existing)}throw e}})
- app.put<{Params:{id:string};Body:unknown}>('/orders/:id',{preHandler:guard,bodyLimit:262144},async(req,reply)=>{const body=req.body as {version?:unknown;draft?:unknown}|null;const d=validate(body?.draft);if(!d||!Number.isSafeInteger(body?.version)||Number(body?.version)<1)return reply.status(400).send({error:{code:'INVALID_DRAFT',message:'Некорректный черновик или версия'}});if(!await links(d))return reply.status(400).send({error:{code:'INVALID_LINK',message:'Клиент или сделка не найдены'}});const authorId=(req.user as {id:string}).id;const snapshot=d as unknown as Prisma.InputJsonValue;const version=Number(body!.version);const updated=await prisma.$transaction(async tx=>{await tx.$queryRaw`SELECT id FROM "JvOrder" WHERE id = ${req.params.id} FOR UPDATE`;const existing=await tx.jvOrder.findUnique({where:{id:req.params.id}});if(existing?.version===version && stableJson(existing.draft)===stableJson(snapshot))return existing;const changed=await tx.jvOrder.updateMany({where:{id:req.params.id,version},data:{version:{increment:1},profile:d.profile,uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,contactId:d.contactId??null,dealId:d.dealId??null,draft:snapshot}});if(!changed.count)return null;await tx.jvOrderRevision.create({data:{orderId:req.params.id,version:version+1,authorId,snapshot}});return tx.jvOrder.findUnique({where:{id:req.params.id}})});if(!updated){const exists=await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}});return reply.status(exists?409:404).send({error:{code:exists?'VERSION_CONFLICT':'NOT_FOUND',message:exists?'Заказ изменён в другой вкладке':'Заказ не найден'}})}return updated})
+ app.post<{Body:unknown}>('/orders',{preHandler:guard,bodyLimit:262144},async(req,reply)=>{const d=validate(req.body);if(!d)return reply.status(400).send({error:{code:'INVALID_DRAFT',message:'Некорректный черновик'}});if(!await links(d))return reply.status(400).send({error:{code:'INVALID_LINK',message:'Клиент или сделка не найдены'}});const authorId=(req.user as {id:string}).id;const rawKey=req.headers['idempotency-key'];if(rawKey!==undefined && (typeof rawKey!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(rawKey)))return reply.status(400).send({error:{code:'INVALID_KEY'}});const creationKey=rawKey as string|undefined;try { await pinPrice(d, true) } catch (error) { return priceFailure(error, reply) };const snapshot=d as unknown as Prisma.InputJsonValue;try{const order=await prisma.jvOrder.create({data:{authorId,creationKey,profile:d.profile,uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,contactId:d.contactId,dealId:d.dealId,draft:snapshot,revisions:{create:{version:1,authorId,snapshot}}}});return reply.status(201).send(order)}catch(e){if(creationKey && e instanceof Prisma.PrismaClientKnownRequestError && e.code==='P2002'){const existing=await prisma.jvOrder.findUnique({where:{authorId_creationKey:{authorId,creationKey}}});if(existing)return reply.status(200).send(existing)}throw e}})
+ app.put<{Params:{id:string};Body:unknown}>('/orders/:id',{preHandler:guard,bodyLimit:262144},async(req,reply)=>{const body=req.body as {version?:unknown;draft?:unknown}|null;const d=validate(body?.draft);if(!d||!Number.isSafeInteger(body?.version)||Number(body?.version)<1)return reply.status(400).send({error:{code:'INVALID_DRAFT',message:'Некорректный черновик или версия'}});if(!await links(d))return reply.status(400).send({error:{code:'INVALID_LINK',message:'Клиент или сделка не найдены'}});const authorId=(req.user as {id:string}).id;const version=Number(body!.version);try { await pinPrice(d, false) } catch (error) { return priceFailure(error, reply) };const updated=await prisma.$transaction(async tx=>{await tx.$queryRaw`SELECT id FROM "JvOrder" WHERE id = ${req.params.id} FOR UPDATE`;const existing=await tx.jvOrder.findUnique({where:{id:req.params.id}});const pinned=existing?.profile===d.profile ? validate(existing.draft)?.priceSnapshotVersion : undefined;const snapshot={...d,...(!d.priceSnapshotVersion&&pinned?{priceSnapshotVersion:pinned}:{})} as unknown as Prisma.InputJsonValue;if(existing?.version===version && stableJson(existing.draft)===stableJson(snapshot))return existing;const changed=await tx.jvOrder.updateMany({where:{id:req.params.id,version},data:{version:{increment:1},profile:d.profile,uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,contactId:d.contactId??null,dealId:d.dealId??null,draft:snapshot}});if(!changed.count)return null;await tx.jvOrderRevision.create({data:{orderId:req.params.id,version:version+1,authorId,snapshot}});return tx.jvOrder.findUnique({where:{id:req.params.id}})});if(!updated){const exists=await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}});return reply.status(exists?409:404).send({error:{code:exists?'VERSION_CONFLICT':'NOT_FOUND',message:exists?'Заказ изменён в другой вкладке':'Заказ не найден'}})}return updated})
  app.post<{Params:{id:string;version:string};Body:{version:number}}>('/orders/:id/revisions/:version/restore',{preHandler:guard},async(req,reply)=>{
   const currentVersion=Number(req.body?.version),targetVersion=Number(req.params.version)
   if(!Number.isSafeInteger(currentVersion)||currentVersion<1||!Number.isSafeInteger(targetVersion)||targetVersion<1)return reply.status(400).send({error:{code:'INVALID_VERSION'}})
@@ -73,7 +84,9 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
   if(order.version!==version)return reply.status(409).send({error:{code:'VERSION_CONFLICT'}})
   const draft=validate(order.draft);if(!draft)return reply.status(422).send({error:{code:'INVALID_DRAFT'}})
   let result:ReturnType<typeof calculateJvPreview>
-  try {result=calculateJvPreview({orderId:order.id,profile:draft.profile,uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion,positions:draft.positions.map(p=>({id:p.id,slot:p.slot,family:p.family,quantity:p.quantity,calculation:p.inputs,...(p.configurationId?{configurationId:p.configurationId}:{})}))})}
+  let price: Awaited<ReturnType<typeof resolveManagedPrice>>
+  try { price = await resolveManagedPrice(draft.profile, draft.priceSnapshotVersion, false) } catch (error) { return priceFailure(error, reply) }
+  try {result=calculateJvPreview({orderId:order.id,profile:draft.profile,uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion,priceSnapshotVersion:draft.priceSnapshotVersion,positions:draft.positions.map(p=>({id:p.id,slot:p.slot,family:p.family,quantity:p.quantity,calculation:p.inputs,...(p.configurationId?{configurationId:p.configurationId}:{})}))}, price)}
   catch(e){if(e instanceof JvRequestError)return reply.status(e.statusCode).send({error:{code:e.code,message:e.message,issues:e.issues}});throw e}
   if(result.status!=='COMPLETE'||result.calculation.status!=='COMPLETE'||!result.calculation.totalSalePrice)return reply.status(422).send({error:{code:'PARTIAL_CALCULATION',message:'Неполный расчёт нельзя зафиксировать'}})
   const input=JSON.parse(JSON.stringify(draft)) as Prisma.InputJsonValue
@@ -89,15 +102,16 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
       SELECT id FROM "JvOrder" WHERE id = ${order.id} AND version = ${Number(version)} FOR UPDATE
     )
     INSERT INTO "JvCalculationSnapshot"
-      (id, "orderId", "orderVersion", "authorId", "formatVersion", input, result, "contentSha256")
+      (id, "orderId", "orderVersion", "authorId", "formatVersion", input, result, "contentSha256", "priceCatalogVersionId")
     SELECT ${id}, id, ${Number(version)}, ${authorId}, ${formatVersion},
-      ${JSON.stringify(input)}::jsonb, ${JSON.stringify(output)}::jsonb, ${contentSha256}
+      ${JSON.stringify(input)}::jsonb, ${JSON.stringify(output)}::jsonb, ${contentSha256}, ${result.versions.priceCatalog && price ? price.id : null}
     FROM current_order
     RETURNING "createdAt"
   `
   if(!saved)return reply.status(409).send({error:{code:'VERSION_CONFLICT'}})
   return reply.status(201).send({ id, orderId: order.id, orderVersion: version, authorId,
-    createdAt: saved.createdAt, formatVersion, input, result: output, contentSha256 })
+    createdAt: saved.createdAt, formatVersion, input, result: output, contentSha256,
+    ...(result.versions.priceCatalog && price ? { priceCatalogVersionId: price.id } : {}) })
  })
  app.get<{Params:{id:string}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
   if(!await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}}))return reply.status(404).send({error:{code:'NOT_FOUND'}})
@@ -108,7 +122,8 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
   if(!snapshot)return reply.status(404).send({error:{code:'NOT_FOUND'}})
   const digest=createHash('sha256').update(stableJson({formatVersion:snapshot.formatVersion,orderId:snapshot.orderId,orderVersion:snapshot.orderVersion,input:snapshot.input,result:snapshot.result})).digest('hex')
   if(digest!==snapshot.contentSha256)return reply.status(409).send({error:{code:'SNAPSHOT_INTEGRITY_FAILED',message:'Содержимое снимка повреждено'}})
-  reply.header('Cache-Control','no-store');return snapshot
+  const { priceCatalogVersionId, ...historical } = snapshot
+  reply.header('Cache-Control','no-store');return priceCatalogVersionId ? snapshot : historical
  })
  // Proposal drafts contain server-derived, frozen values and are not issued documents.
  app.post<{Params:{id:string};Body:{snapshotId?:unknown}}>('/orders/:id/proposal-drafts',{preHandler:guard},async(req,reply)=>{

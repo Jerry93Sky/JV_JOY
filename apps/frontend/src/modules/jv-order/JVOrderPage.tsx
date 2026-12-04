@@ -59,13 +59,15 @@ export default function JVOrderPage() {
   const [tab, setTab] = useState<'list'|'form'|'result'>('list')
   const [profile, setProfile] = useState<Profile>('COMPLETATION')
   const [config, setConfig] = useState<JvUiConfig | null>(null)
+  const [configReload, setConfigReload] = useState(0)
   const [result, setResult] = useState<JvPreviewResponse | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [savedId, setSavedId] = useState<string | null>(null)
   const [savedVersion, setSavedVersion] = useState(0)
   const [orderLinks, setOrderLinks] = useState<OrderLinks>({})
-  const [draftVersions, setDraftVersions] = useState<{uiSchemaVersion:string;rulesVersion:string}|null>(null)
+  const [draftVersions, setDraftVersions] = useState<{uiSchemaVersion:string;rulesVersion:string;priceSnapshotVersion?:string}|null>(null)
+  const selectedPrice = draftVersions?.priceSnapshotVersion ?? (savedId ? config?.basePriceSnapshotVersion : config?.priceSnapshotVersion)
   const [savedKey, setSavedKey] = useState('')
   const [orders, setOrders] = useState<Array<{id:string;number:number;version:number;profile:string}>>([])
   const [revisions, setRevisions] = useState<Array<{version:number;authorId:string;createdAt:string;snapshot:unknown}>>([])
@@ -160,7 +162,7 @@ export default function JVOrderPage() {
       setPositions(old => old.map(p => { const fixed=old.some(x=>x.configurationId); const defaults=p.configurationId?value.frontDoorProfile.defaults:value.families[p.family]; return {...p,inputs:Object.fromEntries(Object.entries(defaults).map(([path,initial])=>[path,(!fixed||transportField(path))&&!(profile==='COMPLETATION'&&p.family==='FRONT'&&path==='commercial.glassEnabled'&&value.schemaVersion==='JV-UI-INPUTS-3')&&typeof p.inputs[path]===typeof initial?p.inputs[path]:initial]))} }))
     }).catch(e => { if (!controller.signal.aborted) setError(axios.isAxiosError(e) && e.response?.status === 403 ? 'Недостаточно прав для расчёта.' : 'Не удалось загрузить параметры форм.') })
     return () => controller.abort()
-  }, [profile, allowed])
+  }, [profile, allowed, configReload])
   useEffect(() => () => { generation.current++; activeRequest.current?.abort() }, [])
 
   // Per-tab recovery protects edits that have not yet been acknowledged by the server.
@@ -170,7 +172,7 @@ export default function JVOrderPage() {
     try {
       const stored=sessionStorage.getItem(key)
       if (stored) {
-        const x=JSON.parse(stored) as {positions:DraftPosition[];profile:Profile;activeId:string;savedId:string|null;savedVersion:number;savedKey:string;versions:{uiSchemaVersion:string;rulesVersion:string}|null;creationKey:string;links:{contactId?:string;dealId?:string}}
+        const x=JSON.parse(stored) as {positions:DraftPosition[];profile:Profile;activeId:string;savedId:string|null;savedVersion:number;savedKey:string;versions:{uiSchemaVersion:string;rulesVersion:string;priceSnapshotVersion?:string}|null;creationKey:string;links:{contactId?:string;dealId?:string}}
         if (Array.isArray(x.positions) && x.positions.length && window.confirm('Найдены неподтверждённые изменения этой вкладки. Восстановить их?')) {
           skipDefaults.current=true;setPositions(x.positions);setProfile(x.profile);setActiveId(x.activeId);setSavedId(x.savedId);setSavedVersion(x.savedVersion);setSavedKey(x.savedKey);setDraftVersions(x.versions);setOrderLinks(x.links??{});creationKey.current=x.creationKey;setTab('form')
         } else sessionStorage.removeItem(key)
@@ -201,33 +203,43 @@ export default function JVOrderPage() {
     if(((dirty && positions.length)||termsDirty) && !window.confirm('Есть несохранённые изменения. Открыть другой заказ?')) return
     try {
       const {data}=await api.get(`/jv/orders/${id}`)
-      const draft=data.draft as {positions:DraftPosition[];profile:Profile;uiSchemaVersion:string;rulesVersion:string;contactId?:string;dealId?:string}
-      setDraftVersions({uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion})
+      const draft=data.draft as {positions:DraftPosition[];profile:Profile;uiSchemaVersion:string;rulesVersion:string;priceSnapshotVersion?:string;contactId?:string;dealId?:string}
+      setDraftVersions({uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion,priceSnapshotVersion:draft.priceSnapshotVersion})
       const links = readOrderLinks(draft)
       setOrderLinks(links)
       invalidate();setCaptures([]);setCaptureDetail(null);setProposals([]);setProposalDetail(null); past.current=[];future.current=[];lastEdit.current=null
       skipDefaults.current=draft.profile!==profile
       setPositions(draft.positions);setProfile(draft.profile);setActiveId(draft.positions[0]?.id??'');setTab('list')
-      setSaveFailure(null);setSavedId(data.id);setSavedVersion(data.version);setSavedKey(stableJson({positions:draft.positions,profile:draft.profile,versions:{uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion},...links}));setSaveMessage('Заказ открыт. Для получения цены выполните расчёт заново.')
+      setSaveFailure(null);setSavedId(data.id);setSavedVersion(data.version);setSavedKey(stableJson({positions:draft.positions,profile:draft.profile,versions:{uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion,priceSnapshotVersion:draft.priceSnapshotVersion},...links}));setSaveMessage('Заказ открыт. Для получения цены выполните расчёт заново.')
       setRevisions((await api.get(`/jv/orders/${id}/revisions`)).data);redrawHistory(n=>n+1)
     } catch { setError('Не удалось открыть заказ.') }
   }
   async function saveOrder() {
     if (!config || saveLock.current || !positions.length || (!dirty && savedId)) return
     saveLock.current=true;setSaving(true);setSaveMessage('');setError('')
-    const snapshot={profile,uiSchemaVersion:draftVersions?.uiSchemaVersion??config.schemaVersion,rulesVersion:draftVersions?.rulesVersion??config.rulesVersion,positions:structuredClone(positions),...orderLinks}
-    const versions={uiSchemaVersion:snapshot.uiSchemaVersion,rulesVersion:snapshot.rulesVersion}
+    const pin = draftVersions?.priceSnapshotVersion ?? (!savedId ? selectedPrice : undefined)
+    const snapshot={profile,uiSchemaVersion:draftVersions?.uiSchemaVersion??config.schemaVersion,rulesVersion:draftVersions?.rulesVersion??config.rulesVersion,...(pin ? {priceSnapshotVersion:pin} : {}),positions:structuredClone(positions),...orderLinks}
     try {
       const {data}=savedId?await api.put(`/jv/orders/${savedId}`,{version:savedVersion,draft:snapshot}):await api.post('/jv/orders',snapshot,{headers:{'Idempotency-Key':creationKey.current}})
       const persisted=data.draft as typeof snapshot
-      const persistedVersions={uiSchemaVersion:persisted.uiSchemaVersion,rulesVersion:persisted.rulesVersion}
+      const persistedVersions={uiSchemaVersion:persisted.uiSchemaVersion,rulesVersion:persisted.rulesVersion,priceSnapshotVersion:persisted.priceSnapshotVersion}
       const persistedKey=stableJson({positions:persisted.positions,profile:persisted.profile,versions:persistedVersions,...readOrderLinks(persisted)})
-      setSaveFailure(null);setSavedId(data.id);setSavedVersion(data.version);setDraftVersions(versions);setSavedKey(persistedKey);setSaveMessage(`Заказ №${data.number} сохранён, версия ${data.version}.`);await refreshOrders()
+      setSaveFailure(null);setSavedId(data.id);setSavedVersion(data.version);setDraftVersions(persistedVersions);setSavedKey(persistedKey);setSaveMessage(`Заказ №${data.number} сохранён, версия ${data.version}.`);await refreshOrders()
       setRevisions((await api.get(`/jv/orders/${data.id}/revisions`)).data)
     } catch(e) { const conflict=axios.isAxiosError(e)&&e.response?.status===409;setSaveFailure(conflict?'conflict':'network');setError(conflict?'Заказ изменён в другой вкладке. Локальные изменения остаются на экране.':'Ошибка сохранения. Введённые данные остаются на экране.') }
     finally {saveLock.current=false;setSaving(false)}
   }
-  function newOrder() { if(saveLock.current||savingTerms){setError('Дождитесь завершения сохранения.');return} if(((dirty && positions.length)||termsDirty) && !window.confirm('Есть несохранённые изменения. Создать новый заказ?')) return; invalidate();past.current=[];future.current=[];lastEdit.current=null;setPositions([]);setActiveId('');setSavedId(null);setSavedVersion(0);creationKey.current=crypto.randomUUID();setSaveFailure(null);setDraftVersions(null);setOrderLinks({});setSavedKey('');setRevisions([]);setCaptures([]);setCaptureDetail(null);setProposals([]);setProposalDetail(null);setSaveMessage('');setTab('list');redrawHistory(n=>n+1) }
+  function newOrder() {
+    if (saveLock.current || savingTerms) { setError('Дождитесь завершения сохранения.'); return }
+    if (((dirty && positions.length) || termsDirty) && !window.confirm('Есть несохранённые изменения. Создать новый заказ?')) return
+    invalidate()
+    past.current=[];future.current=[];lastEdit.current=null
+    setPositions([]);setActiveId('');setSavedId(null);setSavedVersion(0);creationKey.current=crypto.randomUUID()
+    setSaveFailure(null);setDraftVersions(null);setOrderLinks({});setSavedKey('');setRevisions([])
+    setCaptures([]);setCaptureDetail(null);setProposals([]);setProposalDetail(null);setSaveMessage('');setTab('list')
+    if (config?.priceSnapshotVersion) { setConfig(null);setConfigReload(n=>n+1) }
+    redrawHistory(n=>n+1)
+  }
 
   async function loadCaptures() { if(!savedId)return;try{setCaptures((await api.get(`/jv/orders/${savedId}/calculation-snapshots`)).data)}catch{setError('Не удалось загрузить снимки расчётов.')} }
   async function captureCalculation() {
@@ -259,7 +271,7 @@ export default function JVOrderPage() {
     if(!savedId||saveLock.current)return
     if(!window.confirm(`Восстановить версию ${version}? Текущие несохранённые изменения будут потеряны, а восстановление создаст новую версию.`))return
     saveLock.current=true;setSaving(true);setRestoring(true)
-    try { const {data}=await api.post(`/jv/orders/${savedId}/revisions/${version}/restore`,{version:savedVersion});const d=data.draft;invalidate();past.current=[];future.current=[];lastEdit.current=null;skipDefaults.current=d.profile!==profile;const links=readOrderLinks(d);setOrderLinks(links);setPositions(d.positions);setProfile(d.profile);setActiveId(d.positions[0]?.id??'');setDraftVersions({uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion});setSavedVersion(data.version);setSavedKey(stableJson({positions:d.positions,profile:d.profile,versions:{uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion},...links}));setSaveFailure(null);setSaveMessage('Версия восстановлена. Выполните расчёт заново.');setRevisions((await api.get(`/jv/orders/${savedId}/revisions`)).data) }
+    try { const {data}=await api.post(`/jv/orders/${savedId}/revisions/${version}/restore`,{version:savedVersion});const d=data.draft;invalidate();past.current=[];future.current=[];lastEdit.current=null;skipDefaults.current=d.profile!==profile;const links=readOrderLinks(d);setOrderLinks(links);setPositions(d.positions);setProfile(d.profile);setActiveId(d.positions[0]?.id??'');setDraftVersions({uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,priceSnapshotVersion:d.priceSnapshotVersion});setSavedVersion(data.version);setSavedKey(stableJson({positions:d.positions,profile:d.profile,versions:{uiSchemaVersion:d.uiSchemaVersion,rulesVersion:d.rulesVersion,priceSnapshotVersion:d.priceSnapshotVersion},...links}));setSaveFailure(null);setSaveMessage('Версия восстановлена. Выполните расчёт заново.');setRevisions((await api.get(`/jv/orders/${savedId}/revisions`)).data) }
     catch(e){setSaveFailure(axios.isAxiosError(e)&&e.response?.status===409?'conflict':'network');setError('Не удалось восстановить версию; проверьте конфликт изменений.')}
     finally{saveLock.current=false;setSaving(false);setRestoring(false)}
   }
@@ -317,7 +329,7 @@ export default function JVOrderPage() {
     }
     invalidate(); const requestGeneration = generation.current, controller = new AbortController(); activeRequest.current = controller; setLoading(true)
     try {
-      const response = await calculateJvPreview({ profile, ...versions, positions: positions.map(p => ({ id: p.id, family: p.family, slot: p.slot, quantity: p.quantity, calculation: p.inputs, ...(p.configurationId?{configurationId:p.configurationId}:{}) })) }, controller.signal)
+      const response = await calculateJvPreview({ profile, ...versions, ...(selectedPrice ? { priceSnapshotVersion: selectedPrice } : {}), positions: positions.map(p => ({ id: p.id, family: p.family, slot: p.slot, quantity: p.quantity, calculation: p.inputs, ...(p.configurationId?{configurationId:p.configurationId}:{}) })) }, controller.signal)
       if (generation.current === requestGeneration && !controller.signal.aborted) setResult(response)
     } catch (e) {
       if (generation.current !== requestGeneration || controller.signal.aborted) return
@@ -341,9 +353,15 @@ export default function JVOrderPage() {
     {saveMessage && <p role="status">{saveMessage}</p>}
     {saveFailure && <div className="rounded border p-3"><p>Локальные изменения сохраняются на экране. При открытии серверной версии они будут потеряны.</p>{saveFailure==='conflict' && savedId && <><Button variant="outline" onClick={()=>void openOrder(savedId)}>Открыть серверную версию</Button><Button variant="outline" onClick={()=>{if(!window.confirm('Сохранить изменения как отдельный новый заказ?'))return;setSavedId(null);setSavedVersion(0);creationKey.current=crypto.randomUUID();setSaveFailure(null)}}>Сохранить отдельно</Button></>}{saveFailure==='network' && <Button variant="outline" onClick={()=>setSaveFailure(null)}>Повторить сохранение</Button>}</div>}
     {draftVersions && <p>Версии заказа: UI {draftVersions.uiSchemaVersion}, правила {draftVersions.rulesVersion}.{config && (draftVersions.uiSchemaVersion!==config.schemaVersion || draftVersions.rulesVersion!==config.rulesVersion) && ' Возможна несовместимость с текущими правилами; проверьте входные данные.'}</p>}
-    {draftVersions && config && (draftVersions.uiSchemaVersion!==config.schemaVersion || draftVersions.rulesVersion!==config.rulesVersion) && <Button variant="outline" disabled={saving} onClick={()=>{if(!window.confirm('Применить текущие настройки к заказу? Предыдущая сохранённая версия останется в истории.'))return;remember();invalidate();if(profile==='COMPLETATION')setPositions(old=>old.map(p=>p.family==='FRONT'?{...p,inputs:{...p.inputs,'commercial.glassEnabled':false}}:p));setDraftVersions({uiSchemaVersion:config.schemaVersion,rulesVersion:config.rulesVersion});setSaveMessage('Текущие настройки применены. Выполните новый расчёт.')}}>Применить текущие настройки</Button>}
+    {draftVersions && config && (draftVersions.uiSchemaVersion!==config.schemaVersion || draftVersions.rulesVersion!==config.rulesVersion) && <Button variant="outline" disabled={saving} onClick={()=>{if(!window.confirm('Применить текущие настройки к заказу? Предыдущая сохранённая версия останется в истории.'))return;remember();invalidate();if(profile==='COMPLETATION')setPositions(old=>old.map(p=>p.family==='FRONT'?{...p,inputs:{...p.inputs,'commercial.glassEnabled':false}}:p));setDraftVersions({uiSchemaVersion:config.schemaVersion,rulesVersion:config.rulesVersion,priceSnapshotVersion:draftVersions?.priceSnapshotVersion});setSaveMessage('Текущие настройки применены. Выполните новый расчёт.')}}>Применить текущие настройки</Button>}
     <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>void refreshTemplates()}>Шаблоны</Button><Button variant="outline" disabled={!activeId} onClick={()=>void createTemplate()}>Сохранить конструкцию как шаблон</Button></div>
     {templates.map(t=><div key={t.id} className="flex flex-wrap gap-2"><span>{t.name}</span><Button variant="outline" onClick={()=>applyTemplate(t)}>Применить</Button><Button variant="outline" onClick={async()=>{const name=window.prompt('Новое название',t.name);if(name?.trim()){await api.patch(`/jv/templates/${t.id}`,{name:name.trim()});await refreshTemplates()}}}>Переименовать</Button><Button variant="outline" onClick={async()=>{if(window.confirm('Удалить шаблон?')){await api.delete(`/jv/templates/${t.id}`);await refreshTemplates()}}}>Удалить шаблон</Button></div>)}
+    {selectedPrice && <div className="flex flex-wrap items-center gap-2 text-sm"><span>Прайс Line <code className="break-all">{selectedPrice}</code></span>
+      {config?.priceSnapshotVersion && selectedPrice !== config.priceSnapshotVersion && <Button variant="outline" disabled={saving} onClick={()=>{
+        remember();invalidate();setDraftVersions({uiSchemaVersion:draftVersions?.uiSchemaVersion??config.schemaVersion,
+          rulesVersion:draftVersions?.rulesVersion??config.rulesVersion,priceSnapshotVersion:config.priceSnapshotVersion})
+      }}>Применить активный прайс</Button>}
+    </div>}
     {orders.length>0 && <section className="rounded border p-3"><h2 className="font-semibold">Сохранённые заказы</h2>{orders.map(o=><button key={o.id} className="block text-primary underline" onClick={()=>openOrder(o.id)}>Заказ №{o.number} · версия {o.version} · {o.profile}</button>)}</section>}
     {savedId && <section className="rounded border p-3"><h2 className="font-semibold">Снимки расчёта</h2><p className="text-sm">Сервер рассчитывает сохранённую версию заново. Снимок не является выпущенным коммерческим документом.</p>{draftVersions && config && (draftVersions.uiSchemaVersion!==config.schemaVersion||draftVersions.rulesVersion!==config.rulesVersion) && <p role="status">Для фиксации сначала выполните новый расчёт и сохраните заказ с текущими настройками.</p>}<div className="flex gap-2"><Button variant="outline" disabled={dirty||saving||capturing||!draftVersions||!config||draftVersions.uiSchemaVersion!==config.schemaVersion||draftVersions.rulesVersion!==config.rulesVersion} onClick={()=>void captureCalculation()}>{capturing?'Сохранение…':'Зафиксировать расчёт'}</Button><Button variant="outline" onClick={()=>void loadCaptures()}>Обновить список</Button></div>{captures.map(x=><div key={x.id} className="flex flex-wrap gap-2"><button className="text-left text-primary underline" onClick={async()=>{try{setCaptureDetail((await api.get(`/jv/orders/${savedId}/calculation-snapshots/${x.id}`)).data)}catch{setError('Не удалось открыть снимок.')}}}>Версия заказа {x.orderVersion} · {new Date(x.createdAt).toLocaleString()} · {x.contentSha256.slice(0,12)}</button><Button variant="outline" onClick={()=>void createProposal(x.id)}>Создать черновик КП</Button></div>)}{captureDetail!==null && <details><summary>Данные выбранного снимка</summary><pre className="max-h-96 overflow-auto text-xs">{JSON.stringify(captureDetail,null,2)}</pre></details>}</section>}
     {savedId && <section className="space-y-2 rounded border p-3"><h2 className="font-semibold">Коммерческие предложения</h2><p className="text-sm">Сохранённые версии КП можно передать на внутреннее согласование.</p><Button variant="outline" onClick={()=>void loadProposals()}>Список черновиков КП</Button>{proposals.map(p=><button disabled={savingTerms} key={p.id} className="block text-primary underline" onClick={async()=>{try{(termsDirty&&!window.confirm('Несохранённые условия КП будут потеряны. Продолжить?'))?undefined:selectProposal((await api.get(`/jv/orders/${savedId}/proposal-drafts/${p.id}`)).data)}catch{setError('Не удалось открыть черновик КП.')}}}>Черновик КП №{p.number} · {new Date(p.createdAt).toLocaleString()}</button>)}{proposalDetail && <article className="space-y-2 rounded border bg-background p-4"><h3 className="font-semibold">Черновик коммерческого предложения №{proposalDetail.number}</h3><p>Заказ №{proposalDetail.payload.orderNumber} · версия {proposalDetail.payload.orderVersion} · {proposalDetail.payload.profile==='RETAIL'?'Розница':'Комплектация'}</p><ul>{proposalDetail.payload.positions.map(p=><li key={p.id}>{p.family} · слот {p.slot} · количество {exact(p.quantity)} · стоимость за единицу {displayProposalMoney(p.confirmedUnitAmount)?.text ?? 'нет данных'} ₽{displayProposalMoney(p.confirmedUnitAmount)?.rounded && ' (округлено)'}</li>)}</ul><p className="font-semibold">Итого: {displayProposalMoney(proposalDetail.payload.totalSalePrice)?.text ?? 'нет данных'} ₽{displayProposalMoney(proposalDetail.payload.totalSalePrice)?.rounded && ' (округлено)'}</p><details><summary>Точное значение итога</summary><p>{exact(proposalDetail.payload.totalSalePrice)} ₽</p></details><div className="grid gap-3 md:grid-cols-2">{proposalTermLabels.map(([key,label])=><label className="block text-sm" key={key}><span className="block">{label}</span><textarea aria-label={label} disabled={savingTerms} className="min-h-20 w-full rounded border bg-background p-2" maxLength={2000} value={proposalTerms[key]} onChange={e=>setProposalTerms(old=>({...old,[key]:e.target.value}))}/></label>)}</div><Button variant="outline" disabled={savingTerms||!termsDirty} onClick={()=>void reviseProposal()}>{savingTerms?'Сохранение…':'Сохранить условия новой версией'}</Button><a className={buttonVariants({variant:'outline'})} href={proposalDraftPath(savedId,proposalDetail.id)+'/print'} target="_blank" rel="noopener">Печатная форма сохранённой версии</a><p className="text-sm text-muted-foreground">Предыдущий черновик останется доступен. Все пять полей обязательны для сохранения условий.</p>
@@ -365,7 +383,7 @@ export default function JVOrderPage() {
     {revisions.length>0 && <details className="rounded border p-3"><summary>История версий</summary>{revisions.map(r=><details key={r.version}><summary>Версия {r.version} · {new Date(r.createdAt).toLocaleString()} · {r.authorId}</summary><pre className="overflow-auto text-xs">{JSON.stringify(r.snapshot,null,2)}</pre><Button variant="outline" disabled={saving} onClick={()=>void restoreRevision(r.version)}>Восстановить эту версию</Button></details>)}</details>}
     <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">Начальные значения получены из контрольного сценария выбранного профиля. Проверьте параметры каждой конструкции перед расчётом. Некоторые переключатели пока доступны только в подтверждённом варианте.</p>
     {profile==='COMPLETATION' && config?.schemaVersion==='JV-UI-INPUTS-3' && <p className="rounded border p-3 text-sm">В комплектации стоимость стекла по умолчанию исключена. Общий переключатель Excel также влияет на дополнительные работы Slider; неподтверждённые варианты остаются частичными. Проверенные конфигурации доступны полностью.</p>}
-    <label className="block max-w-xs space-y-1 text-sm">Ценовой профиль<select className={selectClass} value={profile} onChange={e => { remember(); invalidate(); setConfig(null); setProfile(e.target.value as Profile) }}><option value="COMPLETATION">Комплектация</option><option value="RETAIL">Розница</option></select></label>
+    <label className="block max-w-xs space-y-1 text-sm">Ценовой профиль<select className={selectClass} value={profile} onChange={e => { remember(); invalidate(); setConfig(null); setDraftVersions(old => old && ({...old, priceSnapshotVersion:undefined})); setProfile(e.target.value as Profile) }}><option value="COMPLETATION">Комплектация</option><option value="RETAIL">Розница</option></select></label>
     <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-medium">Конструкции ({positions.length}/7)</h2><Button onClick={() => add()} disabled={!config || positions.length >= 7 || positions.some(p=>p.configurationId)}>Добавить конструкцию</Button></div>
     {positions.length===0 && !!config?.verifiedGlassOffExample?.length && <Button variant="outline" onClick={addVerifiedGlassOffExample}>Загрузить проверенный заказ без стекла</Button>}
     {positions.length===0 && config && <Button variant="outline" onClick={addDoorExample}>{config.frontDoorProfile.label}</Button>}

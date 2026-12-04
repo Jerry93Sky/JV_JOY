@@ -11,11 +11,12 @@ const args = process.argv.slice(2)
 const profile = args[0]?.startsWith('--lab=') ? args.shift().slice(6) : 'r72'
 const rehearsalRoles = { 'r73-p6': 'p6', 'r73-upgrade': 'upgrade', 'r73-rollback': 'rollback' }
 const rehearsalRole = rehearsalRoles[profile]
-if (!rehearsalRole && profile !== 'r72') throw new Error('Неизвестный испытательный контур.')
-const lab = rehearsalRole ? 'r73' : 'r72'
-const sourceFiles = rehearsalRole ? path.resolve(root, '../JV_JOY_R73_P6_LAB/apps/backend/uploads') : path.join(root, 'r72-uploads.local')
+const r61 = profile === 'r61'
+if (!rehearsalRole && !r61 && profile !== 'r72') throw new Error('Неизвестный испытательный контур.')
+const lab = r61 ? 'r61' : rehearsalRole ? 'r73' : 'r72'
+const sourceFiles = rehearsalRole ? path.resolve(root, '../JV_JOY_R73_P6_LAB/apps/backend/uploads') : path.join(root, r61 ? 'r61-uploads.local' : 'r72-uploads.local')
 const restoredFiles = path.join(root, rehearsalRole === 'rollback' ? 'r73-rollback-runtime.local/backend/uploads'
-  : rehearsalRole === 'upgrade' ? 'r73-upgrade-uploads.local' : 'r72-restored-uploads.local')
+  : rehearsalRole === 'upgrade' ? 'r73-upgrade-uploads.local' : r61 ? 'r61-restored-uploads.local' : 'r72-restored-uploads.local')
 const pgTool = fileURLToPath(new URL('./postgres-backup.mjs', import.meta.url))
 const [action, directory, confirmation] = args
 const allowedKey = /^(?:(?:deals|companies)\/[a-zA-Z0-9_-]{1,100}\/|receipts\/)[a-zA-Z0-9_-]{1,100}(?:\.[a-zA-Z0-9]{1,16})?$/
@@ -65,12 +66,12 @@ function references(role) {
     throw new Error('Требуется локальный Docker Desktop для Windows.')
   }
   if (rehearsalRole && (role === 'source') !== (rehearsalRole === 'p6')) throw new Error('Роль тестовой БД не соответствует операции.')
-  const container = rehearsalRole ? 'jv-r73-lab-' + rehearsalRole : 'jv-r72-' + role
+  const container = r61 ? `jv-r61-lab-${role === 'source' ? 'postgres' : 'restore'}-1` : rehearsalRole ? 'jv-r73-lab-' + rehearsalRole : 'jv-r72-' + role
   const labels = docker(['inspect', '--format', '{{index .Config.Labels "com.jvjoy.environment"}}|{{index .Config.Labels "com.jvjoy.database-role"}}|{{.State.Health.Status}}|{{range .Mounts}}{{.Name}} {{end}}', container])
-  const expected = rehearsalRole ? `r73-lab|${rehearsalRole}|healthy|jv-r73-lab_${rehearsalRole}` : `r72|${role}|healthy|jv-r72-${role}-data`
+  const expected = r61 ? `r61-lab|${role}|healthy|jv-r61-lab_${role === 'source' ? 'postgres' : 'restore'}` : rehearsalRole ? `r73-lab|${rehearsalRole}|healthy|jv-r73-lab_${rehearsalRole}` : `r72|${role}|healthy|jv-r72-${role}-data`
   if (labels !== expected) throw new Error('Контейнер не принадлежит выбранному испытательному контуру.')
   const result = docker(['exec', '-i', container, 'psql', '-XAtq', '-v', 'ON_ERROR_STOP=1',
-    '-U', rehearsalRole ? 'r73lab' : 'r72test', '-d', rehearsalRole ? 'jv_r73_lab' : 'jv_r72'], `
+    '-U', r61 ? 'r61lab' : rehearsalRole ? 'r73lab' : 'r72test', '-d', r61 ? 'jv_r61_lab' : rehearsalRole ? 'jv_r73_lab' : 'jv_r72'], `
 SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid();
 SELECT coalesce(json_agg(u ORDER BY u),'[]') FROM (
   SELECT url AS u FROM "DealFile"
@@ -123,7 +124,7 @@ function postgres(action, location) {
 }
 
 async function backup(destination) {
-  const port = rehearsalRole ? 3381 : 3375
+  const port = r61 ? 3388 : rehearsalRole ? 3381 : 3375
   await assertOffline(port)
   const links = references('source')
   const files = await inventory(sourceFiles)
@@ -154,7 +155,7 @@ async function backup(destination) {
 
 async function restore(archive) {
   if (confirmation !== `--confirm-new-${lab}-restore`) throw new Error(`Введите --confirm-new-${lab}-restore для пустого тестового стенда.`)
-  await assertOffline(rehearsalRole === 'rollback' ? 3383 : rehearsalRole === 'upgrade' ? 3382 : 3376)
+  await assertOffline(r61 ? 3389 : rehearsalRole === 'rollback' ? 3383 : rehearsalRole === 'upgrade' ? 3382 : 3376)
   await plainDirectory(archive)
   const manifest = JSON.parse(await readFile(path.join(archive, 'manifest.json'), 'utf8'))
   if (manifest.format !== 1 || manifest.integrity !== 'FILE_HASHES_AND_DB_FINGERPRINT_CHECKED'

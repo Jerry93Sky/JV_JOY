@@ -11,10 +11,11 @@ const args = process.argv.slice(2)
 const requested = args[0]?.startsWith('--lab=') ? args.shift().slice(6) : 'r71'
 const rehearsalRoles = { 'r73-p6': 'p6', 'r73-upgrade': 'upgrade', 'r73-rollback': 'rollback' }
 const rehearsalRole = rehearsalRoles[requested]
-if (!rehearsalRole && !['r71', 'r72'].includes(requested)) throw new Error('Неизвестный испытательный контур.')
+const r61 = requested === 'r61'
+if (!rehearsalRole && !['r71', 'r72', 'r61'].includes(requested)) throw new Error('Неизвестный испытательный контур.')
 const lab = rehearsalRole ? 'r73' : requested
-const database = rehearsalRole ? 'jv_r73_lab' : `jv_${lab}`
-const user = rehearsalRole ? 'r73lab' : `${lab}test`
+const database = r61 ? 'jv_r61_lab' : rehearsalRole ? 'jv_r73_lab' : `jv_${lab}`
+const user = r61 ? 'r61lab' : rehearsalRole ? 'r73lab' : `${lab}test`
 const context = 'desktop-linux'
 const migrationFolder = path.join(root, 'apps', 'backend', 'prisma', 'migrations')
 function appVersion() {
@@ -41,9 +42,9 @@ function checkedContainer(role) {
   const endpoint = docker(['context', 'inspect', context, '--format', '{{.Endpoints.docker.Host}}'])
   if (!endpoint?.startsWith('npipe://')) throw new Error('Требуется локальный Docker Desktop для Windows.')
   if (rehearsalRole && (role === 'source') !== (rehearsalRole === 'p6')) throw new Error('Роль тестовой БД не соответствует операции.')
-  const name = rehearsalRole ? `jv-r73-lab-${rehearsalRole}` : `jv-${lab}-${role}`
+  const name = r61 ? `jv-r61-lab-${role === 'source' ? 'postgres' : 'restore'}-1` : rehearsalRole ? `jv-r73-lab-${rehearsalRole}` : `jv-${lab}-${role}`
   const info = docker(['inspect', '--format', '{{index .Config.Labels "com.jvjoy.environment"}}|{{index .Config.Labels "com.jvjoy.database-role"}}|{{.State.Health.Status}}|{{range .Mounts}}{{.Name}} {{end}}', name])
-  const expected = rehearsalRole ? `r73-lab|${rehearsalRole}|healthy|jv-r73-lab_${rehearsalRole}` : `${lab}|${role}|healthy|jv-${lab}-${role}-data`
+  const expected = r61 ? `r61-lab|${role}|healthy|jv-r61-lab_${role === 'source' ? 'postgres' : 'restore'}` : rehearsalRole ? `r73-lab|${rehearsalRole}|healthy|jv-r73-lab_${rehearsalRole}` : `${lab}|${role}|healthy|jv-${lab}-${role}-data`
   if (info !== expected) {
     throw new Error('Контейнер не прошёл проверку имени, меток, тома и состояния readiness.')
   }
@@ -160,7 +161,7 @@ try {
   if (action === 'backup') await backup(path.resolve(directory))
   else if (action === 'restore') await restore(path.resolve(directory), confirmation)
   else {
-    if (!rehearsalRole || rehearsalRole === 'p6') throw new Error('verify разрешён только на восстановленной копии R7.3.')
+    if (!r61 && (!rehearsalRole || rehearsalRole === 'p6')) throw new Error('verify разрешён только на изолированной восстановленной копии.')
     const metadata = JSON.parse(await readFile(path.join(path.resolve(directory), 'manifest.json'), 'utf8'))
     const current = fingerprint(checkedContainer('restore'))
     if (JSON.stringify(metadata.fingerprint) !== JSON.stringify(current)) throw new Error('Строки или последовательности изменились.')

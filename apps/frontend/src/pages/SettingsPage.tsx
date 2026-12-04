@@ -7,8 +7,9 @@ import ProductTypesTab from '@/modules/settings/ProductTypesTab'
 import DiscountThresholdsTab from '@/modules/settings/DiscountThresholdsTab'
 import GeneralSettingsTab from '@/modules/settings/GeneralSettingsTab'
 import GlassTypesTab from '@/modules/settings/GlassTypesTab'
+import JvPriceCatalogTab from '@/modules/settings/JvPriceCatalogTab'
 
-type Tab = 'users' | 'services' | 'productTypes' | 'discounts' | 'general' | 'glass'
+type Tab = 'users' | 'services' | 'productTypes' | 'discounts' | 'general' | 'glass' | 'jvPrices'
 
 const tabs = [
   { id: 'users' as Tab, label: 'Пользователи', icon: Users },
@@ -17,6 +18,7 @@ const tabs = [
   { id: 'discounts' as Tab, label: 'Скидки дилеров', icon: Percent },
   { id: 'glass' as Tab, label: 'Типы стекла', icon: Layers },
   { id: 'general' as Tab, label: 'Общие', icon: Building2 },
+  { id: 'jvPrices' as Tab, label: 'Прайсы JV', icon: Package },
 ]
 
 export default function SettingsPage() {
@@ -40,6 +42,7 @@ export default function SettingsPage() {
       {tab === 'productTypes' && <ProductTypesTab />}
       {tab === 'discounts' && <DiscountThresholdsTab />}
       {tab === 'glass' && <GlassTypesTab />}
+      {tab === 'jvPrices' && <JvPriceCatalogTab />}
       {tab === 'general' && <GeneralSettingsTab />}
     </div>
   )
