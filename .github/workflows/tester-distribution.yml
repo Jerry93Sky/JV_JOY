@@ -1,0 +1,62 @@
+name: JV tester distribution
+
+on:
+  pull_request:
+    branches: [codex/jv-excel-master-audit]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+      TEST_POSTGRES: postgres:16-alpine@sha256:9d9e487c1bd6413c52ccb3c02f46c8e37fa1e1d1a32a84519eb4e68d0ad1da30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+      - name: Build precompiled Linux image and offline package
+        run: |
+          docker build --provenance=false --platform linux/amd64 --build-arg REVISION="$REVISION" -f deploy/tester/Dockerfile -t "jvjoy/tester:$REVISION" .
+          docker pull --platform linux/amd64 "$TEST_POSTGRES"
+          node deploy/tester/make-package.mjs "$REVISION" "$TEST_POSTGRES" "$RUNNER_TEMP/package"
+          (cd "$RUNNER_TEMP/package" && sha256sum --check SHA256SUMS.txt)
+      - name: Fresh install, calculation, storage and restart of the packaged images
+        shell: bash
+        run: |
+          set -o pipefail
+          package="$RUNNER_TEMP/package"
+          state="$RUNNER_TEMP/tester-state"
+          receipt="$RUNNER_TEMP/receipt.json"
+          mkdir -p "$RUNNER_TEMP/evidence"
+          pwsh -NoProfile -File "$package/install.ps1" -Action Setup -StateDirectory "$state" | tee "$RUNNER_TEMP/evidence/setup.log"
+          node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" create "$receipt"
+          pwsh -NoProfile -File "$package/install.ps1" -Action Backup -StateDirectory "$state"
+          pwsh -NoProfile -File "$package/install.ps1" -Action Stop -StateDirectory "$state"
+          pwsh -NoProfile -File "$package/install.ps1" -Action Start -StateDirectory "$state" | tee "$RUNNER_TEMP/evidence/restart.log"
+          node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" verify "$receipt"
+          node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" load "$RUNNER_TEMP/evidence/linux-load.json"
+          wc -c "$package/images.tar" | tee "$RUNNER_TEMP/evidence/package-size.txt"
+      - name: Upload tested distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: jv-tester-linux-amd64
+          path: ${{ runner.temp }}/package/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+      - name: Upload non-sensitive delivery evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: jv-tester-checks
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.env*
+**/uploads
+**/*.local
+**/*.xls*
+**/*.zip
+**/*.db
+**/*.pem
+.git
+docs
+test-results
+delivery-output
