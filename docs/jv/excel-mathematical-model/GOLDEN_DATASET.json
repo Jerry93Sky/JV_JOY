@@ -1,0 +1,5469 @@
+{
+  "schemaVersion": "1.0",
+  "engineBase": "f81aeab3cf6b984c20c49f7db86c7196ce123bd5",
+  "excelCases": [
+    {
+      "id": "completation-front-slot1",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": -2146826281,
+          "text": "#ДЕЛ/0!",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": "#DIV/0!"
+        },
+        "reference": "337801799116883/3125000000",
+        "status": "SOURCE_ERROR",
+        "current": {
+          "numerator": "1689008995584415381009",
+          "denominator": "15625000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [
+          "Главная!AA12",
+          "Главная!AA13",
+          "Главная!AA14",
+          "Главная!AA15",
+          "Главная!AA16"
+        ],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": "#DIV/0!",
+          "Главная!AA13": "#DIV/0!",
+          "Главная!AA14": "#DIV/0!",
+          "Главная!AA15": "#DIV/0!",
+          "Главная!AA16": "#DIV/0!",
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 108096.57571740256
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            5000,
+            2600,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "1/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$F$28=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 108096.57571740256,
+          "text": "108 096.58",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "1689008995584415381009",
+          "denominator": "15625000000000000"
+        }
+      }
+    },
+    {
+      "id": "completation-front-slot1-inactive-front",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 108096.57571740256,
+          "text": "108 097",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "337801799116883/3125000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "1689008995584415381009",
+          "denominator": "15625000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 108096.57571740256
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "1/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$F$28=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 108096.57571740256,
+          "text": "108 096.58",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "1689008995584415381009",
+          "denominator": "15625000000000000"
+        }
+      }
+    },
+    {
+      "id": "completation-front-slot7-blank-inactive-front",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 108096.57571740256,
+          "text": "108 097",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "337801799116883/3125000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "1689008995584415381009",
+          "denominator": "15625000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "activeY": {
+            "17": 108096.57571740256
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            1
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "1/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 108096.57571740256,
+          "text": "108 096.58",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "1689008995584415381009",
+          "denominator": "15625000000000000"
+        }
+      }
+    },
+    {
+      "id": "completation-front-b26-2",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": 2
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": -2146826281,
+          "text": "#ДЕЛ/0!",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": "#DIV/0!"
+        },
+        "reference": "369051799116883/3125000000",
+        "status": "SOURCE_ERROR",
+        "current": {
+          "numerator": "1845258995584415381009",
+          "denominator": "15625000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [
+          "Главная!AA11",
+          "Главная!AA12",
+          "Главная!AA13",
+          "Главная!AA14",
+          "Главная!AA15",
+          "Главная!AA16"
+        ],
+        "lineErrors": {
+          "Главная!AA11": "#DIV/0!",
+          "Главная!AA12": "#DIV/0!",
+          "Главная!AA13": "#DIV/0!",
+          "Главная!AA14": "#DIV/0!",
+          "Главная!AA15": "#DIV/0!",
+          "Главная!AA16": "#DIV/0!",
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "activeY": {
+            "17": 118096.57571740256
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            0
+          ],
+          [
+            5000,
+            2600,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            1
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "1/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 118096.57571740256,
+          "text": "118 096.58",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "1845258995584415381009",
+          "denominator": "15625000000000000"
+        }
+      }
+    },
+    {
+      "id": "retail-front-slot1",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": -2146826281,
+          "text": "#ДЕЛ/0!",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": "#DIV/0!"
+        },
+        "reference": "12877979043200001/100000000000",
+        "status": "SOURCE_ERROR",
+        "current": {
+          "numerator": "4024368451",
+          "denominator": "31250"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [
+          "Главная!AA12",
+          "Главная!AA13",
+          "Главная!AA14",
+          "Главная!AA15",
+          "Главная!AA16"
+        ],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": "#DIV/0!",
+          "Главная!AA13": "#DIV/0!",
+          "Главная!AA14": "#DIV/0!",
+          "Главная!AA15": "#DIV/0!",
+          "Главная!AA16": "#DIV/0!",
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 128779.79043200001
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            5000,
+            2600,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "1/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$F$28=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 64389.895216000004,
+          "text": "64 389.90",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "4024368451",
+          "denominator": "62500"
+        }
+      }
+    },
+    {
+      "id": "retail-front-slot1-inactive-front",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 128779.79043200001,
+          "text": "128 780",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "12877979043200001/100000000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "4024368451",
+          "denominator": "31250"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 128779.79043200001
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "1/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$F$28=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 64389.895216000004,
+          "text": "64 389.90",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "4024368451",
+          "denominator": "62500"
+        }
+      }
+    },
+    {
+      "id": "retail-front-slot7-blank-inactive-front",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 128779.79043200001,
+          "text": "128 780",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "12877979043200001/100000000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "4024368451",
+          "denominator": "31250"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "activeY": {
+            "17": 128779.79043200001
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            1
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "1/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 64389.895216000004,
+          "text": "64 389.90",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "4024368451",
+          "denominator": "62500"
+        }
+      }
+    },
+    {
+      "id": "retail-front-b26-2",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": 2
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": -2146826281,
+          "text": "#ДЕЛ/0!",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": "#DIV/0!"
+        },
+        "reference": "4524368451/31250",
+        "status": "SOURCE_ERROR",
+        "current": {
+          "numerator": "4524368451",
+          "denominator": "31250"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [
+          "Главная!AA11",
+          "Главная!AA12",
+          "Главная!AA13",
+          "Главная!AA14",
+          "Главная!AA15",
+          "Главная!AA16"
+        ],
+        "lineErrors": {
+          "Главная!AA11": "#DIV/0!",
+          "Главная!AA12": "#DIV/0!",
+          "Главная!AA13": "#DIV/0!",
+          "Главная!AA14": "#DIV/0!",
+          "Главная!AA15": "#DIV/0!",
+          "Главная!AA16": "#DIV/0!",
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "activeY": {
+            "17": 144779.790432
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        },
+        "adhesive": {
+          "purchase": 0,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": -2146826281,
+            "text": "#ДЕЛ/0!",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": "#DIV/0!"
+          },
+          "rawSlotConsumption": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": null
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            0
+          ],
+          [
+            5000,
+            2600,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            1
+          ]
+        ],
+        "reference": "33/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 6.6,
+          "text": "6.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "401a666666666666",
+        "perItemShares": [
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "1/1"
+        ],
+        "excelShareStatuses": [
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 72389.895216,
+          "text": "72 389.90",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "4524368451",
+          "denominator": "62500"
+        }
+      }
+    },
+    {
+      "id": "completation-line-zigzag-f28-3-base",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 500715.2832339311,
+          "text": "500 715",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "6258941040424139/12500000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "9037910862372458168401607307",
+          "denominator": "18050000000000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 236452.32752268465,
+            "12": 264262.95571124647
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.9980019980019978,
+            "text": "1.998",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1001",
+            "1112/1001",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.9980019980019978,
+            "text": "1.998",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1001",
+            "1112/1001",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            1
+          ],
+          [
+            5000,
+            2600,
+            1
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "23/1",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 23,
+          "text": "23",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "EXACT",
+        "orderedBinary64": "4037000000000000",
+        "perItemShares": [
+          "10/23",
+          "13/23",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "SAME_BINARY64",
+          "SAME_BINARY64",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "zigzag": {
+        "inputs": {
+          "widthMm": 5000,
+          "leaves": 5,
+          "sealed": true,
+          "settingsMm": {
+            "P4": 14,
+            "P24": 42,
+            "P25": 51,
+            "P26": 6.5,
+            "P27": 5.7,
+            "P29": 2.5
+          }
+        },
+        "geometry": {
+          "H4": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - Настройки!$P$25 - Настройки!$P$26",
+              "value2": 4914.5,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9829/2",
+            "excelBinary64": "40b3328000000000",
+            "orderedBinary64": "40b3328000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9829",
+              "denominator": "2"
+            }
+          },
+          "H5": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H6": {
+            "excel": {
+              "formula": "=$H$4/$H$5",
+              "value2": 546.0555555555555,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9829/18",
+            "excelBinary64": "40811071c71c71c7",
+            "orderedBinary64": "40811071c71c71c7",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "9829",
+              "denominator": "18"
+            }
+          },
+          "H9": {
+            "excel": {
+              "formula": "=2*$H$6-0.5*Настройки!$P$27-Настройки!$P$29",
+              "value2": 1086.7611111111112,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "195617/180",
+            "excelBinary64": "4090fb0b60b60b61",
+            "orderedBinary64": "4090fb0b60b60b61",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "195617",
+              "denominator": "180"
+            }
+          },
+          "H13": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - 2*Настройки!$P$25",
+              "value2": 4870,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "4870/1",
+            "excelBinary64": "40b3060000000000",
+            "orderedBinary64": "40b3060000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "4870",
+              "denominator": "1"
+            }
+          },
+          "H14": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H15": {
+            "excel": {
+              "formula": "=0.5*$H$13/$H$14",
+              "value2": 270.55555555555554,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "2435/9",
+            "excelBinary64": "4070e8e38e38e38e",
+            "orderedBinary64": "4070e8e38e38e38e",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "2435",
+              "denominator": "9"
+            }
+          },
+          "H16": {
+            "excel": {
+              "formula": "=$H$15+Настройки!$P$24-0.5*Настройки!$P$27",
+              "value2": 309.7055555555555,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "55747/180",
+            "excelBinary64": "40735b49f49f49f4",
+            "orderedBinary64": "40735b49f49f49f4",
+            "status": "DIFFERENT_BINARY64",
+            "current": {
+              "numerator": "55747",
+              "denominator": "180"
+            }
+          },
+          "H17": {
+            "excel": {
+              "formula": "=2*$H$15-Настройки!$P$27",
+              "value2": 535.411111111111,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "48187/90",
+            "excelBinary64": "4080bb49f49f49f4",
+            "orderedBinary64": "4080bb49f49f49f4",
+            "status": "DIFFERENT_BINARY64",
+            "current": {
+              "numerator": "48187",
+              "denominator": "90"
+            }
+          }
+        },
+        "sku": {
+          "identifier": {
+            "formula": "='Прайс-Line'!$B12",
+            "value2": "LN-070-A",
+            "text": "LN-070-A",
+            "numberFormat": "0.0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "priceFormula": "='Прайс-Line'!$E11",
+          "priceRowSku": "LN-060",
+          "current": "LN-060"
+        },
+        "cutDispatch": {
+          "D6": {
+            "formula": "=IF(Главная!$K$12<=2,Главная!$K$12,\"НЕТ\")",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D29": {
+            "formula": "=IF($D$6=1,$H$7,0) + IF($D$6=2,$H$16,0) - Настройки!$L$23",
+            "value2": 585.2055555555555,
+            "text": "585",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D30": {
+            "formula": "=IF($D$6=1,$H$8,0) + IF($D$6=2,$H$17,0) -Настройки!$L$23",
+            "value2": 1086.411111111111,
+            "text": "1086",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D31": {
+            "formula": "=IF($D$6=1,$H$9,0) + IF($D$6=2,$H$18,0) -Настройки!$L$23",
+            "value2": 1086.7611111111112,
+            "text": "1087",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          }
+        }
+      }
+    },
+    {
+      "id": "completation-line-zigzag-f28-3-installation",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 1377126.183408565,
+          "text": "1 377 126",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "13771261834085649/10000000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "447428296989442742833629464267",
+          "denominator": "324900000000000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            2,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 264966.4946490696,
+            "12": 282397.7313701419
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 3,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 3,
+            "text": "3",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.1829652996845426,
+            "text": "1.183",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "467/500",
+            "801/500",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "1401/1268",
+            "2403/1268",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "3",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 3,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 3,
+            "text": "3",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.1829652996845426,
+            "text": "1.183",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "467/500",
+            "801/500",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "1401/1268",
+            "2403/1268",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "3",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4200,
+            2300,
+            2
+          ],
+          [
+            4800,
+            2450,
+            3
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "273/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 54.6,
+          "text": "54.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "404b4ccccccccccd",
+        "perItemShares": [
+          "23/130",
+          "14/65",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "SAME_BINARY64",
+          "DIFFERENT_BINARY64",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "zigzag": {
+        "inputs": {
+          "widthMm": 4800,
+          "leaves": 5,
+          "sealed": true,
+          "settingsMm": {
+            "P4": 14,
+            "P24": 42,
+            "P25": 51,
+            "P26": 6.5,
+            "P27": 5.7,
+            "P29": 2.5
+          }
+        },
+        "geometry": {
+          "H4": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - Настройки!$P$25 - Настройки!$P$26",
+              "value2": 4714.5,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9429/2",
+            "excelBinary64": "40b26a8000000000",
+            "orderedBinary64": "40b26a8000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9429",
+              "denominator": "2"
+            }
+          },
+          "H5": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H6": {
+            "excel": {
+              "formula": "=$H$4/$H$5",
+              "value2": 523.8333333333334,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "3143/6",
+            "excelBinary64": "40805eaaaaaaaaab",
+            "orderedBinary64": "40805eaaaaaaaaab",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "3143",
+              "denominator": "6"
+            }
+          },
+          "H9": {
+            "excel": {
+              "formula": "=2*$H$6-0.5*Настройки!$P$27-Настройки!$P$29",
+              "value2": 1042.3166666666668,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "62539/60",
+            "excelBinary64": "4090494444444445",
+            "orderedBinary64": "4090494444444445",
+            "status": "DIFFERENT_BINARY64",
+            "current": {
+              "numerator": "62539",
+              "denominator": "60"
+            }
+          },
+          "H13": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - 2*Настройки!$P$25",
+              "value2": 4670,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "4670/1",
+            "excelBinary64": "40b23e0000000000",
+            "orderedBinary64": "40b23e0000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "4670",
+              "denominator": "1"
+            }
+          },
+          "H14": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H15": {
+            "excel": {
+              "formula": "=0.5*$H$13/$H$14",
+              "value2": 259.44444444444446,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "2335/9",
+            "excelBinary64": "4070371c71c71c72",
+            "orderedBinary64": "4070371c71c71c72",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "2335",
+              "denominator": "9"
+            }
+          },
+          "H16": {
+            "excel": {
+              "formula": "=$H$15+Настройки!$P$24-0.5*Настройки!$P$27",
+              "value2": 298.59444444444443,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "53747/180",
+            "excelBinary64": "4072a982d82d82d8",
+            "orderedBinary64": "4072a982d82d82d8",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "53747",
+              "denominator": "180"
+            }
+          },
+          "H17": {
+            "excel": {
+              "formula": "=2*$H$15-Настройки!$P$27",
+              "value2": 513.1888888888889,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "46187/90",
+            "excelBinary64": "40800982d82d82d8",
+            "orderedBinary64": "40800982d82d82d8",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "46187",
+              "denominator": "90"
+            }
+          }
+        },
+        "sku": {
+          "identifier": {
+            "formula": "='Прайс-Line'!$B12",
+            "value2": "LN-070-A",
+            "text": "LN-070-A",
+            "numberFormat": "0.0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "priceFormula": "='Прайс-Line'!$E11",
+          "priceRowSku": "LN-060",
+          "current": "LN-060"
+        },
+        "cutDispatch": {
+          "D6": {
+            "formula": "=IF(Главная!$K$12<=2,Главная!$K$12,\"НЕТ\")",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D29": {
+            "formula": "=IF($D$6=1,$H$7,0) + IF($D$6=2,$H$16,0) - Настройки!$L$23",
+            "value2": 562.9833333333333,
+            "text": "563",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D30": {
+            "formula": "=IF($D$6=1,$H$8,0) + IF($D$6=2,$H$17,0) -Настройки!$L$23",
+            "value2": 1041.9666666666667,
+            "text": "1042",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D31": {
+            "formula": "=IF($D$6=1,$H$9,0) + IF($D$6=2,$H$18,0) -Настройки!$L$23",
+            "value2": 1042.3166666666668,
+            "text": "1042",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          }
+        }
+      }
+    },
+    {
+      "id": "retail-line-zigzag-f28-3-base",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 587440.4790601966,
+          "text": "587 440",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "58744047906019653/100000000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "28628911746998677",
+          "denominator": "48735000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 276447.08876223123,
+            "12": 310993.3902979653
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.9980019980019978,
+            "text": "1.998",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1001",
+            "1112/1001",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.9980019980019978,
+            "text": "1.998",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1001",
+            "1112/1001",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            1
+          ],
+          [
+            5000,
+            2600,
+            1
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "23/1",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 23,
+          "text": "23",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "EXACT",
+        "orderedBinary64": "4037000000000000",
+        "perItemShares": [
+          "10/23",
+          "13/23",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "SAME_BINARY64",
+          "SAME_BINARY64",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "zigzag": {
+        "inputs": {
+          "widthMm": 5000,
+          "leaves": 5,
+          "sealed": true,
+          "settingsMm": {
+            "P4": 14,
+            "P24": 42,
+            "P25": 51,
+            "P26": 6.5,
+            "P27": 5.7,
+            "P29": 2.5
+          }
+        },
+        "geometry": {
+          "H4": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - Настройки!$P$25 - Настройки!$P$26",
+              "value2": 4914.5,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9829/2",
+            "excelBinary64": "40b3328000000000",
+            "orderedBinary64": "40b3328000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9829",
+              "denominator": "2"
+            }
+          },
+          "H5": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H6": {
+            "excel": {
+              "formula": "=$H$4/$H$5",
+              "value2": 546.0555555555555,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9829/18",
+            "excelBinary64": "40811071c71c71c7",
+            "orderedBinary64": "40811071c71c71c7",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "9829",
+              "denominator": "18"
+            }
+          },
+          "H9": {
+            "excel": {
+              "formula": "=2*$H$6-0.5*Настройки!$P$27-Настройки!$P$29",
+              "value2": 1086.7611111111112,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "195617/180",
+            "excelBinary64": "4090fb0b60b60b61",
+            "orderedBinary64": "4090fb0b60b60b61",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "195617",
+              "denominator": "180"
+            }
+          },
+          "H13": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - 2*Настройки!$P$25",
+              "value2": 4870,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "4870/1",
+            "excelBinary64": "40b3060000000000",
+            "orderedBinary64": "40b3060000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "4870",
+              "denominator": "1"
+            }
+          },
+          "H14": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H15": {
+            "excel": {
+              "formula": "=0.5*$H$13/$H$14",
+              "value2": 270.55555555555554,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "2435/9",
+            "excelBinary64": "4070e8e38e38e38e",
+            "orderedBinary64": "4070e8e38e38e38e",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "2435",
+              "denominator": "9"
+            }
+          },
+          "H16": {
+            "excel": {
+              "formula": "=$H$15+Настройки!$P$24-0.5*Настройки!$P$27",
+              "value2": 309.7055555555555,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "55747/180",
+            "excelBinary64": "40735b49f49f49f4",
+            "orderedBinary64": "40735b49f49f49f4",
+            "status": "DIFFERENT_BINARY64",
+            "current": {
+              "numerator": "55747",
+              "denominator": "180"
+            }
+          },
+          "H17": {
+            "excel": {
+              "formula": "=2*$H$15-Настройки!$P$27",
+              "value2": 535.411111111111,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "48187/90",
+            "excelBinary64": "4080bb49f49f49f4",
+            "orderedBinary64": "4080bb49f49f49f4",
+            "status": "DIFFERENT_BINARY64",
+            "current": {
+              "numerator": "48187",
+              "denominator": "90"
+            }
+          }
+        },
+        "sku": {
+          "identifier": {
+            "formula": "='Прайс-Line'!$B12",
+            "value2": "LN-070-A",
+            "text": "LN-070-A",
+            "numberFormat": "0.0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "priceFormula": "='Прайс-Line'!$E11",
+          "priceRowSku": "LN-060",
+          "current": "LN-060"
+        },
+        "cutDispatch": {
+          "D6": {
+            "formula": "=IF(Главная!$K$12<=2,Главная!$K$12,\"НЕТ\")",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D29": {
+            "formula": "=IF($D$6=1,$H$7,0) + IF($D$6=2,$H$16,0) - Настройки!$L$23",
+            "value2": 585.2055555555555,
+            "text": "585",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D30": {
+            "formula": "=IF($D$6=1,$H$8,0) + IF($D$6=2,$H$17,0) -Настройки!$L$23",
+            "value2": 1086.411111111111,
+            "text": "1086",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D31": {
+            "formula": "=IF($D$6=1,$H$9,0) + IF($D$6=2,$H$18,0) -Настройки!$L$23",
+            "value2": 1086.7611111111112,
+            "text": "1087",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          }
+        }
+      }
+    },
+    {
+      "id": "retail-line-zigzag-f28-3-installation",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": null
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 1938511.519036572,
+          "text": "1 938 512",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "96925575951828601/50000000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "188946717760494661",
+          "denominator": "97470000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            2,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "activeY": {
+            "11": 374383.0018336486,
+            "12": 396581.83845642494
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 3,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 3,
+            "text": "3",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.1829652996845426,
+            "text": "1.183",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "467/500",
+            "801/500",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "1401/1268",
+            "2403/1268",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "3",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 3,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 3,
+            "text": "3",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.1829652996845426,
+            "text": "1.183",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "467/500",
+            "801/500",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "allocation": [
+            "1401/1268",
+            "2403/1268",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "3",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4200,
+            2300,
+            2
+          ],
+          [
+            4800,
+            2450,
+            3
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ],
+          [
+            3000,
+            2200,
+            0
+          ]
+        ],
+        "reference": "273/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 54.6,
+          "text": "54.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "404b4ccccccccccd",
+        "perItemShares": [
+          "23/130",
+          "14/65",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1",
+          "0/1"
+        ],
+        "excelShareStatuses": [
+          "SAME_BINARY64",
+          "DIFFERENT_BINARY64",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT",
+          "EXACT"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "zigzag": {
+        "inputs": {
+          "widthMm": 4800,
+          "leaves": 5,
+          "sealed": true,
+          "settingsMm": {
+            "P4": 14,
+            "P24": 42,
+            "P25": 51,
+            "P26": 6.5,
+            "P27": 5.7,
+            "P29": 2.5
+          }
+        },
+        "geometry": {
+          "H4": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - Настройки!$P$25 - Настройки!$P$26",
+              "value2": 4714.5,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9429/2",
+            "excelBinary64": "40b26a8000000000",
+            "orderedBinary64": "40b26a8000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9429",
+              "denominator": "2"
+            }
+          },
+          "H5": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H6": {
+            "excel": {
+              "formula": "=$H$4/$H$5",
+              "value2": 523.8333333333334,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "3143/6",
+            "excelBinary64": "40805eaaaaaaaaab",
+            "orderedBinary64": "40805eaaaaaaaaab",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "3143",
+              "denominator": "6"
+            }
+          },
+          "H9": {
+            "excel": {
+              "formula": "=2*$H$6-0.5*Настройки!$P$27-Настройки!$P$29",
+              "value2": 1042.3166666666668,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "62539/60",
+            "excelBinary64": "4090494444444445",
+            "orderedBinary64": "4090494444444445",
+            "status": "DIFFERENT_BINARY64",
+            "current": {
+              "numerator": "62539",
+              "denominator": "60"
+            }
+          },
+          "H13": {
+            "excel": {
+              "formula": "=$D$3 - IF($D$13=\"ДА\",2*Настройки!$P$4,0) - 2*Настройки!$P$25",
+              "value2": 4670,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "4670/1",
+            "excelBinary64": "40b23e0000000000",
+            "orderedBinary64": "40b23e0000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "4670",
+              "denominator": "1"
+            }
+          },
+          "H14": {
+            "excel": {
+              "formula": "=2*$D$5-1",
+              "value2": 9,
+              "text": "",
+              "numberFormat": "Основной",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "9/1",
+            "excelBinary64": "4022000000000000",
+            "orderedBinary64": "4022000000000000",
+            "status": "EXACT",
+            "current": {
+              "numerator": "9",
+              "denominator": "1"
+            }
+          },
+          "H15": {
+            "excel": {
+              "formula": "=0.5*$H$13/$H$14",
+              "value2": 259.44444444444446,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "2335/9",
+            "excelBinary64": "4070371c71c71c72",
+            "orderedBinary64": "4070371c71c71c72",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "2335",
+              "denominator": "9"
+            }
+          },
+          "H16": {
+            "excel": {
+              "formula": "=$H$15+Настройки!$P$24-0.5*Настройки!$P$27",
+              "value2": 298.59444444444443,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "53747/180",
+            "excelBinary64": "4072a982d82d82d8",
+            "orderedBinary64": "4072a982d82d82d8",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "53747",
+              "denominator": "180"
+            }
+          },
+          "H17": {
+            "excel": {
+              "formula": "=2*$H$15-Настройки!$P$27",
+              "value2": 513.1888888888889,
+              "text": "",
+              "numberFormat": "0",
+              "isBlank": false,
+              "errorType": null
+            },
+            "rational": "46187/90",
+            "excelBinary64": "40800982d82d82d8",
+            "orderedBinary64": "40800982d82d82d8",
+            "status": "SAME_BINARY64",
+            "current": {
+              "numerator": "46187",
+              "denominator": "90"
+            }
+          }
+        },
+        "sku": {
+          "identifier": {
+            "formula": "='Прайс-Line'!$B12",
+            "value2": "LN-070-A",
+            "text": "LN-070-A",
+            "numberFormat": "0.0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "priceFormula": "='Прайс-Line'!$E11",
+          "priceRowSku": "LN-060",
+          "current": "LN-060"
+        },
+        "cutDispatch": {
+          "D6": {
+            "formula": "=IF(Главная!$K$12<=2,Главная!$K$12,\"НЕТ\")",
+            "value2": 1,
+            "text": "1",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D29": {
+            "formula": "=IF($D$6=1,$H$7,0) + IF($D$6=2,$H$16,0) - Настройки!$L$23",
+            "value2": 562.9833333333333,
+            "text": "563",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D30": {
+            "formula": "=IF($D$6=1,$H$8,0) + IF($D$6=2,$H$17,0) -Настройки!$L$23",
+            "value2": 1041.9666666666667,
+            "text": "1042",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "D31": {
+            "formula": "=IF($D$6=1,$H$9,0) + IF($D$6=2,$H$18,0) -Настройки!$L$23",
+            "value2": 1042.3166666666668,
+            "text": "1042",
+            "numberFormat": "0",
+            "isBlank": false,
+            "errorType": null
+          }
+        }
+      }
+    },
+    {
+      "id": "pr13e-completation-base-f28-3",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": 1
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 1045608.6177337772,
+          "text": "1 045 609",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "1633763465209027/1562500000",
+        "status": "DIFFERENT_BINARY64",
+        "current": {
+          "numerator": "132112648850662782973520356749",
+          "denominator": "126350000000000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "activeY": {
+            "11": 233150.7169175982,
+            "12": 260064.92824178014,
+            "13": 102026.67030173342,
+            "14": 117302.01363160186,
+            "15": 106201.88866594393,
+            "16": 123727.87782914573,
+            "17": 103134.522145974
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.1983223487118033,
+            "text": "1.198",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1669",
+            "1112/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.1983223487118033,
+            "text": "1.198",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1669",
+            "1112/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            1
+          ],
+          [
+            5000,
+            2600,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ]
+        ],
+        "reference": "56/1",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 56.00000000000001,
+          "text": "56",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "DIFFERENT_BINARY64",
+        "orderedBinary64": "404c000000000001",
+        "perItemShares": [
+          "5/28",
+          "13/56",
+          "33/280",
+          "33/280",
+          "33/280",
+          "33/280",
+          "33/280"
+        ],
+        "excelShareStatuses": [
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "sliderBranches": {
+        "S3": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S4": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        },
+        "S5": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S6": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 103134.522145974,
+          "text": "103 134.52",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "11280338359715907667063",
+          "denominator": "109375000000000000"
+        }
+      }
+    },
+    {
+      "id": "pr13e-completation-quantity-all-distinct-f28-3",
+      "profile": "COMPLETATION",
+      "sourceSha256": "62dd6d49f059bef840b67713a0ea6a9f1dec0ec90cf364563cf423dac376d2d8",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": 2
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 1972724.023215017,
+          "text": "1 972 724",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "39454480464300341/20000000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "9667482030066933738916102676093",
+          "denominator": "4900575000000000000000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            2,
+            3,
+            2,
+            1,
+            3,
+            2
+          ],
+          "activeY": {
+            "11": 232917.4836046114,
+            "12": 259748.91888689392,
+            "13": 101515.20572499004,
+            "14": 116790.54905485845,
+            "15": 105690.42408920055,
+            "16": 123216.4132524023,
+            "17": 103421.16135276167
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 4,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 4,
+            "text": "4",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.3071895424836601,
+            "text": "1.307",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/125",
+            "501/1000",
+            "167/500",
+            "167/1000",
+            "501/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "89/153",
+            "1112/765",
+            "167/255",
+            "334/765",
+            "167/765",
+            "167/255",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "4",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 4,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 4,
+            "text": "4",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.3071895424836601,
+            "text": "1.307",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/125",
+            "501/1000",
+            "167/500",
+            "167/1000",
+            "501/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "89/153",
+            "1112/765",
+            "167/255",
+            "334/765",
+            "167/765",
+            "167/255",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "4",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            1
+          ],
+          [
+            5000,
+            2600,
+            2
+          ],
+          [
+            3000,
+            2200,
+            3
+          ],
+          [
+            3000,
+            2200,
+            2
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            3
+          ],
+          [
+            3000,
+            2200,
+            2
+          ]
+        ],
+        "reference": "543/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 108.6,
+          "text": "108.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "405b266666666666",
+        "perItemShares": [
+          "50/543",
+          "65/543",
+          "11/181",
+          "11/181",
+          "11/181",
+          "11/181",
+          "11/181"
+        ],
+        "excelShareStatuses": [
+          "SAME_BINARY64",
+          "SAME_BINARY64",
+          "DIFFERENT_BINARY64",
+          "SAME_BINARY64",
+          "SAME_BINARY64",
+          "DIFFERENT_BINARY64",
+          "SAME_BINARY64"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "sliderBranches": {
+        "S3": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S4": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        },
+        "S5": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S6": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 103421.16135276167,
+          "text": "103 421.16",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "292487971950779183962629",
+          "denominator": "2828125000000000000"
+        }
+      }
+    },
+    {
+      "id": "pr13e-retail-base-f28-3",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": 1
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 1267718.5356541513,
+          "text": "1 267 719",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "12677185356541513/10000000000",
+        "status": "SAME_BINARY64",
+        "current": {
+          "numerator": "432475839845735479",
+          "denominator": "341145000000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "activeY": {
+            "11": 269503.2165322217,
+            "12": 302123.13359419635,
+            "13": 138615.9020724922,
+            "14": 152359.64706705362,
+            "15": 141860.5397665273,
+            "16": 157547.1347610887,
+            "17": 105708.96186057143
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.1983223487118033,
+            "text": "1.198",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1669",
+            "1112/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 2,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 2,
+            "text": "2",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.1983223487118033,
+            "text": "1.198",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/250",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "167/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "890/1669",
+            "1112/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "334/1669",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            1
+          ],
+          [
+            5000,
+            2600,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            1
+          ]
+        ],
+        "reference": "56/1",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 56.00000000000001,
+          "text": "56",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "DIFFERENT_BINARY64",
+        "orderedBinary64": "404c000000000001",
+        "perItemShares": [
+          "5/28",
+          "13/56",
+          "33/280",
+          "33/280",
+          "33/280",
+          "33/280",
+          "33/280"
+        ],
+        "excelShareStatuses": [
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64",
+          "DIFFERENT_BINARY64"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "sliderBranches": {
+        "S3": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S4": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        },
+        "S5": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S6": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 52854.48093028572,
+          "text": "52 854.48",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "23123835407",
+          "denominator": "437500"
+        }
+      }
+    },
+    {
+      "id": "pr13e-retail-quantity-all-distinct-f28-3",
+      "profile": "RETAIL",
+      "sourceSha256": "025d7e2911176ca0b0cdb445574565cd8e3f44d814905cd4c474999630c7ab41",
+      "excelVersion": "16.0",
+      "calculationMode": "CalculateFullRebuild",
+      "sourceSelectors": {
+        "F28": 3,
+        "B26": 2
+      },
+      "order": {
+        "excel": {
+          "formula": "=SUM(AA11:AA17)",
+          "value2": 2403916.1476120893,
+          "text": "2 403 916",
+          "numberFormat": "# ##0",
+          "isBlank": false,
+          "errorType": null
+        },
+        "reference": "30048951845151113/12500000000",
+        "status": "DIFFERENT_BINARY64",
+        "current": {
+          "numerator": "5301257118787850699",
+          "denominator": "2205258750000"
+        },
+        "engineStatus": "COMPLETE",
+        "inactiveErrors": [],
+        "lineErrors": {
+          "Главная!AA11": null,
+          "Главная!AA12": null,
+          "Главная!AA13": null,
+          "Главная!AA14": null,
+          "Главная!AA15": null,
+          "Главная!AA16": null,
+          "Главная!AA17": null
+        },
+        "sourceBoundary": {
+          "quantities": [
+            1,
+            2,
+            3,
+            2,
+            1,
+            3,
+            2
+          ],
+          "activeY": {
+            "11": 268627.98585930106,
+            "12": 300963.99030606047,
+            "13": 137156.9472004403,
+            "14": 150900.69219500173,
+            "15": 140401.58489447538,
+            "16": 156088.1798890368,
+            "17": 105710.91529387845
+          },
+          "discount": 0
+        }
+      },
+      "resources": {
+        "activator": {
+          "purchase": 4,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N5:N11),0)>1,  ROUNDUP(SUM(N5:N11),0),  1)",
+            "value2": 4,
+            "text": "4",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N12/SUM(N5:N11)",
+            "value2": 1.3071895424836601,
+            "text": "1.307",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/125",
+            "501/1000",
+            "167/500",
+            "167/1000",
+            "501/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "89/153",
+            "1112/765",
+            "167/255",
+            "334/765",
+            "167/765",
+            "167/255",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "4",
+            "denominator": "1"
+          }
+        },
+        "adhesive": {
+          "purchase": 4,
+          "purchaseExcel": {
+            "formula": "=IF(  ROUNDUP(SUM(N18:N24),0)>1,  ROUNDUP(SUM(N18:N24),0),  1)",
+            "value2": 4,
+            "text": "4",
+            "numberFormat": "# ##0",
+            "isBlank": false,
+            "errorType": null
+          },
+          "factorExcel": {
+            "formula": "=N25/SUM(N18:N24)",
+            "value2": 1.3071895424836601,
+            "text": "1.307",
+            "numberFormat": "0.000",
+            "isBlank": false,
+            "errorType": null
+          },
+          "rawSlotConsumption": [
+            "89/200",
+            "139/125",
+            "501/1000",
+            "167/500",
+            "167/1000",
+            "501/1000",
+            "0/1"
+          ],
+          "allocation": [
+            "89/153",
+            "1112/765",
+            "167/255",
+            "334/765",
+            "167/765",
+            "167/255",
+            "0/1"
+          ],
+          "currentPurchase": {
+            "numerator": "4",
+            "denominator": "1"
+          }
+        }
+      },
+      "area": {
+        "inputs": [
+          [
+            4000,
+            2500,
+            1
+          ],
+          [
+            5000,
+            2600,
+            2
+          ],
+          [
+            3000,
+            2200,
+            3
+          ],
+          [
+            3000,
+            2200,
+            2
+          ],
+          [
+            3000,
+            2200,
+            1
+          ],
+          [
+            3000,
+            2200,
+            3
+          ],
+          [
+            3000,
+            2200,
+            2
+          ]
+        ],
+        "reference": "543/5",
+        "excel": {
+          "formula": "=SUM(AA25:AA31)",
+          "value2": 108.6,
+          "text": "108.6",
+          "numberFormat": "Основной",
+          "isBlank": false,
+          "errorType": null
+        },
+        "status": "SAME_BINARY64",
+        "orderedBinary64": "405b266666666666",
+        "perItemShares": [
+          "50/543",
+          "65/543",
+          "11/181",
+          "11/181",
+          "11/181",
+          "11/181",
+          "11/181"
+        ],
+        "excelShareStatuses": [
+          "SAME_BINARY64",
+          "SAME_BINARY64",
+          "DIFFERENT_BINARY64",
+          "SAME_BINARY64",
+          "SAME_BINARY64",
+          "DIFFERENT_BINARY64",
+          "SAME_BINARY64"
+        ]
+      },
+      "maskedSourceReferences": {
+        "M25": {
+          "formula": "=IFERROR(   IF(OR($L25=1,$L25=2),'L1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N25": {
+          "formula": "=IFERROR(   IF(OR($L25>=3,$L25<=6),'S1'!#REF!,0)*Главная!$Z11,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R31": {
+          "formula": "=IFERROR(   IF($L31=7,'F7'!#REF!,0)*Главная!$Z17,   0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "M32": {
+          "formula": "=IFERROR(SUM(M25:M31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "N32": {
+          "formula": "=IFERROR(SUM(N25:N31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        },
+        "R32": {
+          "formula": "=IFERROR(SUM(R25:R31),0)",
+          "value2": 0,
+          "text": "0.000",
+          "numberFormat": "0.000",
+          "isBlank": false,
+          "errorType": null
+        }
+      },
+      "sliderBranches": {
+        "S3": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S4": {
+          "A3": 1,
+          "C8": 10,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        },
+        "S5": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 3,
+          "D5": 2,
+          "D6": 1
+        },
+        "S6": {
+          "A3": 1,
+          "C8": 20,
+          "C9": 5,
+          "D5": 2,
+          "D6": 1
+        }
+      },
+      "frontS36": {
+        "excel": {
+          "formula": "=SUM($S$33:$S$35)+IF(Главная!$B$26=2,'Прайс-сб+монт'!$C$25*$Y$5,0)",
+          "value2": 52855.45764693922,
+          "text": "52 855.46",
+          "numberFormat": "# ##0.00",
+          "isBlank": false,
+          "errorType": null
+        },
+        "current": {
+          "numerator": "597927364631",
+          "denominator": "11312500"
+        }
+      }
+    }
+  ],
+  "syntheticStatus": "PROPOSED_OR_SCOPED_VALIDATED_SEE_RULE",
+  "syntheticCases": [
+    {
+      "id": "EMA-GOLD-001",
+      "rule": "EMA-RULE-01",
+      "rows": [
+        [
+          0,
+          null,
+          "#DIV/0!"
+        ],
+        [
+          2,
+          "12.50",
+          null
+        ]
+      ],
+      "discount": "-5",
+      "expected": "95/4",
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "VALIDATED"
+    },
+    {
+      "id": "EMA-GOLD-002",
+      "rule": "EMA-RULE-01",
+      "rows": [
+        [
+          1,
+          null,
+          "#DIV/0!"
+        ]
+      ],
+      "discount": "0",
+      "expected": "ACTIVE_PRICE_UNAVAILABLE",
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "VALIDATED"
+    },
+    {
+      "id": "EMA-GOLD-003",
+      "rule": "EMA-RULE-01",
+      "rows": [
+        [
+          0,
+          null,
+          "#DIV/0!"
+        ]
+      ],
+      "discount": "0",
+      "expected": "0/1",
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "VALIDATED"
+    },
+    {
+      "id": "EMA-GOLD-004",
+      "rule": "EMA-RULE-02",
+      "consumption": [
+        "0",
+        "0"
+      ],
+      "purchase": 0,
+      "allocation": [
+        "0/1",
+        "0/1"
+      ],
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "REQUIRES_OWNER_APPROVAL"
+    },
+    {
+      "id": "EMA-GOLD-005",
+      "rule": "EMA-RULE-02",
+      "consumption": [
+        "0",
+        "0.2",
+        "0.3"
+      ],
+      "purchase": 1,
+      "allocation": [
+        "0/1",
+        "2/5",
+        "3/5"
+      ],
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "REQUIRES_OWNER_APPROVAL"
+    },
+    {
+      "id": "EMA-GOLD-006",
+      "rule": "EMA-RULE-02",
+      "consumption": [
+        "1",
+        "1"
+      ],
+      "purchase": 2,
+      "allocation": [
+        "1/1",
+        "1/1"
+      ],
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "REQUIRES_OWNER_APPROVAL"
+    },
+    {
+      "id": "EMA-GOLD-007",
+      "rule": "EMA-RULE-02",
+      "consumption": [
+        "2",
+        "0.001"
+      ],
+      "purchase": 3,
+      "allocation": [
+        "2000/667",
+        "1/667"
+      ],
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "REQUIRES_OWNER_APPROVAL"
+    },
+    {
+      "id": "EMA-GOLD-008",
+      "rule": "EMA-RULE-03",
+      "areaInputs": [
+        [
+          4000,
+          2500,
+          2
+        ],
+        [
+          5000,
+          2600,
+          3
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "total": "59/1",
+      "shares": [
+        "10/59",
+        "13/59",
+        "0/1"
+      ],
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "VALIDATED"
+    },
+    {
+      "id": "EMA-GOLD-009",
+      "rule": "EMA-RULE-03",
+      "areaInputs": [
+        [
+          4000,
+          2500,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "total": "0/1",
+      "shares": [
+        "0/1",
+        "0/1"
+      ],
+      "source": "independent-synthetic",
+      "ruleVersion": "1.0",
+      "precision": "exact-rational",
+      "ruleStatus": "VALIDATED"
+    }
+  ]
+}

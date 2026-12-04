@@ -1,0 +1,7 @@
+[
+  {"rule":"EMA-RULE-01","paths":["packages/shared/src/jv/unified-order.ts","packages/shared/src/jv/mixed-order.ts"],"status":"ALIGNED_ON_CAPTURED_ACTIVE_ROWS","gap":"Document source errors, then test invalid active input and empty order separately"},
+  {"rule":"EMA-RULE-02","paths":["packages/shared/src/jv/zigzag/order-allocation.ts","packages/shared/src/jv/unified-order.ts"],"status":"POSITIVE_VERIFIED_ZERO_OWNER_DECISION","gap":"One or both shared consumables at zero while an active family needs the shared allocation"},
+  {"rule":"EMA-RULE-03","paths":["packages/shared/src/jv/zigzag/order-allocation.ts","packages/shared/src/jv/front/commercial-context.ts"],"status":"FORMULA_ALIGNED_RATIONAL","gap":"Retest permutations, zero denominator and quantity-weighted allocations in mixed families"},
+  {"rule":"EMA-RULE-04","paths":["packages/shared/src/jv/zigzag/geometry.ts"],"status":"ALIGNED_ON_TESTED_RATIONAL_WIDTHS","gap":"Measure branch propagation into actual cut lengths before specifying output rounding"},
+  {"rule":"EMA-RULE-05","paths":["packages/shared/src/jv/zigzag/pricing.ts"],"status":"OWNER_DECISION","gap":"Engine selects the price-linked LN-060; validate the intended physical product before changing BOM"}
+]
