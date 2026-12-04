@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "revision": "cbd0cacdad01c0844afc00dab77a3bb5db4cb2a0",
+    "imageId": "sha256:94e34d8bf0814a809aa0a2fdc8cc6c42e86058de3f1893dd34a30f08894e56d3",
+    "postgresId": "sha256:9d9e487c1bd6413c52ccb3c02f46c8e37fa1e1d1a32a84519eb4e68d0ad1da30",
+    "archiveSha256": "dcd9d73278445a077519ebd851089385b33180446591ccff725fb135e0fbc339"
+  },
+  "run": {
+    "revision": "cbd0cacdad01c0844afc00dab77a3bb5db4cb2a0",
+    "startedUtc": "2026-12-04T21:11:43.841Z",
+    "requestedSeconds": 1800,
+    "durationSeconds": 1800.0112145,
+    "completed": true,
+    "uniqueIdentities": 20,
+    "roles": {
+      "OWNER": 1,
+      "ADMIN": 11,
+      "ENGINEER": 3,
+      "USER": 4,
+      "GUEST": 1
+    },
+    "iterations": 6621,
+    "statusCounts": {
+      "200": 19688,
+      "201": 382,
+      "403": 630
+    },
+    "requests": 20700,
+    "requestsPerSecond": 11.49992835225194,
+    "responseBytes": 1150917698,
+    "byOperation": {
+      "contacts": {
+        "count": 6621,
+        "p50Ms": 4.454900000011548,
+        "p95Ms": 65.39750000002095,
+        "p99Ms": 243.0619000000006
+      },
+      "deals": {
+        "count": 6621,
+        "p50Ms": 5.11019999999553,
+        "p95Ms": 21.943000000086613,
+        "p99Ms": 87.44989999989048
+      },
+      "download": {
+        "count": 201,
+        "p50Ms": 4.447499999892898,
+        "p95Ms": 59.805500000016764,
+        "p99Ms": 248.82709999999497
+      },
+      "history": {
+        "count": 786,
+        "p50Ms": 12.026300000026822,
+        "p95Ms": 56.368499999982305,
+        "p99Ms": 243.93189999996684
+      },
+      "preview": {
+        "count": 2982,
+        "p50Ms": 56.98889999999665,
+        "p95Ms": 114.99749999999767,
+        "p99Ms": 218.58869999996386
+      },
+      "proposalDraft": {
+        "count": 191,
+        "p50Ms": 260.36880000005476,
+        "p95Ms": 1158.9814999999944,
+        "p99Ms": 2031.6046999999962
+      },
+      "proposalList": {
+        "count": 1322,
+        "p50Ms": 4.444499999983236,
+        "p95Ms": 48.216400000004796,
+        "p99Ms": 106.9651999999769
+      },
+      "save": {
+        "count": 786,
+        "p50Ms": 15.210300000035204,
+        "p95Ms": 285.54469999999856,
+        "p99Ms": 798.2445000000298
+      },
+      "snapshot": {
+        "count": 191,
+        "p50Ms": 583.6158999999752,
+        "p95Ms": 1870.6321000000025,
+        "p99Ms": 2949.64390000001
+      },
+      "trace": {
+        "count": 999,
+        "p50Ms": 3.393000000156462,
+        "p95Ms": 30.544000000008964,
+        "p99Ms": 147.94579999998678
+      }
+    },
+    "checked": {
+      "traceOwnership": true,
+      "optimisticConflict": true,
+      "completeAndPartial": true,
+      "authenticatedAttachment": true,
+      "roleGuards": true
+    },
+    "unexpectedErrors": 0
+  },
+  "telemetry": {
+    "samples": 32,
+    "allHealthy": true,
+    "peak": {
+      "app-1": {
+        "memoryMiB": 967.3,
+        "cpuPercent": 121.62
+      },
+      "postgres-1": {
+        "memoryMiB": 170.5,
+        "cpuPercent": 68.03
+      },
+      "https": {
+        "memoryMiB": 18.48,
+        "cpuPercent": 3.92
+      }
+    },
+    "postgresPeakConnections": 10,
+    "postgresDeadlocks": 0,
+    "raw": [
+      {
+        "utc": "2026-12-04T21:13:03.5612223Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|2301|0|445|70000|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "7.16%",
+            "memory": "285.1MiB / 15.43GiB",
+            "net": "2.35MB / 23.4MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "0.70%",
+            "memory": "60.03MiB / 15.43GiB",
+            "net": "856kB / 1.12MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.06%",
+            "memory": "16.21MiB / 15.43GiB",
+            "net": "24MB / 24.1MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:13:59.9751455Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|3619|0|459|93701|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "85.88%",
+            "memory": "633MiB / 15.43GiB",
+            "net": "44.4MB / 112MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "13.46%",
+            "memory": "72.84MiB / 15.43GiB",
+            "net": "38.6MB / 42.2MB"
+          },
+          {
+            "service": "https",
+            "cpu": "3.04%",
+            "memory": "18.48MiB / 15.43GiB",
+            "net": "76.1MB / 76.5MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:14:54.3337603Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|4863|0|460|99892|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "10.31%",
+            "memory": "647.5MiB / 15.43GiB",
+            "net": "46.2MB / 128MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "0.02%",
+            "memory": "73.49MiB / 15.43GiB",
+            "net": "39MB / 43.3MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.00%",
+            "memory": "17.56MiB / 15.43GiB",
+            "net": "91.9MB / 92.3MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:15:48.4382022Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|6166|0|460|115968|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "31.65%",
+            "memory": "783.2MiB / 15.43GiB",
+            "net": "88.5MB / 218MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "4.94%",
+            "memory": "82.53MiB / 15.43GiB",
+            "net": "76.8MB / 84.7MB"
+          },
+          {
+            "service": "https",
+            "cpu": "2.52%",
+            "memory": "17.72MiB / 15.43GiB",
+            "net": "145MB / 145MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:16:42.9090118Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|7386|0|460|125024|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "9.80%",
+            "memory": "701.2MiB / 15.43GiB",
+            "net": "90.7MB / 233MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "0.45%",
+            "memory": "79.6MiB / 15.43GiB",
+            "net": "77.2MB / 86.2MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.36%",
+            "memory": "17.18MiB / 15.43GiB",
+            "net": "160MB / 161MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:17:37.3001079Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|9553|0|470|153738|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "32.25%",
+            "memory": "771MiB / 15.43GiB",
+            "net": "143MB / 326MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "4.54%",
+            "memory": "88.71MiB / 15.43GiB",
+            "net": "116MB / 137MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.05%",
+            "memory": "17.83MiB / 15.43GiB",
+            "net": "215MB / 216MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:18:31.6267977Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|11852|0|470|162066|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "28.51%",
+            "memory": "731.6MiB / 15.43GiB",
+            "net": "145MB / 342MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "1.83%",
+            "memory": "88.93MiB / 15.43GiB",
+            "net": "117MB / 139MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.17%",
+            "memory": "17.32MiB / 15.43GiB",
+            "net": "231MB / 232MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:19:26.0483139Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|14118|0|470|178256|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "17.03%",
+            "memory": "857.7MiB / 15.43GiB",
+            "net": "182MB / 421MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "0.30%",
+            "memory": "94.99MiB / 15.43GiB",
+            "net": "148MB / 175MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.69%",
+            "memory": "17.45MiB / 15.43GiB",
+            "net": "280MB / 281MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:20:20.4188110Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|16407|0|470|188241|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "46.37%",
+            "memory": "844.7MiB / 15.43GiB",
+            "net": "195MB / 455MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "15.85%",
+            "memory": "97.23MiB / 15.43GiB",
+            "net": "161MB / 187MB"
+          },
+          {
+            "service": "https",
+            "cpu": "2.85%",
+            "memory": "17.29MiB / 15.43GiB",
+            "net": "308MB / 310MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:21:14.6947681Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|18585|0|470|208172|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "6.95%",
+            "memory": "816.6MiB / 15.43GiB",
+            "net": "229MB / 528MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.64%",
+            "memory": "100.9MiB / 15.43GiB",
+            "net": "187MB / 220MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.00%",
+            "memory": "17.66MiB / 15.43GiB",
+            "net": "350MB / 352MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:22:08.8376663Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|20944|0|470|226033|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "30.67%",
+            "memory": "846.4MiB / 15.43GiB",
+            "net": "249MB / 577MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "4.63%",
+            "memory": "99.88MiB / 15.43GiB",
+            "net": "203MB / 239MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.49%",
+            "memory": "17.48MiB / 15.43GiB",
+            "net": "383MB / 385MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:23:03.1586753Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|23265|0|470|237811|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "81.42%",
+            "memory": "935.6MiB / 15.43GiB",
+            "net": "269MB / 634MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "17.00%",
+            "memory": "107.1MiB / 15.43GiB",
+            "net": "225MB / 259MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.95%",
+            "memory": "17.83MiB / 15.43GiB",
+            "net": "416MB / 418MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:23:57.6391531Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|25465|0|470|254475|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "12.48%",
+            "memory": "765.4MiB / 15.43GiB",
+            "net": "296MB / 685MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.62%",
+            "memory": "107.4MiB / 15.43GiB",
+            "net": "241MB / 285MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.30%",
+            "memory": "17.62MiB / 15.43GiB",
+            "net": "455MB / 457MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:24:51.5909275Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|27714|0|470|266809|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "29.64%",
+            "memory": "768MiB / 15.43GiB",
+            "net": "317MB / 734MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "4.98%",
+            "memory": "111.8MiB / 15.43GiB",
+            "net": "258MB / 305MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.19%",
+            "memory": "17.5MiB / 15.43GiB",
+            "net": "489MB / 491MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:25:45.9253345Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|30035|0|470|279825|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "5.67%",
+            "memory": "856.3MiB / 15.43GiB",
+            "net": "344MB / 794MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.25%",
+            "memory": "115.9MiB / 15.43GiB",
+            "net": "280MB / 332MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.65%",
+            "memory": "17.9MiB / 15.43GiB",
+            "net": "527MB / 530MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:26:42.7039272Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|32385|0|470|296292|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "9.22%",
+            "memory": "827.7MiB / 15.43GiB",
+            "net": "366MB / 844MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.99%",
+            "memory": "118.6MiB / 15.43GiB",
+            "net": "296MB / 352MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.00%",
+            "memory": "17.61MiB / 15.43GiB",
+            "net": "561MB / 564MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:27:37.0096258Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|34744|0|470|319584|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "29.12%",
+            "memory": "793.2MiB / 15.43GiB",
+            "net": "394MB / 906MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "5.87%",
+            "memory": "123.3MiB / 15.43GiB",
+            "net": "318MB / 380MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.17%",
+            "memory": "17.66MiB / 15.43GiB",
+            "net": "601MB / 603MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:28:31.3296958Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|37005|0|470|332184|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "7.37%",
+            "memory": "814.5MiB / 15.43GiB",
+            "net": "416MB / 954MB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "4.04%",
+            "memory": "126.9MiB / 15.43GiB",
+            "net": "335MB / 401MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.72%",
+            "memory": "17.52MiB / 15.43GiB",
+            "net": "635MB / 638MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:29:25.5808422Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|39225|0|470|346161|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "8.76%",
+            "memory": "849.7MiB / 15.43GiB",
+            "net": "444MB / 1.02GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.55%",
+            "memory": "130.8MiB / 15.43GiB",
+            "net": "357MB / 428MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.71%",
+            "memory": "17.66MiB / 15.43GiB",
+            "net": "676MB / 679MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:30:19.1816240Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|41491|0|470|357911|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "17.06%",
+            "memory": "852.7MiB / 15.43GiB",
+            "net": "466MB / 1.07GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.37%",
+            "memory": "131.6MiB / 15.43GiB",
+            "net": "373MB / 449MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.92%",
+            "memory": "17.92MiB / 15.43GiB",
+            "net": "710MB / 713MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:31:13.5189848Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|43777|0|470|378927|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "70.89%",
+            "memory": "967.3MiB / 15.43GiB",
+            "net": "498MB / 1.13GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "21.10%",
+            "memory": "137MiB / 15.43GiB",
+            "net": "398MB / 481MB"
+          },
+          {
+            "service": "https",
+            "cpu": "2.04%",
+            "memory": "17.77MiB / 15.43GiB",
+            "net": "753MB / 756MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:32:07.3642846Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|46047|0|470|394062|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "37.54%",
+            "memory": "909.5MiB / 15.43GiB",
+            "net": "517MB / 1.18GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "2.75%",
+            "memory": "139MiB / 15.43GiB",
+            "net": "411MB / 499MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.88%",
+            "memory": "17.98MiB / 15.43GiB",
+            "net": "785MB / 788MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:33:01.8640357Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|48295|0|470|410634|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "121.62%",
+            "memory": "831.1MiB / 15.43GiB",
+            "net": "542MB / 1.24GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "68.03%",
+            "memory": "139.3MiB / 15.43GiB",
+            "net": "434MB / 523MB"
+          },
+          {
+            "service": "https",
+            "cpu": "3.92%",
+            "memory": "17.71MiB / 15.43GiB",
+            "net": "825MB / 829MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:33:55.6858974Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|50513|0|470|423372|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "25.03%",
+            "memory": "857.1MiB / 15.43GiB",
+            "net": "568MB / 1.29GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "1.91%",
+            "memory": "143.7MiB / 15.43GiB",
+            "net": "450MB / 548MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.14%",
+            "memory": "17.8MiB / 15.43GiB",
+            "net": "860MB / 863MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:34:49.5987798Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|52729|0|470|440363|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "53.72%",
+            "memory": "860.1MiB / 15.43GiB",
+            "net": "601MB / 1.36GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "19.55%",
+            "memory": "149.7MiB / 15.43GiB",
+            "net": "475MB / 580MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.94%",
+            "memory": "17.88MiB / 15.43GiB",
+            "net": "903MB / 907MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:35:44.0304556Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|55037|0|470|456381|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "26.95%",
+            "memory": "758.5MiB / 15.43GiB",
+            "net": "620MB / 1.4GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.35%",
+            "memory": "152.2MiB / 15.43GiB",
+            "net": "488MB / 599MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.94%",
+            "memory": "17.79MiB / 15.43GiB",
+            "net": "936MB / 940MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:36:39.4000741Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|57340|0|470|472691|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "19.41%",
+            "memory": "817MiB / 15.43GiB",
+            "net": "654MB / 1.47GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.78%",
+            "memory": "156.1MiB / 15.43GiB",
+            "net": "514MB / 632MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.38%",
+            "memory": "17.74MiB / 15.43GiB",
+            "net": "981MB / 985MB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:37:33.3363563Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|59691|0|470|492071|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "31.87%",
+            "memory": "876MiB / 15.43GiB",
+            "net": "684MB / 1.54GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.85%",
+            "memory": "160.1MiB / 15.43GiB",
+            "net": "536MB / 661MB"
+          },
+          {
+            "service": "https",
+            "cpu": "1.09%",
+            "memory": "17.97MiB / 15.43GiB",
+            "net": "1.02GB / 1.03GB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:38:27.6268554Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|61917|0|470|504431|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "8.57%",
+            "memory": "785.6MiB / 15.43GiB",
+            "net": "708MB / 1.59GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "0.44%",
+            "memory": "163.2MiB / 15.43GiB",
+            "net": "552MB / 684MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.76%",
+            "memory": "17.76MiB / 15.43GiB",
+            "net": "1.06GB / 1.06GB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:39:22.0170277Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|64249|0|470|522258|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "7.16%",
+            "memory": "901.8MiB / 15.43GiB",
+            "net": "738MB / 1.65GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "3.51%",
+            "memory": "163.1MiB / 15.43GiB",
+            "net": "575MB / 713MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.79%",
+            "memory": "17.55MiB / 15.43GiB",
+            "net": "1.1GB / 1.1GB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:40:15.5312356Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|66449|0|470|534032|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "13.59%",
+            "memory": "822.1MiB / 15.43GiB",
+            "net": "761MB / 1.7GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "0.50%",
+            "memory": "166.5MiB / 15.43GiB",
+            "net": "591MB / 736MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.49%",
+            "memory": "17.7MiB / 15.43GiB",
+            "net": "1.14GB / 1.14GB"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-04T21:41:09.8256069Z",
+        "health": [
+          "healthy",
+          "healthy"
+        ],
+        "postgres": "10|68765|0|470|553618|0",
+        "containers": [
+          {
+            "service": "app-1",
+            "cpu": "17.23%",
+            "memory": "874.9MiB / 15.43GiB",
+            "net": "792MB / 1.76GB"
+          },
+          {
+            "service": "postgres-1",
+            "cpu": "0.96%",
+            "memory": "170.5MiB / 15.43GiB",
+            "net": "613MB / 766MB"
+          },
+          {
+            "service": "https",
+            "cpu": "0.44%",
+            "memory": "17.57MiB / 15.43GiB",
+            "net": "1.18GB / 1.18GB"
+          }
+        ]
+      }
+    ]
+  },
+  "afterRestart": {
+    "projectChecked": true,
+    "bothRevisions": true,
+    "issuedProposal": true,
+    "invoiceDraft": true,
+    "attachmentBytesMatch": true,
+    "syntheticAccountsDeactivated": 20
+  }
+}
