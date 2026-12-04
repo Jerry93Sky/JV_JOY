@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.13.0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
       - name: Build precompiled Linux image and offline package
         run: |
           docker build --provenance=false --platform linux/amd64 --build-arg REVISION="$REVISION" -f deploy/tester/Dockerfile -t "jvjoy/tester:$REVISION" .
@@ -45,6 +48,10 @@ jobs:
           node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" verify "$receipt"
           node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" load "$RUNNER_TEMP/evidence/linux-load.json"
           wc -c "$package/images.tar" | tee "$RUNNER_TEMP/evidence/package-size.txt"
+      - name: Chrome smoke against the packaged application
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter frontend exec node scripts/test-tester-image-browser.mjs http://127.0.0.1:3325 "$RUNNER_TEMP/tester-state/tester.env"
       - name: Upload tested distribution
         uses: actions/upload-artifact@v4
         with:
