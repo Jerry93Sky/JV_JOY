@@ -59,6 +59,7 @@ export default function JVOrderPage() {
   const [tab, setTab] = useState<'list'|'form'|'result'>('list')
   const [profile, setProfile] = useState<Profile>('COMPLETATION')
   const [config, setConfig] = useState<JvUiConfig | null>(null)
+  const [configReload, setConfigReload] = useState(0)
   const [result, setResult] = useState<JvPreviewResponse | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -161,7 +162,7 @@ export default function JVOrderPage() {
       setPositions(old => old.map(p => { const fixed=old.some(x=>x.configurationId); const defaults=p.configurationId?value.frontDoorProfile.defaults:value.families[p.family]; return {...p,inputs:Object.fromEntries(Object.entries(defaults).map(([path,initial])=>[path,(!fixed||transportField(path))&&!(profile==='COMPLETATION'&&p.family==='FRONT'&&path==='commercial.glassEnabled'&&value.schemaVersion==='JV-UI-INPUTS-3')&&typeof p.inputs[path]===typeof initial?p.inputs[path]:initial]))} }))
     }).catch(e => { if (!controller.signal.aborted) setError(axios.isAxiosError(e) && e.response?.status === 403 ? 'Недостаточно прав для расчёта.' : 'Не удалось загрузить параметры форм.') })
     return () => controller.abort()
-  }, [profile, allowed])
+  }, [profile, allowed, configReload])
   useEffect(() => () => { generation.current++; activeRequest.current?.abort() }, [])
 
   // Per-tab recovery protects edits that have not yet been acknowledged by the server.
@@ -228,7 +229,17 @@ export default function JVOrderPage() {
     } catch(e) { const conflict=axios.isAxiosError(e)&&e.response?.status===409;setSaveFailure(conflict?'conflict':'network');setError(conflict?'Заказ изменён в другой вкладке. Локальные изменения остаются на экране.':'Ошибка сохранения. Введённые данные остаются на экране.') }
     finally {saveLock.current=false;setSaving(false)}
   }
-  function newOrder() { if(saveLock.current||savingTerms){setError('Дождитесь завершения сохранения.');return} if(((dirty && positions.length)||termsDirty) && !window.confirm('Есть несохранённые изменения. Создать новый заказ?')) return; invalidate();past.current=[];future.current=[];lastEdit.current=null;setPositions([]);setActiveId('');setSavedId(null);setSavedVersion(0);creationKey.current=crypto.randomUUID();setSaveFailure(null);setDraftVersions(null);setOrderLinks({});setSavedKey('');setRevisions([]);setCaptures([]);setCaptureDetail(null);setProposals([]);setProposalDetail(null);setSaveMessage('');setTab('list');redrawHistory(n=>n+1) }
+  function newOrder() {
+    if (saveLock.current || savingTerms) { setError('Дождитесь завершения сохранения.'); return }
+    if (((dirty && positions.length) || termsDirty) && !window.confirm('Есть несохранённые изменения. Создать новый заказ?')) return
+    invalidate()
+    past.current=[];future.current=[];lastEdit.current=null
+    setPositions([]);setActiveId('');setSavedId(null);setSavedVersion(0);creationKey.current=crypto.randomUUID()
+    setSaveFailure(null);setDraftVersions(null);setOrderLinks({});setSavedKey('');setRevisions([])
+    setCaptures([]);setCaptureDetail(null);setProposals([]);setProposalDetail(null);setSaveMessage('');setTab('list')
+    if (config?.priceSnapshotVersion) { setConfig(null);setConfigReload(n=>n+1) }
+    redrawHistory(n=>n+1)
+  }
 
   async function loadCaptures() { if(!savedId)return;try{setCaptures((await api.get(`/jv/orders/${savedId}/calculation-snapshots`)).data)}catch{setError('Не удалось загрузить снимки расчётов.')} }
   async function captureCalculation() {
