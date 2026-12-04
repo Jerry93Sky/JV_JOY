@@ -1,0 +1,9 @@
+[
+  {"id":"EMA-D01","status":"CONFIRMED_EXCEL_DEFECT","cells":["Главная!Y11:Y17","Главная!Z11:Z17","Главная!AA11:AA18"],"rule":"EMA-RULE-01","evidence":"front-slot1, front-slot1-inactive-front, front-b26-2 in both profiles"},
+  {"id":"EMA-D02","status":"CONFIRMED_EXCEL_DEFECT","cells":["Клей+акт!N12","Клей+акт!N25","Клей+акт!O5","Клей+акт!O18"],"rule":"EMA-RULE-02","evidence":"all isolated Front cases have zero usage, Excel minimum 1 and native division errors"},
+  {"id":"EMA-D03","status":"CONFIRMED_EXCEL_DEFECT","cells":["Z2!K9","Z2!M9","Z2!O9","Прайс-Line!B11:B12"],"rule":"EMA-RULE-05","evidence":"Line + Zigzag base and installation in both profiles"},
+  {"id":"EMA-D04","status":"NUMERICAL_REPRESENTATION","cells":["Z2!H9","Z2!H16","Z2!H17","ПРМ!AA32","ПРМ!AB25:AB31"],"rule":"EMA-RULE-04","evidence":"ordered binary64 independently reproduces all selected geometry and area outputs"},
+  {"id":"EMA-D05","status":"CONFIRMED_EXCEL_DEFECT","cells":["ПРМ!M25:M31","ПРМ!N25:N31","ПРМ!R25:R31"],"rule":null,"evidence":"21 broken references per workbook, with IFERROR masking in the observed scenarios"},
+  {"id":"EMA-D06","status":"SUSPECTED_EXCEL_DEFECT","cells":["ПРМ!N25:N31"],"rule":null,"evidence":"OR(family>=3,family<=6) is always true for numeric family selectors. Intended behavior of this report block is open"},
+  {"id":"EMA-D07","status":"AMBIGUOUS_BUSINESS_RULE","cells":["F7!S36","Главная!B26","Главная!F28"],"rule":null,"evidence":"F7 uses B26 while F1:F6 use F28; source behavior reproducible, business intent open"}
+]

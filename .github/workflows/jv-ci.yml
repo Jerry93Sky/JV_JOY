@@ -42,6 +42,8 @@ jobs:
         run: node --experimental-strip-types tools/jv/compare-front-door-all-seven.mjs
       - name: Replay expanded F28=3 Excel captures
         run: node tools/jv/compare-f28-expanded.mjs --verify docs/jv/full-parity/JV_F28_MODE3_EXPANDED_PARITY.json
+      - name: Verify the independent Excel mathematical audit
+        run: python3 tools/jv/test-master-audit.py
       - name: Shared TypeScript typecheck
         run: pnpm typecheck:shared
       - name: Proposal money display test
