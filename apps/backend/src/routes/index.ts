@@ -19,6 +19,7 @@ import { jvRoutes, type JvRouteOptions } from './jv'
 import { jvOrderPersistenceRoutes } from './jvOrders'
 import { jvProposalIssuanceRoutes } from './jvProposalIssuance'
 import { jvInvoiceDraftRoutes } from './jvInvoiceDrafts'
+import { jvPriceCatalogRoutes } from './jvPriceCatalogs'
 
 export async function registerRoutes(app: FastifyInstance, jvOptions?: JvRouteOptions) {
   app.register(authRoutes, { prefix: '/api/auth' })
@@ -40,6 +41,7 @@ export async function registerRoutes(app: FastifyInstance, jvOptions?: JvRouteOp
   app.register(glassRoutes, { prefix: '/api/glass-types' })
   app.register(vendorRoutes, { prefix: '/api/vendors' })
   app.register(jvRoutes, { ...jvOptions, prefix: '/api/jv' })
+  app.register(jvPriceCatalogRoutes, { prefix: '/api/jv/price-catalogs' })
   app.register(jvOrderPersistenceRoutes, { prefix: '/api/jv' })
   app.register(jvProposalIssuanceRoutes, { prefix: '/api/jv' })
   app.register(jvInvoiceDraftRoutes, { prefix: '/api/jv' })

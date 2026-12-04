@@ -118,16 +118,18 @@ jobs:
       - run: pnpm --filter backend exec tsx --test test/jv/jvOrdersPostgres.test.ts test/jv/jvOrdersR42Postgres.test.ts test/jv/jvCalculationSnapshotPostgres.test.ts test/jv/jvProposalDraftPostgres.test.ts test/jv/jvProposalIssuancePostgres.test.ts
       - run: pnpm --filter backend exec tsx --test test/jv/r71ConcurrencyPostgres.test.ts
       - run: pnpm --filter backend exec tsx --test test/jv/r73LegacyAccessPostgres.test.ts
+      - run: pnpm --filter backend exec tsx --test test/jv/r61PriceCatalogPostgres.test.ts
       - name: JV order, proposal and invoice draft workflow in Chrome
         env:
           PORT: '3318'
           JWT_SECRET: jv-print-ci-only
           ADMIN_INITIAL_PASSWORD: jv-print-ci-only
           JV_TEST_PASSWORD: jv-print-ci-only
+          JV_TEST_DIRECT: '1'
         run: |
           pnpm --filter backend build
           pnpm --filter backend db:seed
-          mkdir -p apps/frontend/dist
+          pnpm build:frontend
           backend_log="$RUNNER_TEMP/jv-print-backend.log"
           pushd apps/backend
           node dist/apps/backend/src/index.js >"$backend_log" 2>&1 &
@@ -136,3 +138,4 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --silent --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null "http://127.0.0.1:$PORT/api/jv/orders/form-config?profile=COMPLETATION"
           pnpm --filter frontend exec node scripts/test-jv-glass-off-proposal.mjs
+          pnpm --filter frontend exec node scripts/test-r61-price-catalog.mjs

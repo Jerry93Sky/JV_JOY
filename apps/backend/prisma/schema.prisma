@@ -718,9 +718,62 @@ model JvCalculationSnapshot {
   input Json
   result Json
   contentSha256 String
+  priceCatalogVersionId String?
+  priceCatalogVersion JvPriceVersion? @relation(fields: [priceCatalogVersionId], references: [id], onDelete: Restrict)
   proposals JvProposalDraft[]
   order JvOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
   @@index([orderId, createdAt])
+}
+
+model JvPriceCatalog {
+  profile String @id
+  activeVersionId String?
+  activeVersion JvPriceVersion? @relation("ActiveJvPrice", fields: [profile, activeVersionId], references: [profile, id], onDelete: Restrict)
+  versions JvPriceVersion[] @relation("JvPriceCatalogVersions")
+}
+
+model JvPriceVersion {
+  id String @id @default(uuid())
+  profile String
+  number Int
+  revision Int @default(1)
+  formatVersion String @default("JV-LINE-CATALOG-1")
+  state String @default("DRAFT")
+  previousVersionId String?
+  previousVersion JvPriceVersion? @relation("JvPreviousPrice", fields: [profile, previousVersionId], references: [profile, id], onDelete: Restrict)
+  derivedVersions JvPriceVersion[] @relation("JvPreviousPrice")
+  catalog JvPriceCatalog @relation("JvPriceCatalogVersions", fields: [profile], references: [profile], onDelete: Restrict)
+  activeFor JvPriceCatalog[] @relation("ActiveJvPrice")
+  entries Json
+  baseProvider String
+  contentSha256 String
+  comment String
+  authorId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  approverId String?
+  approvedAt DateTime?
+  events JvPriceEvent[]
+  calculationSnapshots JvCalculationSnapshot[]
+  @@unique([profile, id])
+  @@unique([profile, number])
+}
+
+model JvPriceEvent {
+  id BigInt @id @default(autoincrement())
+  versionId String?
+  version JvPriceVersion? @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  profile String
+  action String
+  sku String?
+  previousValue String?
+  value String?
+  reason String
+  sourceSha256 String?
+  actorId String
+  createdAt DateTime @default(now())
+  @@index([profile, sku, id])
+  @@index([versionId, id])
 }
 
 model JvProposalDraft {

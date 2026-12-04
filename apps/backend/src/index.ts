@@ -21,7 +21,7 @@ async function start() {
     prefix: '/',
   })
 
-  await registerRoutes(app)
+  await registerRoutes(app, { useManagedPrices: true })
 
   // SPA fallback — все не-API запросы отдают index.html
   app.setNotFoundHandler((req, reply) => {

@@ -11,3 +11,4 @@ coverage/
 apps/backend/uploads/
 apps/backend/prisma/*.db
 *.log
+r61-*.local
