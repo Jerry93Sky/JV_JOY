@@ -1,25 +1,27 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { canManageBms, canUseBms } from '@bms/shared'
 import { useAuthStore } from './store/authStore'
 import LoginPage from './pages/LoginPage'
-import Layout from './components/Layout'
-import DealsPage from './pages/DealsPage'
-import LeadsPage from './pages/LeadsPage'
-import ClientsPage from './pages/ClientsPage'
-import WarehousePage from './pages/WarehousePage'
-import SystemsPage from './pages/SystemsPage'
-import FinancePage from './pages/FinancePage'
-import SettingsPage from './pages/SettingsPage'
-import VendorsPage from './pages/VendorsPage'
-import JVLineLabPage from './modules/jv-line/JVLineLabPage'
-import JVOrderPage from './modules/jv-order/JVOrderPage'
-import JVProposalPrintPage from './modules/jv-order/JVProposalPrintPage'
-import JVProposalIssuancePage from './modules/jv-order/JVProposalIssuancePage'
-import JVInvoiceDraftPage from './modules/jv-order/JVInvoiceDraftPage'
+
+const Layout = lazy(() => import('./components/Layout'))
+const DealsPage = lazy(() => import('./pages/DealsPage'))
+const LeadsPage = lazy(() => import('./pages/LeadsPage'))
+const ClientsPage = lazy(() => import('./pages/ClientsPage'))
+const WarehousePage = lazy(() => import('./pages/WarehousePage'))
+const SystemsPage = lazy(() => import('./pages/SystemsPage'))
+const FinancePage = lazy(() => import('./pages/FinancePage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const VendorsPage = lazy(() => import('./pages/VendorsPage'))
+const JVLineLabPage = lazy(() => import('./modules/jv-line/JVLineLabPage'))
+const JVOrderPage = lazy(() => import('./modules/jv-order/JVOrderPage'))
+const JVProposalPrintPage = lazy(() => import('./modules/jv-order/JVProposalPrintPage'))
+const JVProposalIssuancePage = lazy(() => import('./modules/jv-order/JVProposalIssuancePage'))
+const JVInvoiceDraftPage = lazy(() => import('./modules/jv-order/JVInvoiceDraftPage'))
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const token = useAuthStore((s) => s.token)
-  return token ? <>{children}</> : <Navigate to="/login" replace />
+  return token ? <Suspense fallback={<p role="status" className="p-4">Загружаем раздел…</p>}>{children}</Suspense> : <Navigate to="/login" replace />
 }
 
 function BmsRoute({ children, manager = false }: { children: React.ReactNode; manager?: boolean }) {

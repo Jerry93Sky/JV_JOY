@@ -1,4 +1,5 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { Suspense } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { canManageBms, canUseBms } from '@bms/shared'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
@@ -91,7 +92,9 @@ export default function Layout() {
       {/* Основной контент */}
       <main tabIndex={-1} className="flex-1 overflow-auto pb-16 md:pb-0">
         <div className="p-3 md:p-6">
-          <Outlet />
+          <Suspense fallback={<p role="status">Загружаем раздел…</p>}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

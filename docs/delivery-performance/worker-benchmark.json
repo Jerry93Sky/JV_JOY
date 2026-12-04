@@ -1,0 +1,212 @@
+{
+  "profile": "RETAIL",
+  "testIdentity": true,
+  "managedPrices": false,
+  "normalizedResultAndTraceEqual": true,
+  "runs": [
+    {
+      "workers": 0,
+      "results": [
+        {
+          "concurrency": 1,
+          "count": 24,
+          "elapsedMs": 1354.8073,
+          "rps": 17.714696399997255,
+          "p50Ms": 53.80589999999984,
+          "p95Ms": 68.77559999999994,
+          "p99Ms": 81.0603000000001,
+          "cpuMilliseconds": 1610,
+          "peakSampledRss": 273555456,
+          "eventLoopP95Ms": 65.044479,
+          "pool": null
+        },
+        {
+          "concurrency": 4,
+          "count": 24,
+          "elapsedMs": 1352.7556000000004,
+          "rps": 17.741563960260073,
+          "p50Ms": 230.63920000000007,
+          "p95Ms": 283.0682999999999,
+          "p99Ms": 283.4937,
+          "cpuMilliseconds": 1453,
+          "peakSampledRss": 300843008,
+          "eventLoopP95Ms": 178.520063,
+          "pool": null
+        },
+        {
+          "concurrency": 8,
+          "count": 24,
+          "elapsedMs": 1208.5714000000007,
+          "rps": 19.858156497828748,
+          "p50Ms": 328.16539999999986,
+          "p95Ms": 717.8568999999998,
+          "p99Ms": 718.1021000000001,
+          "cpuMilliseconds": 1391,
+          "peakSampledRss": 316420096,
+          "eventLoopP95Ms": 232.652799,
+          "pool": null
+        }
+      ]
+    },
+    {
+      "workers": 2,
+      "results": [
+        {
+          "concurrency": 1,
+          "count": 24,
+          "elapsedMs": 1932.8881,
+          "rps": 12.416652572903729,
+          "p50Ms": 76.20809999999983,
+          "p95Ms": 108.75819999999976,
+          "p99Ms": 114.41330000000016,
+          "cpuMilliseconds": 2110,
+          "peakSampledRss": 346128384,
+          "eventLoopP95Ms": 30.867455,
+          "pool": {
+            "peakQueue": 2,
+            "dispatched": 29,
+            "waitMs": 917.2404000000007,
+            "maxWaitMs": 473.16009999999994,
+            "refused": 0,
+            "timedOut": 0,
+            "cancelled": 0,
+            "exits": 0,
+            "workers": 2,
+            "queue": 0,
+            "workerHeapBytes": 56941432
+          }
+        },
+        {
+          "concurrency": 4,
+          "count": 24,
+          "elapsedMs": 825.576,
+          "rps": 29.07061251780575,
+          "p50Ms": 125.57279999999992,
+          "p95Ms": 156.57079999999996,
+          "p99Ms": 157.96609999999964,
+          "cpuMilliseconds": 2078,
+          "peakSampledRss": 409620480,
+          "eventLoopP95Ms": 30.490623,
+          "pool": {
+            "peakQueue": 2,
+            "dispatched": 53,
+            "waitMs": 1999.1287000000007,
+            "maxWaitMs": 473.16009999999994,
+            "refused": 0,
+            "timedOut": 0,
+            "cancelled": 0,
+            "exits": 0,
+            "workers": 2,
+            "queue": 0,
+            "workerHeapBytes": 60387408
+          }
+        },
+        {
+          "concurrency": 8,
+          "count": 24,
+          "elapsedMs": 875.1544000000004,
+          "rps": 27.423732315120613,
+          "p50Ms": 266.8690999999999,
+          "p95Ms": 311.52570000000014,
+          "p99Ms": 330.5069999999996,
+          "cpuMilliseconds": 2203,
+          "peakSampledRss": 435793920,
+          "eventLoopP95Ms": 31.326207,
+          "pool": {
+            "peakQueue": 6,
+            "dispatched": 77,
+            "waitMs": 5981.364000000004,
+            "maxWaitMs": 473.16009999999994,
+            "refused": 0,
+            "timedOut": 0,
+            "cancelled": 0,
+            "exits": 0,
+            "workers": 2,
+            "queue": 0,
+            "workerHeapBytes": 66157488
+          }
+        }
+      ]
+    },
+    {
+      "workers": 4,
+      "results": [
+        {
+          "concurrency": 1,
+          "count": 24,
+          "elapsedMs": 1880.7423,
+          "rps": 12.7609189201519,
+          "p50Ms": 75.69280000000026,
+          "p95Ms": 104.76549999999997,
+          "p99Ms": 104.85289999999986,
+          "cpuMilliseconds": 2281,
+          "peakSampledRss": 436387840,
+          "eventLoopP95Ms": 27.820031,
+          "pool": {
+            "peakQueue": 0,
+            "dispatched": 29,
+            "waitMs": 3.6003999999999223,
+            "maxWaitMs": 1.9277000000000726,
+            "refused": 0,
+            "timedOut": 0,
+            "cancelled": 0,
+            "exits": 0,
+            "workers": 4,
+            "queue": 0,
+            "workerHeapBytes": 118438416
+          }
+        },
+        {
+          "concurrency": 4,
+          "count": 24,
+          "elapsedMs": 844.8034999999995,
+          "rps": 28.40897321093013,
+          "p50Ms": 132.10370000000057,
+          "p95Ms": 162.33349999999973,
+          "p99Ms": 169.74469999999974,
+          "cpuMilliseconds": 2516,
+          "peakSampledRss": 543211520,
+          "eventLoopP95Ms": 50.692095,
+          "pool": {
+            "peakQueue": 0,
+            "dispatched": 53,
+            "waitMs": 3.7538999999989073,
+            "maxWaitMs": 1.9277000000000726,
+            "refused": 0,
+            "timedOut": 0,
+            "cancelled": 0,
+            "exits": 0,
+            "workers": 4,
+            "queue": 0,
+            "workerHeapBytes": 111305880
+          }
+        },
+        {
+          "concurrency": 8,
+          "count": 24,
+          "elapsedMs": 632.7752,
+          "rps": 37.92816153351143,
+          "p50Ms": 186.4407000000001,
+          "p95Ms": 249.08390000000054,
+          "p99Ms": 267.27630000000045,
+          "cpuMilliseconds": 2141,
+          "peakSampledRss": 562077696,
+          "eventLoopP95Ms": 50.888703,
+          "pool": {
+            "peakQueue": 4,
+            "dispatched": 77,
+            "waitMs": 754.4084000000004,
+            "maxWaitMs": 122.46330000000034,
+            "refused": 0,
+            "timedOut": 0,
+            "cancelled": 0,
+            "exits": 0,
+            "workers": 4,
+            "queue": 0,
+            "workerHeapBytes": 130660872
+          }
+        }
+      ]
+    }
+  ]
+}

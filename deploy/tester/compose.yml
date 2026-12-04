@@ -1,0 +1,51 @@
+x-jvjoy: &jvjoy
+  image: ${JV_TESTER_IMAGE:?Load the verified package}
+  pull_policy: never
+  environment:
+    DATABASE_URL: postgresql://jvtester:${JV_TESTER_DB_PASSWORD:?Generate tester settings}@postgres:5432/jvjoy_tester?schema=public
+    JWT_SECRET: ${JV_TESTER_JWT_SECRET:?Generate tester settings}
+  security_opt: [no-new-privileges:true]
+
+services:
+  postgres:
+    image: ${JV_TESTER_POSTGRES_IMAGE:?Load the verified package}
+    pull_policy: never
+    environment:
+      POSTGRES_DB: jvjoy_tester
+      POSTGRES_USER: jvtester
+      POSTGRES_PASSWORD: ${JV_TESTER_DB_PASSWORD:?Generate tester settings}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, jvtester, -d, jvjoy_tester]
+      interval: 2s
+      timeout: 2s
+      retries: 45
+    restart: unless-stopped
+  init:
+    <<: *jvjoy
+    profiles: [maintenance]
+    command: [node, initialize.mjs]
+    environment:
+      DATABASE_URL: postgresql://jvtester:${JV_TESTER_DB_PASSWORD:?Generate tester settings}@postgres:5432/jvjoy_tester?schema=public
+      ADMIN_INITIAL_PASSWORD: ${JV_TESTER_ADMIN_PASSWORD:?Generate tester settings}
+    depends_on:
+      postgres: {condition: service_healthy}
+  app:
+    <<: *jvjoy
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports:
+      - "${JV_TESTER_BIND:-127.0.0.1}:${JV_TESTER_PORT:-3325}:3001"
+    volumes:
+      - uploads:/var/lib/jvjoy/uploads
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+    restart: unless-stopped
+
+volumes:
+  database:
+  uploads:

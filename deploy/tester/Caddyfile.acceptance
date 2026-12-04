@@ -1,0 +1,13 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	default_sni {$JV_TESTER_TLS_HOST}
+}
+
+https://{$JV_TESTER_TLS_HOST} {
+	tls internal
+	@acceptance path /__jv_tester_acceptance
+	respond @acceptance "{$JV_TESTER_PROJECT_MARKER}" 200
+	reverse_proxy app:3001
+}
