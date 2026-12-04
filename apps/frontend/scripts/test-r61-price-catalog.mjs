@@ -50,7 +50,8 @@ const errors = []
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 let activated
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const page = await context.newPage()
   page.on('pageerror', error => errors.push(error.message))
   const button = name => page.getByRole('button', { name, exact: true })
   async function mutate(name, endpoint, expected) {
@@ -75,7 +76,7 @@ try {
   await page.goto(origin + '/jv/orders/new')
   await button('Добавить конструкцию').click()
   const before = await calc()
-  const openEditor = await page.context().newPage()
+  const openEditor = await context.newPage()
   openEditor.on('pageerror', error => errors.push(error.message))
   await openEditor.goto(origin + '/jv/orders/new')
   await openEditor.getByText(versions.baselineToken, { exact:true }).waitFor()
