@@ -8,7 +8,7 @@ import type {FrontConsumablesResult} from './consumables-pricing.ts'
 
 export interface FrontCommercialComponentsResult {readonly status:'COMPLETE'|'PARTIAL';readonly material:FrontMaterialCostResult;readonly glass:FrontGlassCostResult;readonly works:FrontWorksResult;readonly consumables:FrontConsumablesResult;readonly s36?:ExactRational;readonly diagnostics:readonly string[];readonly trace:readonly TraceStep[]}
 /** Joins sourced component results through F1!S36; S38 and Main transfer belong to PR_12B3. */
-export function calculateFrontCommercialComponents(input:{readonly material:FrontMaterialCostResult;readonly glass:FrontGlassCostResult;readonly works:FrontWorksResult;readonly consumables:FrontConsumablesResult;readonly workbook:string;readonly sourceSlot?:number;readonly selectorValue?:number;readonly selectorVersion?:string}):FrontCommercialComponentsResult {
+export function calculateFrontCommercialComponents(input:{readonly material:FrontMaterialCostResult;readonly glass:FrontGlassCostResult;readonly works:FrontWorksResult;readonly consumables:FrontConsumablesResult;readonly workbook:string;readonly sourceSlot?:number;readonly selectorValue?:number|null;readonly selectorVersion?:string}):FrontCommercialComponentsResult {
  const {material,glass,works,consumables}=input
  if(new Set([material.profile,glass.profile,works.profile,consumables.profile]).size!==1)throw new EngineError('INVALID_CONFIGURATION','Front commercial component price profiles differ')
  const expectedWorkbook=material.profile==='COMPLETATION'?'JV-комплектация 08.10.2026.xlsm':'JV-розница 08.10.2026.xlsm'

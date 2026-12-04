@@ -193,6 +193,14 @@ test('versioned UI input contract supplies non-price fields and hydrates all sev
     assert.equal(mode2Response.statusCode, 200, `${profile}/F28=2 with Front slot 7: ${mode2Response.body}`)
     assert.equal(mode2Response.json<ApiResponse>().status, 'COMPLETE')
     assert.equal((await post({ ...mode2, uiSchemaVersion: 'JV-UI-INPUTS-1' })).statusCode, 200)
+    const mode3 = structuredClone(mode2)
+    for (const position of mode3.positions) {
+      const inputs = position.calculation as Record<string, unknown>
+      const selector = Object.keys(inputs).find(path => /commercialModeIndex|\.F28$|mainSurchargeSelector/.test(path))
+      assert.ok(selector, position.family)
+      inputs[selector] = 3
+    }
+    assert.equal((await post(mode3)).statusCode, 422, `${profile}/F28=3 must remain unavailable through the commercial API`)
     assert.equal((await post({ ...mode2, frontSlot7B26: {value: 2} })).statusCode, 400)
     const injectedB26 = structuredClone(mode2)
     ;(injectedB26.positions[6]!.calculation as Record<string, unknown>)['commercial.order.frontSlot7B26'] = 2
@@ -206,6 +214,15 @@ test('versioned UI input contract supplies non-price fields and hydrates all sev
       else c.controls.mainSurchargeSelector = 2
     }
     assert.equal((await post({ ...mode2, uiSchemaVersion: undefined, positions: legacyMode2 })).statusCode, 200)
+    const legacyMode3 = structuredClone(legacyMode2)
+    for (const position of legacyMode3) {
+      const c = position.calculation as Record<string, any>
+      if (position.family === 'LINE') c.input.commercialModeIndex = 3
+      else if (position.family === 'ZIGZAG') c.position.commercial.F28 = 3
+      else if (position.family === 'FRONT') c.commercial.mainSurchargeSelector = 3
+      else c.controls.mainSurchargeSelector = 3
+    }
+    assert.equal((await post({ ...mode3, uiSchemaVersion: undefined, positions: legacyMode3 })).statusCode, 422)
     assert.equal((await post({ ...payload, uiSchemaVersion: 'JV-UI-INPUTS-1' })).statusCode, 200)
     assert.equal((await post({ ...payload, uiSchemaVersion: 'future' })).statusCode, 409)
   }

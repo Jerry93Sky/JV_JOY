@@ -40,6 +40,8 @@ jobs:
           node --experimental-strip-types tools/jv/compare-front-slot7-b26-r2.mjs
       - name: Compare Front door Excel scenarios
         run: node --experimental-strip-types tools/jv/compare-front-door-all-seven.mjs
+      - name: Replay expanded F28=3 Excel captures
+        run: node tools/jv/compare-f28-expanded.mjs --verify docs/jv/full-parity/JV_F28_MODE3_EXPANDED_PARITY.json
       - name: Shared TypeScript typecheck
         run: pnpm typecheck:shared
       - name: Proposal money display test
