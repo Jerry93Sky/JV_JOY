@@ -4,6 +4,7 @@ param(
   [string]$DockerContext,
   [ValidateRange(1024,65535)][int]$Port = 3325,
   [System.Net.IPAddress]$BindAddress = [System.Net.IPAddress]::Loopback,
+  [string]$NetworkSubnet,
   [switch]$OpenBrowser
 )
 
@@ -41,7 +42,23 @@ function Read-Package {
 
 function Import-Package($manifest) {
   $tar = Join-Path $PSScriptRoot 'images.tar'
-  if ((Get-FileHash -LiteralPath $tar -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.archiveSha256) { throw 'Image archive SHA-256 mismatch.' }
+  $checksums = @{}
+  foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS.txt')) {
+    if ($line -cnotmatch '^([a-f0-9]{64})  ([a-zA-Z0-9][a-zA-Z0-9_.-]*)$' -or $checksums.ContainsKey($Matches[2])) {
+      throw 'Invalid package checksum list.'
+    }
+    $checksums[$Matches[2]] = $Matches[1]
+  }
+  foreach ($required in @('images.tar','package.json','compose.yml','install.ps1','setup.bat','start.bat','stop.bat')) {
+    if (-not $checksums.ContainsKey($required)) { throw "Missing package checksum: $required" }
+  }
+  if ($checksums['images.tar'] -cne $manifest.archiveSha256) { throw 'Image archive SHA-256 does not match the manifest.' }
+  foreach ($name in $checksums.Keys) {
+    $entry = Join-Path $PSScriptRoot $name
+    if ((Get-FileHash -LiteralPath $entry -Algorithm SHA256).Hash.ToLowerInvariant() -cne $checksums[$name]) {
+      throw "Package SHA-256 mismatch: $name"
+    }
+  }
   Invoke-Docker @('load','-i',$tar) 'Docker could not load the verified package. Check free disk space.'
 }
 
@@ -64,6 +81,9 @@ function Assert-Settings($settings) {
       $settings.JV_TESTER_ADMIN_PASSWORD -cnotmatch '^[0-9a-f]{24}$' -or $settings.JV_TESTER_BIND -cnotmatch '^[0-9.]+$' -or
       $settings.JV_TESTER_PORT -cnotmatch '^\d{4,5}$' -or $settings.JV_TESTER_IMAGE -cnotmatch '^jvjoy/tester:[a-f0-9]{40}$' -or
       $settings.JV_TESTER_POSTGRES_IMAGE -cnotmatch '^jvjoy/tester-postgres:16-[a-f0-9]{12}$') { throw 'Tester settings are invalid. Keep the existing installation and restore its settings.' }
+  if ($settings.JV_TESTER_NETWORK_SUBNET -and $settings.JV_TESTER_NETWORK_SUBNET -cnotmatch '^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})/(1[6-9]|2\d)$') {
+    throw 'Select a free private IPv4 CIDR between /16 and /29.'
+  }
 }
 
 function Invoke-Compose($settings, $file, [string[]]$Arguments, [string]$Message) {
@@ -71,7 +91,9 @@ function Invoke-Compose($settings, $file, [string[]]$Arguments, [string]$Message
   foreach ($key in $settings.Keys) {
     if ($key -like 'JV_TESTER_*') { [Environment]::SetEnvironmentVariable($key,$settings[$key],'Process') }
   }
-  Invoke-Docker (@('compose','-f',$compose,'--env-file',$file,'-p',$settings.PROJECT) + $Arguments) $Message
+  $composeFiles = @('compose','-f',$compose)
+  if ($settings.JV_TESTER_NETWORK_SUBNET) { $composeFiles += @('-f',(Join-Path $PSScriptRoot 'compose.subnet.yml')) }
+  Invoke-Docker ($composeFiles + @('--env-file',$file,'-p',$settings.PROJECT) + $Arguments) $Message
 }
 
 function Start-Database($settings,$file) {
@@ -114,9 +136,14 @@ try {
       JV_TESTER_DB_PASSWORD = New-RandomHex 24; JV_TESTER_JWT_SECRET = New-RandomHex 48; JV_TESTER_ADMIN_PASSWORD = New-RandomHex 12
       JV_TESTER_BIND = $BindAddress.IPAddressToString; JV_TESTER_PORT = [string]$Port
     }
+    if ($NetworkSubnet) { $settings.JV_TESTER_NETWORK_SUBNET = $NetworkSubnet }
+    Assert-Settings $settings
     Write-Settings $configPath $settings
   } else { $settings = ConvertFrom-StringData ([IO.File]::ReadAllText($configPath)) }
   Assert-Settings $settings
+  if (-not $isNew -and $NetworkSubnet -and $NetworkSubnet -ne $settings.JV_TESTER_NETWORK_SUBNET) {
+    throw 'The subnet belongs to this installation. Use a new state directory for a different subnet.'
+  }
   $pending = Join-Path $statePath 'pending-update.env'
   if ((Test-Path -LiteralPath $pending) -and $Action -notin @('Stop','Update')) { throw 'An update did not finish. Complete Update or restore from the backup before starting.' }
   if ($Action -eq 'Stop') {

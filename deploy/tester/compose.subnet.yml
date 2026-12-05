@@ -1,0 +1,5 @@
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${JV_TESTER_NETWORK_SUBNET:?Specify a free private IPv4 subnet}

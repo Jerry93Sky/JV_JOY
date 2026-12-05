@@ -27,7 +27,7 @@ async function hash(path) {
   return digest.digest('hex')
 }
 await writeFile(join(directory,'package.json'), JSON.stringify({revision,image,imageId,postgres,postgresId,archiveSha256:await hash(archive)},null,2)+'\n')
-const files = ['compose.yml','install.ps1','setup.bat','start.bat','stop.bat','Caddyfile.acceptance']
+const files = ['compose.yml','compose.subnet.yml','install.ps1','setup.bat','start.bat','stop.bat','Caddyfile.acceptance','network-diagnostics.ps1','start-shared.ps1']
 for (const name of files) await copyFile(new URL(name,import.meta.url),join(directory,name))
 for (const name of ['USER_GUIDE.md','PRISMA_DIAGNOSTICS.md','WINDOWS_INSTALLATION.md','SERVER_DEPLOYMENT.md']) {
   await copyFile(new URL(`../../docs/delivery-performance/${name}`,import.meta.url),join(directory,name))

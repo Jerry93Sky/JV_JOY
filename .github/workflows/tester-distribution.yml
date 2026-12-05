@@ -2,7 +2,7 @@ name: JV tester distribution
 
 on:
   pull_request:
-    branches: [codex/jv-excel-master-audit]
+    branches: [codex/jv-excel-master-audit, codex/tester-delivery-performance]
   workflow_dispatch:
 
 permissions:
@@ -42,16 +42,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/evidence"
           pwsh -NoProfile -File "$package/install.ps1" -Action Setup -StateDirectory "$state" | tee "$RUNNER_TEMP/evidence/setup.log"
           node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" create "$receipt"
+          node deploy/tester/package-business-check.mjs http://127.0.0.1:3325 "$state/tester.env" create "$RUNNER_TEMP/business-receipt.json"
           pwsh -NoProfile -File "$package/install.ps1" -Action Backup -StateDirectory "$state"
           pwsh -NoProfile -File "$package/install.ps1" -Action Stop -StateDirectory "$state"
           pwsh -NoProfile -File "$package/install.ps1" -Action Start -StateDirectory "$state" | tee "$RUNNER_TEMP/evidence/restart.log"
           node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" verify "$receipt"
+          node deploy/tester/package-business-check.mjs http://127.0.0.1:3325 "$state/tester.env" verify "$RUNNER_TEMP/business-receipt.json"
           node deploy/tester/smoke.mjs http://127.0.0.1:3325 "$state/tester.env" load "$RUNNER_TEMP/evidence/linux-load.json"
           wc -c "$package/images.tar" | tee "$RUNNER_TEMP/evidence/package-size.txt"
       - name: Chrome smoke against the packaged application
         run: |
           pnpm install --frozen-lockfile
-          pnpm --filter frontend exec node scripts/test-tester-image-browser.mjs http://127.0.0.1:3325 "$RUNNER_TEMP/tester-state/tester.env"
+          pnpm --filter frontend exec node scripts/test-tester-image-browser.mjs http://127.0.0.1:3325 "$RUNNER_TEMP/tester-state/tester.env" --orders
       - name: Upload tested distribution
         uses: actions/upload-artifact@v4
         with:
