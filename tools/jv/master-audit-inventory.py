@@ -16,7 +16,8 @@ HERE = Path(__file__).resolve().parent
 AUDIT = runpy.run_path(str(HERE / 'inventory-excel-coverage.py'))
 DOCS = HERE.parents[1] / 'docs/jv'
 RUNTIME = {'IF', 'IFERROR', 'INDEX', 'MATCH', 'LOOKUP', 'VLOOKUP', 'HLOOKUP', 'INDIRECT', 'OFFSET', 'CHOOSE', 'SUMIF', 'COUNTIF', 'AND', 'OR', 'IFS'}
-ROOTS = {'Главная!AA18', 'Клей+акт!O5', 'Клей+акт!O18', 'ПРМ!AA32'} | {
+REPORTING_ROOTS = {'ПРМ!R34','CC!N12','CC!X12','CC!N24','CC!X24','CC!N36','CC!X36','CC!X39','CC!X40','CC!X41'}
+ROOTS = {'Главная!AA18', 'Клей+акт!O5', 'Клей+акт!O18', 'ПРМ!AA32'} | REPORTING_ROOTS | {
     f'{family}{slot}!{cell}' for family, cell in [('L','Q58'), ('Z','P44'), ('S','M53'), ('F','S38')]
     for slot in range(1, 8)
 }
@@ -31,11 +32,68 @@ def purpose(sheet, address):
     match = re.fullmatch(r'([A-Z]+)(\d+)', address)
     col, row = match[1], int(match[2])
     if sheet == 'Главная':
+        if address == 'F32': return 'SALE_AMOUNT_WITH_EXTRAS'
+        if address == 'F36': return 'SALE_AMOUNT_AFTER_DISCOUNT'
+        if 21 <= row <= 26 and col == 'G': return 'ORDER_ACCESSORY_UNIT_SELECTOR'
+        if 21 <= row <= 24 and col == 'J': return 'ORDER_ACCESSORY_AMOUNT'
         if col == 'AA' and 11 <= row <= 18: return 'ORDER_AGGREGATION'
         if col in 'RSTUVWXY' and 11 <= row <= 17: return 'SALE_PRICE_TRANSFER'
         if col in ('G','K','M') and 11 <= row <= 17: return 'CONFIGURATION'
     if sheet == 'Клей+акт': return 'CONSUMABLE_ALLOCATION'
+    if sheet == 'Прайс-Аксессуары':
+        if 8 <= row <= 11 and col == 'B': return 'ACCESSORY_LABEL_FROM_LINE_CATALOG'
+        if 8 <= row <= 11 and col == 'D': return 'ACCESSORY_COST_FROM_LINE_CATALOG'
+        if 8 <= row <= 103 and col == 'E': return 'ACCESSORY_COST_FACTOR'
+        if 8 <= row <= 103 and col == 'F': return 'ACCESSORY_UNIT_PRICE'
+    if sheet == '#2':
+        if col in ('C','D','E','F','G','H','I'):
+            if row in (40,41): return 'FRONT_DOOR_LAYOUT_SASH_INPUT'
+            if 42 <= row <= 44: return 'FRONT_DOOR_LAYOUT_OPTIONS'
+            if 45 <= row <= 46: return 'FRONT_CUSTOM_WIDTH_OPTIONS'
+    if sheet == 'Настройки':
+        if col == 'I' and row in (2,4,6,8,10,12,15,17,25,27,29,31,34,36,38,40):
+            return 'CONFIGURATION_SELECTOR_ALIAS'
+        if address == 'L26': return 'GLASS_ASPECT_LIMIT'
     if sheet == 'ПРМ' and 25 <= row <= 32 and col in ('AA','AB','AC','U','V','W'): return 'AREA_ALLOCATION'
+    if sheet == 'ПРМ':
+        # B8/K8/T8 and B22/K22/T22 name three separate report tables.
+        if 11 <= row <= 17:
+            if col in ('C','D','E','I'): return 'REPORT_AVERAGE_SASH_MASS'
+            if col in ('L','M','N','R'): return 'REPORT_SYSTEM_MASS'
+            if col in ('U','V','W','AA'): return 'REPORT_AVERAGE_SASH_WIDTH'
+        if 25 <= row <= 32:
+            if col in ('C','D','E','F','G','H','I'): return 'REPORT_FINISH_CONSTRUCTION_COUNT'
+            if col == 'L': return 'REPORT_FAMILY_ROUTER'
+            if col in ('M','N','R'): return 'REPORT_ANODIZING_AREA'
+        if address == 'R33': return 'REPORT_ANODIZING_AREA'
+        if address == 'R34': return 'REPORT_ANODIZING_BATCH_COUNT'
+    if sheet == 'CC':
+        # Row groups are anchored by the cost-report headers at rows 2, 14 and 26.
+        stages = (
+            (5,11,'MATERIAL','FINISH'),
+            (17,23,'GLASS','ASSEMBLY'),
+            (29,35,'INSTALLATION','FULL'),
+        )
+        for top, bottom, left, right in stages:
+            if not top <= row <= bottom: continue
+            if col == 'C': return 'COST_REPORT_FAMILY_ROUTER'
+            if col == 'D': return 'COST_REPORT_QUANTITY'
+            if col in ('F','G','H','I','J','K','L','M','N'): return f'COST_REPORT_{left}'
+            if col in ('P','Q','R','S','T','U','V','W','X'): return f'COST_REPORT_{right}'
+        if row in (12,13,24,25,36,37):
+            return {
+                'N12':'COST_REPORT_MATERIAL', 'M13':'COST_REPORT_MATERIAL',
+                'X12':'COST_REPORT_FINISH', 'W13':'COST_REPORT_FINISH',
+                'N24':'COST_REPORT_GLASS', 'M25':'COST_REPORT_GLASS',
+                'X24':'COST_REPORT_ASSEMBLY', 'W25':'COST_REPORT_ASSEMBLY',
+                'N36':'COST_REPORT_INSTALLATION', 'M37':'COST_REPORT_INSTALLATION',
+                'X36':'COST_REPORT_FULL', 'V37':'COST_REPORT_FULL',
+                'W37':'COST_REPORT_CHECK', 'X37':'COST_REPORT_CHECK',
+            }.get(address,'UNCLASSIFIED')
+        return {
+            'X38':'COST_REPORT_ACCESSORIES', 'X39':'COST_REPORT_FULL_WITH_REVENUE_CHARGE',
+            'X40':'COST_REPORT_RATIO', 'X41':'COST_REPORT_MARGIN', 'Z4':'COST_REPORT_MODE_LABEL',
+        }.get(address,'UNCLASSIFIED')
     if sheet == 'F@' and address == 'I23': return 'VALIDATION'
     blocks = {
         'L@': ('O','P','Q',50,52), 'Z@': ('N','O','P',35,38),
@@ -54,9 +112,64 @@ def purpose(sheet, address):
         if 5 <= row <= end and col in (qty, price, amount):
             return {qty:'BOM_QUANTITY', price:'MATERIAL_UNIT_PRICE', amount:'MATERIAL_AMOUNT'}[col]
     if sheet == 'L@' and address in ('I25','I26','I27'): return 'GEOMETRY'
+    if sheet == 'L@':
+        if address in ('C10','D5','D6','D7','D8') or col == 'D' and 15 <= row <= 20: return 'CONFIGURATION'
+        if address == 'C11': return 'GLASS_SELECTOR'
+        if address in ('D23','D24','I21'): return 'VALIDATION'
+        if address in ('D3','D4','D45') or col == 'I' and 42 <= row <= 49: return 'GEOMETRY'
+        if col == 'C' and (28 <= row <= 30 or 36 <= row <= 41): return 'CUT_PIECE_COUNT'
+        if col == 'D' and (28 <= row <= 33 or 36 <= row <= 41): return 'CUT_LENGTH'
+        if col == 'C' and 46 <= row <= 51: return 'GLASS_PANE_COUNT'
+        if col == 'D' and 46 <= row <= 51: return 'GLASS_PANE_WIDTH'
+        if col == 'F' and 33 <= row <= 39: return 'CUT_LENGTH'
+        if (col == 'F' and 43 <= row <= 48) or address == 'D54': return 'GLASS'
+        if col == 'G' and 43 <= row <= 49: return 'GLASS'
+        if address == 'H21': return 'VALIDATION'
+        if col == 'V' and (5 <= row <= 15 or row in (17,18)): return 'PAINT'
+        if address == 'X5': return 'AREA_ALLOCATION'
     if sheet == 'Z@' and address in ('H4','H5','H6','H7','H8','H9','H13','H14','H15','H16','H17','H18'): return 'GEOMETRY'
     if sheet == 'Z@' and address in ('D29','D30','D31'): return 'CUT_LENGTH'
-    if sheet == 'S@' and address in ('A3','C8','C9'): return 'CONFIGURATION'
+    if sheet == 'Z@':
+        if address in ('C8','D5','D6','D13','D14','D15','D16','D17'): return 'CONFIGURATION'
+        if address == 'C9': return 'GLASS_SELECTOR'
+        if address in ('D3','D4','D20','D21','D28'): return 'GEOMETRY'
+        if address in ('D22','D23'): return 'CUT_LENGTH'
+        if address in ('C21','C22','C23'): return 'CUT_PIECE_COUNT'
+        if address in ('G23','H23'): return 'GLASS_ASPECT_CHECK'
+        if address in ('C29','C30','C31','G26','G27','G28'): return 'GLASS_PANE_COUNT'
+        if address in ('H26','H27','H28','H29','H33'): return 'GLASS'
+        if address in ('G37','G38','G39','H39','G40','G41'): return 'ACCESSORY_LOOKUP'
+        if address == 'W5': return 'AREA_ALLOCATION'
+        if col == 'U' and row in (*range(5,16),17,18): return 'PAINT'
+    if sheet == 'S@':
+        if address in ('A3','C8','C9','C10','C11','D5','D6','D7','D17','D18','D20','D22','D24','D26','D28'):
+            return 'CONFIGURATION'
+        if address == 'C12': return 'GLASS_SELECTOR'
+        if address in ('C13','C14','D3','D4','D43','D44'): return 'GEOMETRY'
+        if address in ('D31','D32','D33','D34','D36','D37'): return 'CUT_LENGTH'
+        if address in ('C33','C34'): return 'CUT_PIECE_COUNT'
+        if col == 'J' and 5 <= row <= 33: return 'MATERIAL_BRANCH_SELECTOR'
+        if col == 'C' and 47 <= row <= 49: return 'GLASS_PANE_COUNT'
+        if col == 'D' and (47 <= row <= 50 or row == 53): return 'GLASS'
+        if col == 'R' and (5 <= row <= 24 or row in (26,27)): return 'PAINT'
+        if address == 'T5': return 'AREA_ALLOCATION'
+    if sheet == 'F@':
+        if address in ('C5','C6','C8','D11','D12','D13','D14','D15','D17','C17'): return 'CONFIGURATION'
+        if address == 'C7': return 'GLASS_SELECTOR'
+        if address in ('D20','E18') or col == 'I' and 17 <= row <= 22: return 'VALIDATION'
+        if address in ('C3','C4','D3','D5'): return 'GEOMETRY'
+        if address in ('I6','I7') or col == 'C' and 28 <= row <= 31: return 'GLASS_PANE_COUNT'
+        if col in ('D','E') and 28 <= row <= 31: return 'GLASS_PANE_DIMENSION'
+        if col == 'J' and 28 <= row <= 34: return 'FASTENER_COUNT'
+        if col == 'K' and 28 <= row <= 32: return 'SUPPORT_SHIM_COUNT'
+        if col == 'G' and 28 <= row <= 31: return 'GLASS_UNIT_PRICE'
+        if col == 'H' and 28 <= row <= 32: return 'GLASS'
+        if col == 'H' and 3 <= row <= 11: return 'GEOMETRY'
+        if col == 'H' and 12 <= row <= 14: return 'CUT_LENGTH'
+        if col == 'P' and 5 <= row <= 32: return 'MATERIAL_BRANCH_SELECTOR'
+        if col == 'W' and (5 <= row <= 21 or row in (23,24)): return 'PAINT'
+        if address == 'Y5': return 'AREA_ALLOCATION'
+        if address == 'D35': return 'GLASS'
     return 'UNCLASSIFIED'
 
 
