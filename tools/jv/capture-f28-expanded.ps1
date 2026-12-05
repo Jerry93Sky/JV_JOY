@@ -1,7 +1,8 @@
 param(
   [Parameter(Mandatory)][string]$ManifestPath,
   [Parameter(Mandatory)][string]$OutputPath,
-  [string]$SourceDirectory = (Split-Path -Parent (Get-Location).Path)
+  [string]$SourceDirectory = (Split-Path -Parent (Get-Location).Path),
+  [switch]$AllowPrmResearchIntervention
 )
 
 $ErrorActionPreference = 'Stop'
@@ -63,6 +64,20 @@ try {
         elseif ($value -is [double]) { $cell.Value2 = [double]$value }
         else { $cell.Value2 = [string]$value }
       }
+      $interventions = [ordered]@{}
+      if ($scenario.researchOverrides) {
+        if (-not $AllowPrmResearchIntervention) { throw 'Research interventions require explicit opt-in.' }
+        foreach ($ref in $scenario.researchOverrides) {
+          if ($ref.sheet -cne 'ПРМ' -or $ref.address -cnotmatch '^[MNR]31$' -or $ref.value -notin 101,102,103) {
+            throw 'Unexpected PRM research intervention.'
+          }
+          $sheet = $book.Worksheets.Item([string]$ref.sheet)
+          $before = ReadCell $sheet $ref.address
+          if ($before.formula -notmatch '#REF!') { throw 'Expected an existing broken PRM formula.' }
+          $interventions["$($ref.sheet)!$($ref.address)"] = $before.formula
+          $sheet.Range([string]$ref.address).Value2 = [int]$ref.value
+        }
+      }
       $excel.CalculateFullRebuild()
       $deadline = [DateTime]::UtcNow.AddSeconds(60)
       while ($excel.CalculationState -ne 0) {
@@ -84,6 +99,7 @@ try {
       $records.Add([ordered]@{
         scenarioId=$scenario.scenarioId; profile=$scenario.profile; sourceSha256=$sourceHashes[$source];
         excelVersion=[string]$excel.Version; calculationMode='CalculateFullRebuild'; inputs=$inputs; derived=$derived; outputs=$outputs
+        researchInterventions=$interventions
       })
       Write-Output "Captured $($scenario.scenarioId)"
     } finally {

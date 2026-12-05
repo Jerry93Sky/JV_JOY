@@ -17,3 +17,20 @@ py -X utf8 tools/jv/test-master-audit.py
 У каждой записи есть устойчивый ID, профиль, SHA‑256 источника, версия Excel, метод пересчёта и граница независимого расчёта. У математических примеров отдельные ID правил, точные дроби и статус в [реестре правил](CORRECTIONS.json). В `excelCases` сравниваются исходный Excel, независимый эталон и JV Engine там, где он отдаёт соответствующий показатель. В `syntheticCases` проверяются граничные условия правил. Эталоны испытаний модели не заменяют зафиксированные наблюдения исходного Excel.
 
 `EXACT` требует равенства рациональной величины числу Excel. `SAME_BINARY64` означает совпадение после преобразования независимой дроби в binary64. `DIFFERENT_BINARY64` сохраняет отличие, `SOURCE_ERROR` сохраняет нативную ошибку. Для геометрии также есть побитовое воспроизведение порядка Excel. Для денежных выводов фиксируется исходный `Text` и `NumberFormat`; политика округления для расчётного документа требует отдельного правила. [Данные](GOLDEN_DATASET.json)
+
+## Excel First · нативное воспроизведение
+
+Требуется исследовательская Windows с Excel 16.0 и неизменёнными исходными книгами в родительской папке репозитория. Все приватные файлы создаются вне рабочей копии. В варианте с подстановкой Excel меняет три ранее битых выражения только в отдельной временной копии. Скрипт проверяет SHA-256 исходных XLSM до и после.
+
+```powershell
+$probeDir = New-Item -ItemType Directory -Force (Join-Path $env:TEMP 'jv-excel-first')
+$manifest = Join-Path $probeDir.FullName 'manifest.json'
+$capture = Join-Path $probeDir.FullName 'capture.private.json'
+$engine = Join-Path $probeDir.FullName 'engine.private.json'
+node tools/jv/prepare-excel-first.mjs $manifest
+& tools/jv/capture-f28-expanded.ps1 -ManifestPath $manifest -OutputPath $capture -AllowPrmResearchIntervention
+node tools/jv/excel-first-engine.mjs $capture $engine
+python tools/jv/excel-first-reference.py $manifest $capture $engine docs/jv/excel-mathematical-model/EXCEL_FIRST_GOLDEN.json
+```
+
+Excel First сохраняет технические входы, геометрию, Formula, Value2, Text и NumberFormat проверенных геометрических ячеек. Денежные сравнения публикуются как статусы и расстояние ULP. Воспроизведение стоимости требует локальной выгрузки. Linux для публичного переисполнения геометрии использует `python3 tools/jv/test-master-audit.py` без Office. Исходная модель и проверяемые предложения об исправлении имеют отдельные статусы и результаты. [Новый эталонный набор](EXCEL_FIRST_GOLDEN.json)
