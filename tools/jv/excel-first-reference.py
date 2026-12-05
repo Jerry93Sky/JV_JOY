@@ -1,10 +1,13 @@
 """Replay isolated Zigzag branches with exact arithmetic and redact source pricing."""
 import argparse
 from fractions import Fraction
+from hashlib import sha256
 import json
 from math import ceil
 from pathlib import Path
 import runpy
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 BASE = runpy.run_path(str(Path(__file__).with_name('master-audit-reference.py')))
 read, exact, bits, decimal, compare = (BASE[k] for k in ('read','exact','bits','decimal','comparison'))
@@ -176,10 +179,102 @@ def build(manifest, native, engine):
             'cases':cases,'pairedObservations':comparisons}
 
 
+def accessory_amount(unit, length_mm, count, rate, piece_charge, other_charge):
+    dimension = length_mm / 1000 if unit == 2 else 1
+    charge = piece_charge if unit == 1 else other_charge
+    return dimension * count * rate * ((100 + charge) / 100)
+
+
+def accessory_controls(workbook, expected_hash):
+    assert sha256(workbook.read_bytes()).hexdigest() == expected_hash
+    with ZipFile(workbook) as source:
+        controls = [ElementTree.fromstring(source.read(name)).attrib for name in source.namelist()
+                    if name.startswith('xl/ctrlProps/') and name.endswith('.xml')]
+    controls = {attrs['fmlaLink']:attrs['fmlaRange'] for attrs in controls
+                if attrs.get('fmlaLink') in {f'$B${row}' for row in range(21,25)}}
+    assert controls == {f'$B${row}':"'Прайс-Аксессуары'!$B$6:$B$103" for row in range(21,25)}
+    return controls
+
+
+def build_accessories(manifest, snapshot, source_directory):
+    requested = {r['scenarioId']:r for r in manifest}
+    assert len(requested) == len(snapshot) == 14
+    assert requested.keys() == {r['scenarioId'] for r in snapshot}
+    controls = {}
+    cases = []
+    for row in snapshot:
+        profile = row['profile']
+        request = requested[row['scenarioId']]
+        assert row['sourceSha256'] == request['sourceSha256']
+        assert (row['excelVersion'],row['calculationMode']) == ('16.0','CalculateFullRebuild')
+        if profile not in controls:
+            controls[profile] = accessory_controls(source_directory / request['workbook'], row['sourceSha256'])
+        index = request['probe']['index']
+        inputs = row['inputs']
+        assert inputs['Главная!B21']['value2'] == index
+        length = inputs['Главная!H21']['value2']
+        count = inputs['Главная!I21']['value2']
+        assert (length,count) == (1800,2)
+        outputs = row['outputs']
+        catalog_row = index + 5
+        catalog = 'Прайс-Аксессуары!'
+        observed_unit = outputs['Главная!G21']
+        observed_line = outputs['Главная!J21']
+        own_unit = outputs[f'{catalog}C{catalog_row}']['value2'] or 0
+        expected_unit = outputs[f'{catalog}C{catalog_row-1}']['value2'] or 0
+        price = outputs[f'{catalog}F{catalog_row}']
+        price_value = None if price['errorType'] else price['value2'] or 0
+        if price['formula']:
+            base, divisor = (outputs[f'{catalog}{c}{catalog_row}']['value2'] for c in ('D','E'))
+            if divisor:
+                assert classify_bits((base or 0)/divisor,price_value) == 'SAME_BINARY64'
+            else:
+                assert price['errorType'] == '#DIV/0!'
+        factors = [outputs['Настройки!L'+str(n)]['value2'] for n in (14,15)]
+        if request['probe']['distinctMountRates']:
+            assert factors == [5,15]
+        assert not outputs['Главная!AA18']['errorType']
+        alternative = None
+        if index > 87:
+            assert all(outputs['Главная!'+a]['errorType'] == '#REF!' for a in ('G21','J21','F32','F36'))
+            status = 'SOURCE_ERROR'
+        elif price['errorType']:
+            assert (profile,index) == ('RETAIL',3)
+            assert all(outputs['Главная!'+a]['errorType'] == '#DIV/0!' for a in ('J21','F32','F36'))
+            status = 'SOURCE_ERROR'
+        else:
+            assert not observed_unit['errorType'] and observed_unit['value2'] == expected_unit
+            assert not observed_line['errorType']
+            observed_amount = accessory_amount(expected_unit,length,count,price_value,*factors)
+            status = classify_bits(observed_amount,observed_line['value2'])
+            assert status == 'SAME_BINARY64'
+            alternative = accessory_amount(own_unit,length,count,price_value,*factors)
+        cases.append({
+            'id':row['scenarioId'],'profile':profile,'sourceSha256':row['sourceSha256'],
+            'index':index,'lengthMm':length,'quantity':count,'catalogRow':catalog_row,
+            'distinctMountRates':request['probe']['distinctMountRates'],
+            'excelUnit':observed_unit['value2'] if not observed_unit['errorType'] else None,
+            'sameRowUnit':own_unit,'unitFormula':observed_unit['formula'],
+            'amountFormula':observed_line['formula'],'sourceComparison':status,
+            'amountChangesWithSameRowUnit':None if alternative is None else bits(alternative)!=bits(observed_line['value2']),
+            'sourceErrors':{address:outputs['Главная!'+address]['errorType'] for address in ('G21','J21','AA18','F32','F36')
+                            if outputs['Главная!'+address]['errorType']},
+            'catalogPriceError':price['errorType'],
+            'engine':'UNVERIFIED_NO_ORDER_ACCESSORY_MAPPING',
+        })
+    return {'version':'1.0','baseline':'ORIGINAL_EXCEL','localUnitModelStatus':'PROPOSED_OWNER_REVIEW',
+            'excelVersion':'16.0','calculationMode':'CalculateFullRebuild','controls':controls,'cases':cases}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('manifest','capture','engine_private','output'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--accessories', nargs=3, type=Path, metavar=('MANIFEST','CAPTURE','WORKBOOK_DIRECTORY'))
     args = parser.parse_args()
     result = build(*(read(path) for path in (args.manifest,args.capture,args.engine_private)))
+    if args.accessories:
+        manifest, capture, source_directory = args.accessories
+        result['version'] = '1.1'
+        result['orderAccessories'] = build_accessories(read(manifest),read(capture),source_directory)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

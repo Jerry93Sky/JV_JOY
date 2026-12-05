@@ -70,7 +70,36 @@ export function excelFirstScenarios() {
   }))
 }
 
+function accessoryScenarios() {
+  const baseline = excelFirstScenarios().filter(row => row.probe.id === 'slot7-baseline')
+  const probes = [1,3,8,87,88,98].map(index => ({index, distinctMountRates:false}))
+  probes.push({index:8, distinctMountRates:true})
+  return baseline.flatMap(template => probes.map(({index, distinctMountRates}) => {
+    const catalogRow = index + 5
+    const watch = [
+      ...['G21','J21','AA18','F32','F36'].map(address => ({sheet:'Главная', address})),
+      ...['C'+(catalogRow-1), 'B'+catalogRow, ...['C','D','E','F'].map(col => col+catalogRow)]
+        .map(address => ({sheet:'Прайс-Аксессуары', address})),
+      ...['D15','L14','L15'].map(address => ({sheet:'Настройки', address})),
+    ]
+    return {
+      ...template,
+      scenarioId:`ef1-${template.profile.toLowerCase()}-accessory-${index}${distinctMountRates ? '-mount' : ''}`,
+      probe:{index,distinctMountRates},
+      primaryInputWrites:[
+        ...template.primaryInputWrites.filter(ref => !(ref.sheet === 'Главная' && ['B21','H21','I21'].includes(ref.address))),
+        ...[['B21',index],['H21',1800],['I21',2]].map(([address,value]) => ({sheet:'Главная',address,value})),
+        ...(distinctMountRates ? [
+          {sheet:'Настройки',address:'L14',value:5}, {sheet:'Настройки',address:'L15',value:15},
+        ] : []),
+      ],
+      watch,
+    }
+  }))
+}
+
 if (import.meta.main) {
   if (!process.argv[2]) throw new Error('Provide a manifest output path')
-  await writeFile(process.argv[2], JSON.stringify(excelFirstScenarios()))
+  await writeFile(process.argv[2], JSON.stringify(process.argv[3] === '--accessories'
+    ? accessoryScenarios() : excelFirstScenarios()))
 }

@@ -20,10 +20,11 @@ function ReadCell($sheet, [string]$address) {
   $range = $sheet.Range($address)
   $value = $range.Value2
   $text = [string]$range.Text
-  # COM Value2 uses signed HRESULTs for CVErr; Excel numeric cells marshal as doubles.
+  # COM Value2 uses signed HRESULTs for CVErr even when a hidden cell's Text is blank.
+  # Excel numeric cells marshal as doubles, so the HRESULT check is restricted to integers.
   $native = @{2000='#NULL!';2007='#DIV/0!';2015='#VALUE!';2023='#REF!';2029='#NAME?';2036='#NUM!';2042='#N/A';2043='#GETTING_DATA'}
   $errorType = $null
-  if ($value -is [int] -and $text.StartsWith('#')) {
+  if ($value -is [int]) {
     $cvErr = [int]($value + 2146828288)
     if ($native.ContainsKey($cvErr)) { $errorType = $native[$cvErr] }
   }

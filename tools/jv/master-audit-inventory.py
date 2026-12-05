@@ -32,10 +32,28 @@ def purpose(sheet, address):
     match = re.fullmatch(r'([A-Z]+)(\d+)', address)
     col, row = match[1], int(match[2])
     if sheet == 'Главная':
+        if address == 'F32': return 'SALE_AMOUNT_WITH_EXTRAS'
+        if address == 'F36': return 'SALE_AMOUNT_AFTER_DISCOUNT'
+        if 21 <= row <= 26 and col == 'G': return 'ORDER_ACCESSORY_UNIT_SELECTOR'
+        if 21 <= row <= 24 and col == 'J': return 'ORDER_ACCESSORY_AMOUNT'
         if col == 'AA' and 11 <= row <= 18: return 'ORDER_AGGREGATION'
         if col in 'RSTUVWXY' and 11 <= row <= 17: return 'SALE_PRICE_TRANSFER'
         if col in ('G','K','M') and 11 <= row <= 17: return 'CONFIGURATION'
     if sheet == 'Клей+акт': return 'CONSUMABLE_ALLOCATION'
+    if sheet == 'Прайс-Аксессуары':
+        if 8 <= row <= 11 and col == 'B': return 'ACCESSORY_LABEL_FROM_LINE_CATALOG'
+        if 8 <= row <= 11 and col == 'D': return 'ACCESSORY_COST_FROM_LINE_CATALOG'
+        if 8 <= row <= 103 and col == 'E': return 'ACCESSORY_COST_FACTOR'
+        if 8 <= row <= 103 and col == 'F': return 'ACCESSORY_UNIT_PRICE'
+    if sheet == '#2':
+        if col in ('C','D','E','F','G','H','I'):
+            if row in (40,41): return 'FRONT_DOOR_LAYOUT_SASH_INPUT'
+            if 42 <= row <= 44: return 'FRONT_DOOR_LAYOUT_OPTIONS'
+            if 45 <= row <= 46: return 'FRONT_CUSTOM_WIDTH_OPTIONS'
+    if sheet == 'Настройки':
+        if col == 'I' and row in (2,4,6,8,10,12,15,17,25,27,29,31,34,36,38,40):
+            return 'CONFIGURATION_SELECTOR_ALIAS'
+        if address == 'L26': return 'GLASS_ASPECT_LIMIT'
     if sheet == 'ПРМ' and 25 <= row <= 32 and col in ('AA','AB','AC','U','V','W'): return 'AREA_ALLOCATION'
     if sheet == 'ПРМ':
         # B8/K8/T8 and B22/K22/T22 name three separate report tables.
@@ -105,6 +123,10 @@ def purpose(sheet, address):
         if col == 'D' and 46 <= row <= 51: return 'GLASS_PANE_WIDTH'
         if col == 'F' and 33 <= row <= 39: return 'CUT_LENGTH'
         if (col == 'F' and 43 <= row <= 48) or address == 'D54': return 'GLASS'
+        if col == 'G' and 43 <= row <= 49: return 'GLASS'
+        if address == 'H21': return 'VALIDATION'
+        if col == 'V' and (5 <= row <= 15 or row in (17,18)): return 'PAINT'
+        if address == 'X5': return 'AREA_ALLOCATION'
     if sheet == 'Z@' and address in ('H4','H5','H6','H7','H8','H9','H13','H14','H15','H16','H17','H18'): return 'GEOMETRY'
     if sheet == 'Z@' and address in ('D29','D30','D31'): return 'CUT_LENGTH'
     if sheet == 'Z@':
@@ -129,6 +151,8 @@ def purpose(sheet, address):
         if col == 'J' and 5 <= row <= 33: return 'MATERIAL_BRANCH_SELECTOR'
         if col == 'C' and 47 <= row <= 49: return 'GLASS_PANE_COUNT'
         if col == 'D' and (47 <= row <= 50 or row == 53): return 'GLASS'
+        if col == 'R' and (5 <= row <= 24 or row in (26,27)): return 'PAINT'
+        if address == 'T5': return 'AREA_ALLOCATION'
     if sheet == 'F@':
         if address in ('C5','C6','C8','D11','D12','D13','D14','D15','D17','C17'): return 'CONFIGURATION'
         if address == 'C7': return 'GLASS_SELECTOR'
@@ -137,6 +161,14 @@ def purpose(sheet, address):
         if address in ('I6','I7') or col == 'C' and 28 <= row <= 31: return 'GLASS_PANE_COUNT'
         if col in ('D','E') and 28 <= row <= 31: return 'GLASS_PANE_DIMENSION'
         if col == 'J' and 28 <= row <= 34: return 'FASTENER_COUNT'
+        if col == 'K' and 28 <= row <= 32: return 'SUPPORT_SHIM_COUNT'
+        if col == 'G' and 28 <= row <= 31: return 'GLASS_UNIT_PRICE'
+        if col == 'H' and 28 <= row <= 32: return 'GLASS'
+        if col == 'H' and 3 <= row <= 11: return 'GEOMETRY'
+        if col == 'H' and 12 <= row <= 14: return 'CUT_LENGTH'
+        if col == 'P' and 5 <= row <= 32: return 'MATERIAL_BRANCH_SELECTOR'
+        if col == 'W' and (5 <= row <= 21 or row in (23,24)): return 'PAINT'
+        if address == 'Y5': return 'AREA_ALLOCATION'
         if address == 'D35': return 'GLASS'
     return 'UNCLASSIFIED'
 

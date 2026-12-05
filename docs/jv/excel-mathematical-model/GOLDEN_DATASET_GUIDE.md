@@ -34,3 +34,17 @@ python tools/jv/excel-first-reference.py $manifest $capture $engine docs/jv/exce
 ```
 
 Excel First сохраняет технические входы, геометрию, Formula, Value2, Text и NumberFormat проверенных геометрических ячеек. Денежные сравнения публикуются как статусы и расстояние ULP. Воспроизведение стоимости требует локальной выгрузки. Linux для публичного переисполнения геометрии использует `python3 tools/jv/test-master-audit.py` без Office. Исходная модель и проверяемые предложения об исправлении имеют отдельные статусы и результаты. [Новый эталонный набор](EXCEL_FIRST_GOLDEN.json)
+
+### Аксессуары заказа
+
+Продолжение предыдущего PowerShell-блока. Полный нативный прогон добавляет 14 сценариев с четырьмя индексами активной проверки, двумя индексами за границей типа и контрольным вариантом монтажа.
+
+```powershell
+$accessoryManifest = Join-Path $probeDir.FullName 'accessories-manifest.json'
+$accessoryCapture = Join-Path $probeDir.FullName 'accessories.private.json'
+node tools/jv/prepare-excel-first.mjs $accessoryManifest --accessories
+& tools/jv/capture-f28-expanded.ps1 -ManifestPath $accessoryManifest -OutputPath $accessoryCapture
+python tools/jv/excel-first-reference.py $manifest $capture $engine docs/jv/excel-mathematical-model/EXCEL_FIRST_GOLDEN.json --accessories $accessoryManifest $accessoryCapture ..
+```
+
+[Модель аксессуаров](ORDER_ACCESSORIES_MODEL.md)
