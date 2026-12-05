@@ -6,6 +6,8 @@
 
 ## Администратору тестового сервера
 
+Поставка P2 находится в Draft PR #37. Ссылки на проверенные сборки указаны в описании PR. [Поставка P2](https://github.com/Jerry93Sky/JV_JOY/pull/37)
+
 **Если запускаете на своём компьютере**, откройте успешный запуск [JV tester distribution](https://github.com/Jerry93Sky/JV_JOY/actions/workflows/tester-distribution.yml) и скачайте `jv-tester-linux-amd64` из Artifacts. Распакуйте пакет целиком, запустите Docker Desktop с Linux containers и откройте `setup.bat` из скачанного пакета. Он загружает готовые образы и открывает приложение на [локальном адресе](http://127.0.0.1:3325/jv/orders/new). Node.js, npm, Prisma и PostgreSQL на Windows устанавливать не требуется.
 
 Первый вход выполняется под `admin`. Начальный пароль находится в `.tester-state\tester.env` в строке `JV_TESTER_ADMIN_PASSWORD`. Для повторного запуска используйте `start.bat`, для остановки — `stop.bat` из того же пакета. Отдельные команды сохраняют резервную копию и обновляют образы с сохранением томов. [Обновление и резервная копия](docs/delivery-performance/WINDOWS_INSTALLATION.md) · [Общий сервер](docs/delivery-performance/SERVER_DEPLOYMENT.md)

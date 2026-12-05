@@ -212,4 +212,11 @@ try {
   await checkpoint
   await report(performance.now()>=until && failures.length===0)
 }
+phase='cleanup'
+for (const account of actors.slice(1)) {
+  const { data: disabled } = await request(owner,'deactivateActor',`/api/users/${account.user.id}`,{
+    method:'PATCH',body:{isActive:false},
+  })
+  assert.equal(disabled.isActive,false)
+}
 if (failures.length) process.exitCode=1

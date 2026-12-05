@@ -13,3 +13,5 @@
 | Физически слабая машина | NOT_RUN |
 
 Проверки, требующие точный итоговый SHA, фиксируются в [приёмке пакета](FINAL_PACKAGE_TEST.md) и Draft PR. [Системные ограничения](KNOWN_BLOCKERS.md)
+
+На реализационном SHA 714683f прошло 220 JV-тестов, 17 API-тестов и проверка 55 версионированных фикстур. В CI также пройдены Excel Master Audit, захваченные сценарии Front, F28/B26 и Front с дверью, TypeScript, сборки, Chrome и PostgreSQL. Отдельная регрессия проверила новый компактный ответ и прежний полный ответ, атомарность записи снимка при блокировке, целостность исторического digest и проект счёта. Код JV Engine и миграции P2 не менялись. [JV и PostgreSQL](https://github.com/Jerry93Sky/JV_JOY/actions/runs/47455363761) · [Поставка и Chrome](https://github.com/Jerry93Sky/JV_JOY/actions/runs/47455363771)
