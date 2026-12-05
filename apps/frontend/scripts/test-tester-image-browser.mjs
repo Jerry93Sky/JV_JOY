@@ -83,7 +83,8 @@ try {
       await button(name).click()
       const response = await pending
       assert.equal(response.status(),path.endsWith('calculate-preview-v1')?200:201)
-      return { data:await response.json(), durationMs:performance.now()-start }
+      const body = await response.text()
+      return { data:JSON.parse(body), durationMs:performance.now()-start, bytes:Buffer.byteLength(body) }
     }
     const created = await post('Загрузить проверенный заказ без стекла','/api/jv/orders')
     const preview = await post('Рассчитать','/calculate-preview-v1')
@@ -94,10 +95,13 @@ try {
     await page.getByText('Количество заказа',{exact:true}).waitFor()
     measurements.bomMs = performance.now()-bom
     const snapshot = await post('Зафиксировать расчёт','/calculation-snapshots')
-    assert.deepEqual(snapshot.data.result.calculation.totalSalePrice,preview.data.calculation.totalSalePrice)
+    assert.match(snapshot.data.contentSha256,/^[a-f0-9]{64}$/)
+    assert.ok(snapshot.bytes < 1024)
+    assert.equal(snapshot.data.result,undefined)
     const draft = await post('Создать черновик КП','/proposal-drafts')
     assert.deepEqual(draft.data.payload.totalSalePrice,preview.data.calculation.totalSalePrice)
     measurements.snapshotMs = snapshot.durationMs
+    measurements.snapshotBytes = snapshot.bytes
     measurements.proposalMs = draft.durationMs
     await page.context().close()
 

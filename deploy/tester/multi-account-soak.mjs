@@ -4,7 +4,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises'
 import { performance } from 'node:perf_hooks'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const [origin, configPath, secondsArg, output, concurrencyArg='20', sampleDealId] = process.argv.slice(2)
+const [origin, configPath, secondsArg, output, concurrencyArg='20', sampleDealId, snapshotView='full'] = process.argv.slice(2)
 const seconds = Number(secondsArg)
 const concurrency = Number(concurrencyArg)
 const host = new URL(origin)
@@ -13,6 +13,7 @@ assert.match(host.hostname, /^(127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,
 assert.ok(configPath && output && Number.isSafeInteger(seconds) && seconds >= 10 && seconds <= 3600)
 assert.ok([1, 2, 5, 10, 20].includes(concurrency))
 assert.ok(!sampleDealId || /^p2-deal-\d+$/.test(sampleDealId))
+assert.ok(['full','summary'].includes(snapshotView))
 const settings = Object.fromEntries((await readFile(configPath,'utf8')).trim().split(/\r?\n/).map(line=>line.split('=')))
 assert.match(settings.PROJECT,/^jv-tester-[0-9a-f]{16}$/)
 if (host.protocol==='http:') {
@@ -151,7 +152,7 @@ async function report(completed) {
   }))
   const loginTimes=loginSamples.slice().sort((x,y)=>x-y)
   const value={revision:settings.JV_TESTER_IMAGE.split(':').at(-1),startedUtc:began.toISOString(),requestedSeconds:seconds,durationSeconds:duration,
-    completed,uniqueIdentities:activeActors.length,roles:Object.fromEntries(Object.entries(roleCounts).map(([k,v])=>[k,v.length])),iterations,
+    completed,uniqueIdentities:activeActors.length,roles:Object.fromEntries(Object.entries(roleCounts).map(([k,v])=>[k,v.length])),iterations,snapshotView,
     statusCounts:statuses,requests:n,requestsPerSecond:n/duration,responseBytes:observedBytes,byOperation,failures,
     loginSetup:{count:loginTimes.length,p50Ms:quantile(loginTimes,.5),p95Ms:quantile(loginTimes,.95),p99Ms:quantile(loginTimes,.99)},
     checked:{traceOwnership:true,optimisticConflict:true,completeAndPartial:true,authenticatedAttachment:true,roleGuards:true},
@@ -187,7 +188,9 @@ try {
             await request(actor,'history',`/api/jv/orders/${work.orderId}/revisions`)
           }
           if (cycle%20===0) {
-            const saved=await request(actor,'snapshot',`/api/jv/orders/${work.orderId}/calculation-snapshots`,{method:'POST',body:{version:work.version},expected:201})
+            const view = snapshotView === 'summary' ? '?view=summary' : ''
+            const saved=await request(actor,'snapshot',`/api/jv/orders/${work.orderId}/calculation-snapshots${view}`,{method:'POST',body:{version:work.version},expected:201})
+            if (snapshotView === 'summary') assert.equal(saved.data.result,undefined)
             await request(actor,'proposalDraft',`/api/jv/orders/${work.orderId}/proposal-drafts`,{method:'POST',body:{snapshotId:saved.data.id},expected:201})
           }
         }

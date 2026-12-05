@@ -16,6 +16,16 @@ test('captures server-only COMPLETE snapshots for saved order version',async()=>
   assert.equal((await app.inject({method:'POST',url:route,headers:owner,payload:{version:1,price:'1'}})).statusCode,400)
   assert.equal((await app.inject({method:'POST',url:route,headers:owner,payload:{version:2}})).statusCode,409)
   const captured=await app.inject({method:'POST',url:route,headers:owner,payload:{version:1}});assert.equal(captured.statusCode,201,captured.body);const snapshot=captured.json();assert.equal(snapshot.orderVersion,1);assert.equal(snapshot.result.status,'COMPLETE');assert.match(snapshot.contentSha256,/^[0-9a-f]{64}$/);assert.deepEqual(snapshot.input,draft)
+  const compact = await app.inject({method:'POST',url:route+'?view=summary',headers:owner,payload:{version:1}})
+  assert.equal(compact.statusCode,201,compact.body)
+  const summary = compact.json()
+  assert.ok(Buffer.byteLength(compact.body) < 1024)
+  const detail = await app.inject({url:`${route}/${summary.id}`,headers:owner})
+  assert.equal(detail.statusCode,200)
+  const {input, result, ...metadata} = detail.json()
+  assert.deepEqual(metadata,summary)
+  assert.deepEqual(input,draft)
+  assert.deepEqual(result.calculation.totalSalePrice,snapshot.result.calculation.totalSalePrice)
   // Hold a real row lock beyond Prisma's default 5 s interactive deadline.
   // The snapshot INSERT must either store the matching version or see the
   // changed version after the lock is released and make no write.
@@ -58,7 +68,7 @@ test('captures server-only COMPLETE snapshots for saved order version',async()=>
   assert.deepEqual(reopened.json(), delayedBody)
   const conflicted = await captureBehindLock(true)
   assert.equal(conflicted.statusCode, 409, conflicted.body)
-  assert.equal(await prisma.jvCalculationSnapshot.count({ where: { orderId:id } }), 2)
+  assert.equal(await prisma.jvCalculationSnapshot.count({ where: { orderId:id } }), 3)
   const old=await app.inject({method:'GET',url:`${route}/${snapshot.id}`,headers:owner});assert.equal(old.statusCode,200);assert.deepEqual(old.json().result,snapshot.result);assert.equal(old.json().orderVersion,1)
   assert.equal((await app.inject({method:'POST',url:route,headers:owner,payload:{version:1}})).statusCode,409)
   await prisma.jvCalculationSnapshot.update({where:{id:snapshot.id},data:{contentSha256:'0'.repeat(64)}})

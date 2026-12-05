@@ -245,7 +245,7 @@ export default function JVOrderPage() {
   async function captureCalculation() {
     if(!savedId||dirty||saving||capturing||!draftVersions||!config||draftVersions.uiSchemaVersion!==config.schemaVersion||draftVersions.rulesVersion!==config.rulesVersion)return
     setCapturing(true)
-    try{await api.post(`/jv/orders/${savedId}/calculation-snapshots`,{version:savedVersion});setSaveMessage('Расчёт сохранён для просмотра. Это ещё не коммерческий документ.');await loadCaptures()}
+    try{await api.post(`/jv/orders/${savedId}/calculation-snapshots?view=summary`,{version:savedVersion});setSaveMessage('Расчёт сохранён для просмотра. Это ещё не коммерческий документ.');await loadCaptures()}
     catch(e){const code=axios.isAxiosError(e)?e.response?.data?.error?.code:undefined;setError(code==='PARTIAL_CALCULATION'?'Неполный расчёт нельзя сохранить как подтверждённый снимок.':code==='VERSION_CONFLICT'?'Заказ изменился. Обновите заказ перед фиксацией расчёта.':'Не удалось сохранить снимок расчёта.')}
     finally{setCapturing(false)}
   }

@@ -78,7 +78,7 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
   return restored.order
  })
  // A capture is generated exclusively from a saved order; callers cannot supply prices or results.
- app.post<{Params:{id:string};Body:{version?:unknown}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
+ app.post<{Params:{id:string};Querystring:{view?:string};Body:{version?:unknown}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
   const validatedRequest = profile.begin(req,'requestValidation')
   const version=req.body?.version
   if(!req.body||typeof req.body!=='object'||Array.isArray(req.body)||Object.keys(req.body).some(k=>k!=='version'))return reply.status(400).send({error:{code:'INVALID_REQUEST'}})
@@ -118,9 +118,11 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
     RETURNING "createdAt"
   `)
   if(!saved)return reply.status(409).send({error:{code:'VERSION_CONFLICT'}})
-  return profile.sync(req,'responseSerialization',() => reply.status(201).send({ id, orderId: order.id, orderVersion: version, authorId,
-    createdAt: saved.createdAt, formatVersion, input, result: output, contentSha256,
-    ...(result.versions.priceCatalog && price ? { priceCatalogVersionId: price.id } : {}) }))
+  const metadata = { id, orderId: order.id, orderVersion: version, authorId,
+    createdAt: saved.createdAt, formatVersion, contentSha256,
+    ...(result.versions.priceCatalog && price ? { priceCatalogVersionId: price.id } : {}) }
+  const body = req.query.view === 'summary' ? metadata : { ...metadata, input, result: output }
+  return profile.sync(req,'responseSerialization',() => reply.status(201).send(body))
  })
  app.get<{Params:{id:string}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
   if(!await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}}))return reply.status(404).send({error:{code:'NOT_FOUND'}})
