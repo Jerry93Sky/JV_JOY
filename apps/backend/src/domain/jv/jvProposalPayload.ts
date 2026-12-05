@@ -5,8 +5,16 @@ export function stableJson(value: unknown): string {
     if (Array.isArray(v)) return v.map(normalize)
     if (v === null || typeof v !== 'object') return v
     const source = v as Record<string, unknown>
-    const normalized: Record<string, unknown> = Object.create(null)
-    for (const key of Object.keys(source).sort()) normalized[key] = normalize(source[key])
+    const normalized: Record<string, unknown> = {}
+    for (const key of Object.keys(source).sort()) {
+      const item = normalize(source[key])
+      // Preserve an own JSON property without invoking Object.prototype's setter.
+      if (key === '__proto__') {
+        Object.defineProperty(normalized,key,{value:item,writable:true,enumerable:true,configurable:true})
+      } else {
+        normalized[key] = item
+      }
+    }
     return normalized
   }
   return JSON.stringify(normalize(value))

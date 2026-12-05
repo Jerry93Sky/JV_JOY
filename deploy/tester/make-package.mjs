@@ -27,10 +27,14 @@ async function hash(path) {
   return digest.digest('hex')
 }
 await writeFile(join(directory,'package.json'), JSON.stringify({revision,image,imageId,postgres,postgresId,archiveSha256:await hash(archive)},null,2)+'\n')
-const files = ['compose.yml','compose.subnet.yml','install.ps1','setup.bat','start.bat','stop.bat','Caddyfile.acceptance','network-diagnostics.ps1','start-shared.ps1']
+const files = ['compose.yml','compose.subnet.yml','install.ps1','setup.bat','start.bat','stop.bat','Caddyfile.acceptance','network-diagnostics.ps1','start-shared.ps1','verify-backup.ps1']
 for (const name of files) await copyFile(new URL(name,import.meta.url),join(directory,name))
-for (const name of ['USER_GUIDE.md','PRISMA_DIAGNOSTICS.md','WINDOWS_INSTALLATION.md','SERVER_DEPLOYMENT.md']) {
+for (const name of ['USER_GUIDE.md','PRISMA_DIAGNOSTICS.md','WINDOWS_INSTALLATION.md']) {
   await copyFile(new URL(`../../docs/delivery-performance/${name}`,import.meta.url),join(directory,name))
+  files.push(name)
+}
+for (const name of ['TESTER_QUICK_GUIDE_RU.md','SERVER_DEPLOYMENT.md','REMOTE_CLIENT_ACCEPTANCE.md','UPGRADE_REHEARSAL.md']) {
+  await copyFile(new URL(`../../docs/delivery-performance/p2/${name}`,import.meta.url),join(directory,name))
   files.push(name)
 }
 const sums = await Promise.all(['images.tar','package.json',...files].map(async name => `${await hash(join(directory,name))}  ${name}`))
