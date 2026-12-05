@@ -10,7 +10,7 @@
     "db:studio": "prisma studio",
     "db:generate": "prisma generate",
     "pretest:jv-api": "pnpm --filter @bms/shared build",
-    "test:jv-api": "tsx --test test/jv/jvCalculationService.test.ts",
+    "test:jv-api": "tsx --test test/jv/jvCalculationService.test.ts test/jv/jvCanonicalJson.test.ts",
     "test:deals": "tsx --test test/deals/dealStageWorkflow.test.ts"
   },
   "dependencies": {

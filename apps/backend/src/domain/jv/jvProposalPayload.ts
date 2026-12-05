@@ -1,11 +1,22 @@
 import { createHash } from 'node:crypto'
 
 export function stableJson(value: unknown): string {
-  const normalize = (v: unknown): unknown => Array.isArray(v) ? v.map(normalize)
-    : v && typeof v === 'object'
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
-        .map(([k, x]) => [k, normalize(x)]))
-      : v
+  const normalize = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(normalize)
+    if (v === null || typeof v !== 'object') return v
+    const source = v as Record<string, unknown>
+    const normalized: Record<string, unknown> = {}
+    for (const key of Object.keys(source).sort()) {
+      const item = normalize(source[key])
+      // Preserve an own JSON property without invoking Object.prototype's setter.
+      if (key === '__proto__') {
+        Object.defineProperty(normalized,key,{value:item,writable:true,enumerable:true,configurable:true})
+      } else {
+        normalized[key] = item
+      }
+    }
+    return normalized
+  }
   return JSON.stringify(normalize(value))
 }
 

@@ -33,6 +33,10 @@ services:
       postgres: {condition: service_healthy}
   app:
     <<: *jvjoy
+    environment:
+      DATABASE_URL: postgresql://jvtester:${JV_TESTER_DB_PASSWORD:?Generate tester settings}@postgres:5432/jvjoy_tester?schema=public
+      JWT_SECRET: ${JV_TESTER_JWT_SECRET:?Generate tester settings}
+      JV_TESTER_PROFILE_PERSISTENCE: ${JV_TESTER_PROFILE_PERSISTENCE:-0}
     depends_on:
       postgres: {condition: service_healthy}
     ports:

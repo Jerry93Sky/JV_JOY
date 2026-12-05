@@ -9,6 +9,7 @@ import { prisma } from '../lib/prisma'
 import { requireRole } from '../lib/auth'
 import { resolveManagedPrice } from '../domain/jv/jvPriceCatalogStore'
 import { PriceError, versionToken } from '../domain/jv/jvManagedPrices'
+import { registerJvPersistenceProfile } from '../domain/jv/jvPersistenceProfile'
 
 const families = new Set(['LINE','ZIGZAG','SLIDER_L3','SLIDER_L5','SLIDER_X3','SLIDER_X5','FRONT'])
 type Draft = { profile: 'COMPLETATION'|'RETAIL'; uiSchemaVersion: string; rulesVersion: string; priceSnapshotVersion?: string; positions: Array<{id:string;family:string;slot:number;quantity:string;inputs:Record<string,string|number|boolean>;configurationId?:string}>; contactId?:string|null; dealId?:string|null }
@@ -41,7 +42,9 @@ const reviewTransitions = {
 } as const
 
 export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
- const guard=requireRole(Role.OWNER,Role.ADMIN)
+ const profile = registerJvPersistenceProfile(app)
+ const roleGuard = requireRole(Role.OWNER,Role.ADMIN)
+ const guard: typeof roleGuard = (req,reply) => profile.async(req,'authorization',() => roleGuard(req,reply))
  async function pinPrice(d: Draft, latest: boolean) {
   const price = await resolveManagedPrice(d.profile, d.priceSnapshotVersion, latest)
   if (price && !d.priceSnapshotVersion) d.priceSnapshotVersion = versionToken(price.id)
@@ -75,43 +78,51 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
   return restored.order
  })
  // A capture is generated exclusively from a saved order; callers cannot supply prices or results.
- app.post<{Params:{id:string};Body:{version?:unknown}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
+ app.post<{Params:{id:string};Querystring:{view?:string};Body:{version?:unknown}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
+  const validatedRequest = profile.begin(req,'requestValidation')
   const version=req.body?.version
   if(!req.body||typeof req.body!=='object'||Array.isArray(req.body)||Object.keys(req.body).some(k=>k!=='version'))return reply.status(400).send({error:{code:'INVALID_REQUEST'}})
   if(!Number.isSafeInteger(version)||Number(version)<1)return reply.status(400).send({error:{code:'INVALID_VERSION'}})
-  const order=await prisma.jvOrder.findUnique({where:{id:req.params.id}})
+  validatedRequest?.()
+  const order=await profile.async(req,'orderRead',() => prisma.jvOrder.findUnique({where:{id:req.params.id}}))
   if(!order)return reply.status(404).send({error:{code:'NOT_FOUND'}})
   if(order.version!==version)return reply.status(409).send({error:{code:'VERSION_CONFLICT'}})
-  const draft=validate(order.draft);if(!draft)return reply.status(422).send({error:{code:'INVALID_DRAFT'}})
+  const draft=profile.sync(req,'draftValidation',() => validate(order.draft));if(!draft)return reply.status(422).send({error:{code:'INVALID_DRAFT'}})
   let result:ReturnType<typeof calculateJvPreview>
   let price: Awaited<ReturnType<typeof resolveManagedPrice>>
-  try { price = await resolveManagedPrice(draft.profile, draft.priceSnapshotVersion, false) } catch (error) { return priceFailure(error, reply) }
-  try {result=calculateJvPreview({orderId:order.id,profile:draft.profile,uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion,priceSnapshotVersion:draft.priceSnapshotVersion,positions:draft.positions.map(p=>({id:p.id,slot:p.slot,family:p.family,quantity:p.quantity,calculation:p.inputs,...(p.configurationId?{configurationId:p.configurationId}:{})}))}, price)}
+  try { price = await profile.async(req,'priceRead',() => resolveManagedPrice(draft.profile, draft.priceSnapshotVersion, false)) } catch (error) { return priceFailure(error, reply) }
+  try {result=profile.sync(req,'engineWithBomAndTrace',() => calculateJvPreview({orderId:order.id,profile:draft.profile,uiSchemaVersion:draft.uiSchemaVersion,rulesVersion:draft.rulesVersion,priceSnapshotVersion:draft.priceSnapshotVersion,positions:draft.positions.map(p=>({id:p.id,slot:p.slot,family:p.family,quantity:p.quantity,calculation:p.inputs,...(p.configurationId?{configurationId:p.configurationId}:{})}))}, price))}
   catch(e){if(e instanceof JvRequestError)return reply.status(e.statusCode).send({error:{code:e.code,message:e.message,issues:e.issues}});throw e}
   if(result.status!=='COMPLETE'||result.calculation.status!=='COMPLETE'||!result.calculation.totalSalePrice)return reply.status(422).send({error:{code:'PARTIAL_CALCULATION',message:'Неполный расчёт нельзя зафиксировать'}})
-  const input=JSON.parse(JSON.stringify(draft)) as Prisma.InputJsonValue
-  const output=JSON.parse(JSON.stringify(serializeJvResult(result))) as Prisma.InputJsonValue
+  // Use the same JSON text for storage that was parsed for the historical digest.
+  const inputJson=profile.sync(req,'inputJson',() => JSON.stringify(draft))
+  const outputJson=profile.sync(req,'resultJson',() => JSON.stringify(serializeJvResult(result)))
+  const [input, output]=profile.sync(req,'jsonForDigestAndResponse',() => [
+    JSON.parse(inputJson) as Prisma.InputJsonValue, JSON.parse(outputJson) as Prisma.InputJsonValue,
+  ])
   const formatVersion='JV-CALCULATION-SNAPSHOT-1'
-  const contentSha256=createHash('sha256').update(stableJson({formatVersion,orderId:order.id,orderVersion:version,input,result:output})).digest('hex')
+  const contentSha256=profile.sync(req,'digest',() => createHash('sha256').update(stableJson({formatVersion,orderId:order.id,orderVersion:version,input,result:output})).digest('hex'))
   const id = randomUUID()
   const authorId = (req.user as {id:string}).id
   // Lock the version and store the snapshot in one PostgreSQL statement. The
   // JSON payload stays outside Prisma's interactive transaction deadline.
-  const [saved] = await prisma.$queryRaw<Array<{createdAt: Date}>>`
+  const [saved] = await profile.async(req,'writeStatement',() => prisma.$queryRaw<Array<{createdAt: Date}>>`
     WITH current_order AS (
       SELECT id FROM "JvOrder" WHERE id = ${order.id} AND version = ${Number(version)} FOR UPDATE
     )
     INSERT INTO "JvCalculationSnapshot"
       (id, "orderId", "orderVersion", "authorId", "formatVersion", input, result, "contentSha256", "priceCatalogVersionId")
     SELECT ${id}, id, ${Number(version)}, ${authorId}, ${formatVersion},
-      ${JSON.stringify(input)}::jsonb, ${JSON.stringify(output)}::jsonb, ${contentSha256}, ${result.versions.priceCatalog && price ? price.id : null}
+      ${inputJson}::jsonb, ${outputJson}::jsonb, ${contentSha256}, ${result.versions.priceCatalog && price ? price.id : null}
     FROM current_order
     RETURNING "createdAt"
-  `
+  `)
   if(!saved)return reply.status(409).send({error:{code:'VERSION_CONFLICT'}})
-  return reply.status(201).send({ id, orderId: order.id, orderVersion: version, authorId,
-    createdAt: saved.createdAt, formatVersion, input, result: output, contentSha256,
-    ...(result.versions.priceCatalog && price ? { priceCatalogVersionId: price.id } : {}) })
+  const metadata = { id, orderId: order.id, orderVersion: version, authorId,
+    createdAt: saved.createdAt, formatVersion, contentSha256,
+    ...(result.versions.priceCatalog && price ? { priceCatalogVersionId: price.id } : {}) }
+  const body = req.query.view === 'summary' ? metadata : { ...metadata, input, result: output }
+  return profile.sync(req,'responseSerialization',() => reply.status(201).send(body))
  })
  app.get<{Params:{id:string}}>('/orders/:id/calculation-snapshots',{preHandler:guard},async(req,reply)=>{
   if(!await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}}))return reply.status(404).send({error:{code:'NOT_FOUND'}})
@@ -127,20 +138,21 @@ export async function jvOrderPersistenceRoutes(app: FastifyInstance) {
  })
  // Proposal drafts contain server-derived, frozen values and are not issued documents.
  app.post<{Params:{id:string};Body:{snapshotId?:unknown}}>('/orders/:id/proposal-drafts',{preHandler:guard},async(req,reply)=>{
-  if(!req.body||typeof req.body!=='object'||Array.isArray(req.body)||Object.keys(req.body).some(k=>k!=='snapshotId')||typeof req.body.snapshotId!=='string'||!req.body.snapshotId||req.body.snapshotId.length>100)return reply.status(400).send({error:{code:'INVALID_REQUEST'}})
-  const snapshot=await prisma.jvCalculationSnapshot.findFirst({where:{id:req.body.snapshotId,orderId:req.params.id},include:{order:{select:{number:true}}}})
+  const request = req.body
+  if(!profile.sync(req,'requestValidation',() => request&&typeof request==='object'&&!Array.isArray(request)&&Object.keys(request).every(k=>k==='snapshotId')&&typeof request.snapshotId==='string'&&request.snapshotId.length>0&&request.snapshotId.length<=100))return reply.status(400).send({error:{code:'INVALID_REQUEST'}})
+  const snapshot=await profile.async(req,'snapshotAndOrderRead',() => prisma.jvCalculationSnapshot.findFirst({where:{id:request.snapshotId as string,orderId:req.params.id},include:{order:{select:{number:true}}}}))
   if(!snapshot)return reply.status(404).send({error:{code:'NOT_FOUND'}})
-  const digest=createHash('sha256').update(stableJson({formatVersion:snapshot.formatVersion,orderId:snapshot.orderId,orderVersion:snapshot.orderVersion,input:snapshot.input,result:snapshot.result})).digest('hex')
+  const digest=profile.sync(req,'verifyDigest',() => createHash('sha256').update(stableJson({formatVersion:snapshot.formatVersion,orderId:snapshot.orderId,orderVersion:snapshot.orderVersion,input:snapshot.input,result:snapshot.result})).digest('hex'))
   if(digest!==snapshot.contentSha256)return reply.status(409).send({error:{code:'SNAPSHOT_INTEGRITY_FAILED'}})
-  const sourceDraft=validate(snapshot.input)
+  const sourceDraft=profile.sync(req,'draftValidation',() => validate(snapshot.input))
   if(!sourceDraft)return reply.status(422).send({error:{code:'INVALID_DRAFT'}})
   if(sourceDraft.profile==='COMPLETATION' && sourceDraft.uiSchemaVersion!=='JV-UI-INPUTS-3')return reply.status(409).send({error:{code:'HISTORICAL_GLASS_POLICY',message:'Снимок использует прежние настройки включения стекла'}})
-  const dto=createResultDto(snapshot.result) as unknown as {status:string;profile:string;versions:unknown;calculation:{status:string;totalSalePrice?:unknown;positions:Array<{id:string;slot:number;family:string;quantity:unknown;confirmedUnitAmount?:unknown}>}}
+  const dto=profile.sync(req,'projectCommercialFields',() => createResultDto(snapshot.result)) as unknown as {status:string;profile:string;versions:unknown;calculation:{status:string;totalSalePrice?:unknown;positions:Array<{id:string;slot:number;family:string;quantity:unknown;confirmedUnitAmount?:unknown}>}}
   if(dto.status!=='COMPLETE'||dto.calculation.status!=='COMPLETE'||!dto.calculation.totalSalePrice)return reply.status(422).send({error:{code:'PARTIAL_CALCULATION'}})
   const payload={kind:'JV_PROPOSAL_DRAFT',orderNumber:snapshot.order.number,orderVersion:snapshot.orderVersion,profile:dto.profile,versions:dto.versions,positions:dto.calculation.positions.map(p=>({id:p.id,slot:p.slot,family:p.family,quantity:p.quantity,confirmedUnitAmount:p.confirmedUnitAmount})),totalSalePrice:dto.calculation.totalSalePrice,snapshotSha256:snapshot.contentSha256}
   const formatVersion='JV-PROPOSAL-DRAFT-1';const contentSha256=createHash('sha256').update(stableJson({formatVersion,orderId:snapshot.orderId,snapshotId:snapshot.id,payload})).digest('hex')
-  const proposal=await prisma.jvProposalDraft.create({data:{orderId:snapshot.orderId,snapshotId:snapshot.id,authorId:(req.user as {id:string}).id,formatVersion,payload:payload as unknown as Prisma.InputJsonValue,contentSha256}})
-  return reply.status(201).send(proposal)
+  const proposal=await profile.async(req,'proposalWrite',() => prisma.jvProposalDraft.create({data:{orderId:snapshot.orderId,snapshotId:snapshot.id,authorId:(req.user as {id:string}).id,formatVersion,payload:payload as unknown as Prisma.InputJsonValue,contentSha256}}))
+  return profile.sync(req,'responseSerialization',() => reply.status(201).send(proposal))
  })
  app.get<{Params:{id:string}}>('/orders/:id/proposal-drafts',{preHandler:guard},async(req,reply)=>{
   if(!await prisma.jvOrder.findUnique({where:{id:req.params.id},select:{id:true}}))return reply.status(404).send({error:{code:'NOT_FOUND'}})
